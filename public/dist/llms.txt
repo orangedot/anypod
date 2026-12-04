@@ -25,8 +25,8 @@ anypod.org (Anypod) is a modern web podcast client and progressive web app (PWA)
 ## Links
 
 - [Anypod Web App](https://anypod.org/): Private web podcast player and RSS client.
-- [DJ Studio](https://dj.anypod.org/): Dual-deck Web Audio DJ mixing console.
-- [Workout Sets](https://sets.anypod.org/): Interval training audio sequencer.
+- [DJ Studio](https://anypod.org/dj): Dual-deck Web Audio DJ mixing console.
+- [Workout Sets](https://anypod.org/sets): Interval training audio sequencer.
 - [Source Code](https://github.com/orangedot/anypod): Open-source AGPLv3 repository on GitHub.
 - [Self-Hosting Guide](https://github.com/orangedot/anypod/blob/main/app/SELF_HOSTING.md): Deployment instructions for Cloudflare Pages and Docker.
 - [Feed Proxy API](https://anypod.org/api/feed): CORS-compliant RSS podcast feed proxy and parser.

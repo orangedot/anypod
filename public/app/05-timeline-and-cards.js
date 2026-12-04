@@ -325,8 +325,8 @@ function _renderInlineAnalysisSection(container) {
     const isTransOn = state.experimentalSettings.enableTranscript !== false;
     innerHtml += `
       <div class="notes-enable-hint">
-        <strong>Audio Analysis not active</strong><br>
-        <button type="button" class="inline-link" id="inline-goto-settings">Enable Audio Classifier or ${isTransOn ? 'Live Transcript' : 'Interactive Transcripts'} in Experimental Settings →</button>
+        <strong>${typeof t === 'function' ? t('notes.analysis_inactive') : 'Audio Analysis not active'}</strong><br>
+        <button type="button" class="inline-link" id="inline-goto-settings">${typeof t === 'function' ? t('notes.enable_analysis') : `Enable Audio Classifier or ${isTransOn ? 'Live Transcript' : 'Interactive Transcripts'} in Experimental Settings →`}</button>
       </div>
     `;
   }
@@ -1369,7 +1369,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   const isCompleted = savedPos && (savedPos.completed === 1 || savedPos.completed === true);
   const hasProgress = (isCurrentlyActive || (savedPos && savedPos.position > 2)) && !isCompleted;
   const curPos = isCurrentlyActive ? ((state.activeEngine === 'audio' ? elements.audio.currentTime : (state.ytPlayer && state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0)) || (savedPos ? savedPos.position : 0)) : (savedPos ? savedPos.position : 0);
-  const resumeTimeStr = hasProgress ? `resumes at ${formatTime(curPos)}` : '';
+  const resumeTimeStr = hasProgress ? (typeof t === 'function' ? t('ui.resumes_at', { time: formatTime(curPos) }) : `resumes at ${formatTime(curPos)}`) : '';
 
   let progressTrackHtml = '';
   if (hasProgress) {
@@ -1415,7 +1415,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   const isDownloaded = !!state.downloadedEpisodes[ep.guid];
   const isDownloading = state.downloadingGuids.has(ep.guid);
   let dlIcon = CARD_ICONS.DOWNLOAD;
-  let dlTitle = 'Download for offline';
+  let dlTitle = typeof t === 'function' ? t('card.download_offline') : 'Download for offline';
   if (isDownloading) {
     dlIcon = CARD_ICONS.DOWNLOAD_SPINNER;
     dlTitle = 'Downloading...';
@@ -1425,7 +1425,9 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   }
 
   const isFav = isEpisodeFavorited(ep.guid);
-  const favLabel = isFav ? 'Remove from favorites' : 'Add to favorites';
+  const favLabel = isFav
+    ? (typeof t === 'function' ? t('card.remove_favorites') : 'Remove from favorites')
+    : (typeof t === 'function' ? t('card.add_favorites') : 'Add to favorites');
   const favBtnHtml = `
     <button type="button" class="ep-more-item btn-fav-ep ${isFav ? 'is-favorited' : ''}" role="menuitem" title="${favLabel}">
       <span class="ep-more-item-icon">${isFav ? CARD_ICONS.HEART_FILLED : CARD_ICONS.HEART}</span>
@@ -1475,12 +1477,12 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
               </button>
               <button type="button" class="ep-more-item btn-share-ep" role="menuitem">
                 <span class="ep-more-item-icon">${CARD_ICONS.SHARE}</span>
-                <span class="ep-more-item-label">Share episode</span>
+                <span class="ep-more-item-label">${typeof t === 'function' ? t('card.share_episode') : 'Share episode'}</span>
               </button>
               ${ep.feedUrl ? `
                 <button type="button" class="ep-more-item btn-goto-podcast-ep" role="menuitem">
                   <span class="ep-more-item-icon">${CARD_ICONS.PODCAST}</span>
-                  <span class="ep-more-item-label">Go to podcast</span>
+                  <span class="ep-more-item-label">${typeof t === 'function' ? t('card.goto_podcast') : 'Go to podcast'}</span>
                 </button>
               ` : ''}
             </div>
@@ -1694,7 +1696,7 @@ function wireFeedsEmptyStateEvents() {
                 quickSubmit.textContent = '✓ added';
                 setTimeout(() => {
                   if (quickSubmit) {
-                    quickSubmit.textContent = 'search / add';
+                    quickSubmit.textContent = typeof t === 'function' ? t('discover.search_btn') : 'search / add';
                     quickSubmit.disabled = false;
                   }
                 }, 2500);
@@ -1959,7 +1961,7 @@ function renderFeedsGrid() {
               const isInProgress = pos && !isCompleted && pos.position > 2;
               let durStr = ep.duration ? formatDurationCompact(ep.duration) : '';
               if (isInProgress) {
-                durStr = `Resume ${formatTime(pos.position)}`;
+                durStr = typeof t === 'function' ? t('card.resume_short', { time: formatTime(pos.position) }) : `Resume ${formatTime(pos.position)}`;
               } else if (isCompleted) {
                 durStr = `✓ ${durStr}`;
               }
@@ -1993,11 +1995,11 @@ function renderFeedsGrid() {
             <div class="ep-more-dropdown hidden" role="menu">
               <button type="button" class="ep-more-item btn-feed-share" role="menuitem">
                 <span class="ep-more-item-icon">${CARD_ICONS.SHARE}</span>
-                <span class="ep-more-item-label">Share podcast</span>
+                <span class="ep-more-item-label">${typeof t === 'function' ? t('card.share_podcast') : 'Share podcast'}</span>
               </button>
               <button type="button" class="ep-more-item btn-feed-unsubscribe" role="menuitem">
                 <span class="ep-more-item-icon">${CARD_ICONS.TRASH}</span>
-                <span class="ep-more-item-label">Remove podcast</span>
+                <span class="ep-more-item-label">${typeof t === 'function' ? t('card.remove_podcast') : 'Remove podcast'}</span>
               </button>
             </div>
           </div>
@@ -2145,7 +2147,7 @@ function renderFeedDetail(feedUrl) {
       : isPartial
         ? `${totalCount} / ${expectedTotal} episodes • Click to sync`
         : state.filterMode === 'unplayed' && loadedCount !== totalCount
-          ? `${loadedCount} unplayed • ${totalCount} episodes`
+          ? (typeof t === 'function' ? t('feed.unplayed_count', { unplayed: loadedCount, total: totalCount }) : `${loadedCount} unplayed • ${totalCount} episodes`)
           : state.filterMode === 'played' && loadedCount !== totalCount
             ? `${loadedCount} played • ${totalCount} episodes`
             : `${totalCount} episodes`;
@@ -2171,16 +2173,16 @@ function renderFeedDetail(feedUrl) {
             <!-- Tier 1: Primary Actions -->
             <button class="feed-btn-primary btn-feed-play" id="btn-feed-play-all" title="Play episodes from this feed">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <span>Play All</span>
+              <span>${typeof t === 'function' ? t('card.play_all') : 'Play All'}</span>
             </button>
             <button class="feed-btn-action btn-feed-shuffle ${state.isShuffle ? 'is-active' : ''}" id="btn-feed-shuffle" title="Toggle shuffle mode" aria-pressed="${state.isShuffle ? 'true' : 'false'}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
-              <span>Shuffle</span>
+              <span>${typeof t === 'function' ? t('card.shuffle') : 'Shuffle'}</span>
             </button>
             <button class="feed-btn-action btn-feed-action ${isSubbed ? 'is-subbed' : 'is-unsubbed'}" id="btn-feed-action">
               ${isSubbed ? `
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Subscribed</span>
+                <span>${typeof t === 'function' ? t('card.subscribed') : 'Subscribed'}</span>
               ` : `
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Follow</span>
@@ -2190,7 +2192,7 @@ function renderFeedDetail(feedUrl) {
             <!-- Tier 2: Secondary Utilities -->
             <button class="feed-btn-ghost" id="btn-share-feed-link" title="Share Podcast">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
-              <span>Share</span>
+              <span>${typeof t === 'function' ? t('card.share') : 'Share'}</span>
             </button>
             ${meta.link ? `<a href="${escapeHtml(meta.link)}" target="_blank" rel="noopener noreferrer" class="feed-btn-ghost">Website</a>` : ''}
 
@@ -2418,7 +2420,7 @@ function renderFeedDetail(feedUrl) {
     if (actionBtn) {
       actionBtn.className = `feed-link-badge btn-feed-action ${isSubbed ? 'is-subbed' : 'is-unsubbed'}`;
       actionBtn.innerHTML = isSubbed
-        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Unsubscribe</span>`
+        ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe'}</span>`
         : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Follow Podcast</span>`;
     }
     const muteBtn = header.querySelector('#btn-feed-mute');

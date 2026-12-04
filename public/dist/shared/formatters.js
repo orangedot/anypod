@@ -91,6 +91,12 @@
     return `${mins}m`;
   }
 
+  function _tr(key, vars, fallback) {
+    return (typeof window !== 'undefined' && typeof window.t === 'function')
+      ? window.t(key, vars)
+      : fallback;
+  }
+
   /**
    * Formats a date into a compact relative label ("Today", "Yesterday", "3d ago", "2w ago", "Oct 12").
    */
@@ -101,10 +107,13 @@
     const now = new Date();
     const diffSec = Math.floor((now - d) / 1000);
     const diffDays = Math.floor(diffSec / 86400);
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays}d ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+    if (diffDays === 0) return _tr('date.today', null, 'Today');
+    if (diffDays === 1) return _tr('date.yesterday', null, 'Yesterday');
+    if (diffDays < 7) return _tr('date.d_ago', { n: diffDays }, `${diffDays}d ago`);
+    if (diffDays < 30) {
+      const w = Math.floor(diffDays / 7);
+      return _tr('date.w_ago', { n: w }, `${w}w ago`);
+    }
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
@@ -117,30 +126,32 @@
     if (isNaN(d.getTime())) return '';
     const now = new Date();
     const diffSec = Math.floor((now - d) / 1000);
-    if (diffSec < 0 || diffSec < 60) return 'Just now';
+    if (diffSec < 0 || diffSec < 60) return _tr('date.just_now', null, 'Just now');
     if (diffSec < 3600) {
       const m = Math.floor(diffSec / 60);
-      return `${m}m ago`;
+      return _tr('date.m_ago', { n: m }, `${m}m ago`);
     }
     const diffHours = Math.floor(diffSec / 3600);
     if (diffHours < 24) {
-      return `${diffHours}h ago`;
+      return _tr('date.h_ago', { n: diffHours }, `${diffHours}h ago`);
     }
     const diffDays = Math.floor(diffSec / 86400);
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 14) return '1 week ago';
+    if (diffDays === 1) return _tr('date.yesterday', null, 'Yesterday');
+    if (diffDays < 7) return _tr('date.days_ago', { n: diffDays }, `${diffDays} days ago`);
+    if (diffDays < 14) return _tr('date.week_ago', null, '1 week ago');
     if (diffDays < 30) {
       const weeks = Math.floor(diffDays / 7);
-      return `${weeks} weeks ago`;
+      return _tr('date.weeks_ago', { n: weeks }, `${weeks} weeks ago`);
     }
-    if (diffDays < 60) return '1 month ago';
+    if (diffDays < 60) return _tr('date.month_ago', null, '1 month ago');
     if (diffDays < 365) {
       const months = Math.floor(diffDays / 30);
-      return `${months} months ago`;
+      return _tr('date.months_ago', { n: months }, `${months} months ago`);
     }
     const years = Math.floor(diffDays / 365);
-    return `${years} ${years === 1 ? 'year' : 'years'} ago`;
+    return years === 1
+      ? _tr('date.year_ago', null, '1 year ago')
+      : _tr('date.years_ago', { n: years }, `${years} years ago`);
   }
 
   /**

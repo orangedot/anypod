@@ -93,6 +93,8 @@ function setupEventListeners() {
             state.feedMetadata = {};
             state.queue = [];
             if (elements.audio) {
+              state._userIntentionalPause = true;
+              logPlayerDiagnostic('[Player] logout_pause', 'User signed out');
               elements.audio.pause();
               elements.audio.src = '';
             }
@@ -1342,6 +1344,7 @@ function setupEventListeners() {
   if (btnClearDiagLogs) {
     btnClearDiagLogs.addEventListener('click', () => {
       playerDiagnosticLogs.length = 0;
+      try { sessionStorage.removeItem('anypod_diag_logs_v1'); } catch (_) {}
       updateSettingsTelemetryUI();
       showStatus('Diagnostic logs cleared');
     });
@@ -1370,7 +1373,8 @@ function setupEventListeners() {
           state.playbackStatus = 'idle';
           if (elements.playerBar) elements.playerBar.classList.remove('active-episode');
           document.body.classList.remove('has-active-episode', 'has-mini-player', 'has-full-player');
-          pauseCurrentEngine();
+          logPlayerDiagnostic('[Player] logout_pause', 'User cleared local data');
+          pauseCurrentEngine({ intentional: true });
           syncPlaybackButtons();
           updateFeedCountUI();
           updateQueueUI();

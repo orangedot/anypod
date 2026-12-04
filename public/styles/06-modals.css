@@ -681,3 +681,241 @@
   display: none !important;
 }
 
+
+/* ── Global Progress Bar, Activity Pill & Drawer ── */
+.global-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  background: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+.global-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent, #6366f1);
+  transition: width 0.2s ease;
+}
+.global-progress-bar.is-indeterminate .global-progress-fill {
+  animation: anypod-indeterminate 1.4s infinite ease-in-out;
+}
+@keyframes anypod-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.activity-pill,
+.btn-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: var(--surface-elevated, rgba(255, 255, 255, 0.04));
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.activity-pill:hover,
+.btn-lang-pill:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #f4f4f5);
+}
+.activity-pill.is-busy {
+  color: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+}
+.activity-spinner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+.activity-drawer-card {
+  max-width: 480px;
+  width: 92vw;
+}
+.activity-section {
+  margin-top: 14px;
+}
+.activity-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.activity-section-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary, #a1a1aa);
+  margin: 0 0 8px 0;
+}
+.activity-log-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.activity-empty {
+  font-size: 13px;
+  color: var(--text-muted, #71717a);
+  padding: 8px 0;
+}
+.activity-log-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+}
+.activity-log-time {
+  color: var(--text-muted, #71717a);
+  font-variant-numeric: tabular-nums;
+}
+.activity-log-item.is-ok .activity-log-icon { color: #22c55e; }
+.activity-log-item.is-error .activity-log-icon { color: #ef4444; }
+.activity-log-dur { color: var(--text-muted, #71717a); }
+
+/* ── Shared Episode Preview Modal ── */
+.shared-episode-card {
+  max-width: 520px;
+  width: 92vw;
+}
+.shared-ep-badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent, #6366f1);
+}
+.shared-ep-hero {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 0;
+}
+.shared-ep-art {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.shared-ep-podcast {
+  font-size: 12.5px;
+  color: var(--text-secondary, #a1a1aa);
+}
+.shared-ep-title {
+  font-size: 17px;
+  margin: 4px 0 0 0;
+  line-height: 1.3;
+}
+.shared-ep-notes {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary, #a1a1aa);
+  margin: 10px 0 16px;
+}
+.shared-ep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Contextual Bubble Help & Dismissible Info Panels ── */
+.bubble-help-popover {
+  position: fixed;
+  z-index: 10000;
+  max-width: 280px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-elevated, #18181b);
+  color: var(--text-primary, #f4f4f5);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.view-info-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin: 0 0 14px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--surface-elevated, rgba(255, 255, 255, 0.03));
+  font-size: 13px;
+}
+.view-info-panel-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.view-info-panel-text span {
+  color: var(--text-secondary, #a1a1aa);
+  font-size: 12.5px;
+}
+.btn-text-subtle {
+  background: none;
+  border: none;
+  color: var(--text-muted, #71717a);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.btn-text-subtle:hover {
+  color: var(--text-primary, #f4f4f5);
+}
+
+/* ── Detach .status-banner from scroller flow so it never causes layout jumps ── */
+.status-banner {
+  position: fixed !important;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 !important;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* ── Compact orange 360° loader pill & tighter popup/info-panel sizing ── */
+.activity-pill {
+  padding: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  justify-content: center;
+  border-color: rgba(255, 107, 0, 0.35);
+}
+.activity-pill .activity-spinner-dot {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  color: #ff6b00;
+}
+.activity-drawer-card {
+  max-width: 360px;
+  padding: 14px 16px;
+}
+.view-info-panel {
+  padding: 8px 12px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.view-info-panel-text span {
+  font-size: 11.5px;
+}

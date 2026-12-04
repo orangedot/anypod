@@ -10,6 +10,129 @@
 let _isProxyFallbackInProgress = false;
 let _advanceUnplayableTimer = null;
 let _bindAudioListeners = null;
+let _autoResumeTimer = null;
+let _autoResumeAttempts = 0;
+let _transitionPauseTimer = null;
+let _playbackEpoch = 0;
+let _resumeStartPerf = 0;
+let _resumeTriggerSource = '';
+let _lastAudioCtxState = 'uninitialized';
+const AUTO_RESUME_DELAYS_MS = [250, 800, 2000];
+
+function markResumeStart(source) {
+  _resumeStartPerf = performance.now();
+  _resumeTriggerSource = source;
+}
+
+function formatAudioTelemetry(audio) {
+  if (!audio) return 'no-audio';
+  const cur = (audio.currentTime || 0).toFixed(2);
+  const ranges = [];
+  if (audio.buffered) {
+    for (let i = 0; i < audio.buffered.length; i++) {
+      ranges.push(`[${audio.buffered.start(i).toFixed(1)}-${audio.buffered.end(i).toFixed(1)}]`);
+    }
+  }
+  return `cur=${cur}s readyState=${audio.readyState} networkState=${audio.networkState} buffered=${ranges.join(',') || 'none'}`;
+}
+
+function isTimeInBufferedRanges(audio, targetTime) {
+  if (!audio || !audio.buffered || !isFinite(targetTime)) return false;
+  for (let i = 0; i < audio.buffered.length; i++) {
+    if (targetTime >= audio.buffered.start(i) && targetTime <= audio.buffered.end(i)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function shouldSkipAudioSeek(audio, targetTime) {
+  if (!audio || !isFinite(targetTime)) return true;
+  if (Math.abs((audio.currentTime || 0) - targetTime) < 1.5) return true;
+  return isTimeInBufferedRanges(audio, targetTime);
+}
+
+function cancelPendingAutoResume() {
+  if (_autoResumeTimer) {
+    clearTimeout(_autoResumeTimer);
+    _autoResumeTimer = null;
+  }
+  if (_transitionPauseTimer) {
+    clearTimeout(_transitionPauseTimer);
+    _transitionPauseTimer = null;
+  }
+  _autoResumeAttempts = 0;
+}
+
+function setUserIntentionalPause(value) {
+  state._userIntentionalPause = Boolean(value);
+  if (state._userIntentionalPause) {
+    cancelPendingAutoResume();
+  }
+}
+
+function resumeActiveAudioContext() {
+  if (typeof _voiceBoostCtx !== 'undefined' && _voiceBoostCtx && (_voiceBoostCtx.state === 'suspended' || _voiceBoostCtx.state === 'interrupted')) {
+    const startPerf = performance.now();
+    const prevState = _voiceBoostCtx.state;
+    _voiceBoostCtx.resume().then(() => {
+      const durMs = (performance.now() - startPerf).toFixed(1);
+      logPlayerDiagnostic('[AudioContext] statechange', `${prevState}->${_voiceBoostCtx.state} resumeMs=${durMs}`);
+    }).catch(() => {});
+  }
+}
+
+function scheduleAutoResume(epoch) {
+  if (_autoResumeTimer) return;
+  if (_autoResumeAttempts >= AUTO_RESUME_DELAYS_MS.length) {
+    const audio = elements.audio;
+    const cur = audio ? (audio.currentTime || 0) : 0;
+    logPlayerDiagnostic('auto_resume_failed', `Exhausted ${AUTO_RESUME_DELAYS_MS.length} auto-resume attempts at cur=${cur.toFixed(2)}s`);
+    if (typeof triggerAudioProxyFallback === 'function' && audio && audio.src && !audio.src.includes('/api/audio-proxy') && state.currentEpisode?.audioUrl) {
+      triggerAudioProxyFallback(`Auto-resume exhausted (${_autoResumeAttempts} attempts)`);
+      return;
+    }
+    state.playbackStatus = 'paused';
+    syncPlaybackButtons();
+    syncMediaSession(state.currentEpisode, false);
+    liveTranscription.onPlayStateChange(false);
+    return;
+  }
+
+  const attemptNum = _autoResumeAttempts + 1;
+  const delayMs = AUTO_RESUME_DELAYS_MS[_autoResumeAttempts];
+  _autoResumeAttempts = attemptNum;
+  const curPos = elements.audio ? (elements.audio.currentTime || 0) : 0;
+  logPlayerDiagnostic('auto_resume_attempt', `Attempt ${attemptNum}/${AUTO_RESUME_DELAYS_MS.length} in ${delayMs}ms at cur=${curPos.toFixed(2)}s`);
+
+  _autoResumeTimer = setTimeout(() => {
+    _autoResumeTimer = null;
+    if (epoch !== _playbackEpoch) return;
+    const audio = elements.audio;
+    if (state.activeEngine !== 'audio' || state._userIntentionalPause || !audio || !audio.paused || audio.ended) {
+      return;
+    }
+    markResumeStart('AutoResume');
+    logPlayerDiagnostic('auto_resume_requested', formatAudioTelemetry(audio));
+    resumeActiveAudioContext();
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        if (epoch !== _playbackEpoch) return;
+        _autoResumeAttempts = 0;
+        state.playbackStatus = 'playing';
+        syncPlaybackButtons();
+        syncMediaSession(state.currentEpisode, false);
+      }).catch(err => {
+        logPlayerDiagnostic('auto_resume_failed', `Attempt ${attemptNum} failed: ${err?.name || 'Error'}: ${err?.message || 'blocked'}`);
+        if (epoch !== _playbackEpoch) return;
+        if (!state._userIntentionalPause && elements.audio && elements.audio.paused && !elements.audio.ended) {
+          scheduleAutoResume(epoch);
+        }
+      });
+    }
+  }, delayMs);
+}
 
 function handleUnplayableTrackInQueue() {
   if (_advanceUnplayableTimer) return;
@@ -79,6 +202,10 @@ function setupAudioEngines() {
   const applyPendingAudioSeek = () => {
     if (state.pendingStartTime === null || state.pendingStartTime === undefined || state.pendingStartTime <= 1) return;
     const target = state.pendingStartTime;
+    if (shouldSkipAudioSeek(elements.audio, target)) {
+      state.pendingStartTime = null;
+      return;
+    }
     try {
       if (elements.audio.seekable && elements.audio.seekable.length > 0) {
         elements.audio.currentTime = target;
@@ -118,6 +245,7 @@ function setupAudioEngines() {
       if (state._trackStartTime && (Date.now() - state._trackStartTime < 4000)) return;
     }
     state._episodeEndedTriggered = true;
+    cancelPendingAutoResume();
     if (state.activeEngine === 'audio') {
       logPlayerDiagnostic('audio.ended', `Track finished (${reason}): "${state.currentEpisode?.title || ''}" -> Advancing queue`);
       state.playbackStatus = 'loading';
@@ -219,9 +347,7 @@ function setupAudioEngines() {
 
           try {
             // Step 1: Resume any suspended Web Audio context & nudge playback head
-            if (typeof liveAudioCtx !== 'undefined' && liveAudioCtx && liveAudioCtx.state === 'suspended') {
-              liveAudioCtx.resume().catch(() => {});
-            }
+            resumeActiveAudioContext();
 
             if (_stallRecoveryAttempts === 1) {
               // Micro-nudge: flush pipeline by tiny forward seek + play
@@ -343,23 +469,35 @@ function setupAudioEngines() {
         triggerEpisodeEnd('waiting-near-end');
         return;
       }
-      logPlayerDiagnostic('audio.waiting', `Buffering at cur=${cur.toFixed(2)}s`, true);
+      logPlayerDiagnostic('audio.waiting', formatAudioTelemetry(audio));
       state.playbackStatus = 'loading';
       syncPlaybackButtons();
+    }
+  });
+
+  audio.addEventListener('seeking', () => {
+    if (state.activeEngine === 'audio') {
+      logPlayerDiagnostic('audio.seeking', formatAudioTelemetry(audio));
+    }
+  });
+
+  audio.addEventListener('seeked', () => {
+    if (state.activeEngine === 'audio') {
+      logPlayerDiagnostic('audio.seeked', formatAudioTelemetry(audio));
     }
   });
 
   audio.addEventListener('canplay', () => {
     applyPendingAudioSeek();
     if (state.activeEngine === 'audio') {
-      logPlayerDiagnostic('audio.canplay', `ReadyState: ${audio.readyState}, paused: ${audio.paused}`, true);
+      logPlayerDiagnostic('audio.canplay', `paused=${audio.paused} ${formatAudioTelemetry(audio)}`);
       if (!audio.paused) {
         state.playbackStatus = 'playing';
         syncPlaybackButtons();
         if (state.currentEpisode) {
           syncMediaSession(state.currentEpisode, false);
         }
-      } else if (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') {
+      } else if (!state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
         audio.play().then(() => {
           state.playbackStatus = 'playing';
           syncPlaybackButtons();
@@ -373,9 +511,17 @@ function setupAudioEngines() {
 
   audio.addEventListener('playing', () => {
     applyPendingAudioSeek();
+    cancelPendingAutoResume();
+    state._userIntentionalPause = false;
     if (state.activeEngine === 'audio') {
-      const curTime = audio.currentTime || 0;
-      logPlayerDiagnostic('audio.playing', `Playback active at cur=${curTime.toFixed(2)}s`, true);
+      let latencyInfo = '';
+      if (_resumeStartPerf > 0) {
+        const elapsedMs = (performance.now() - _resumeStartPerf).toFixed(1);
+        latencyInfo = ` resumeMs=${elapsedMs} source=${_resumeTriggerSource}`;
+        _resumeStartPerf = 0;
+        _resumeTriggerSource = '';
+      }
+      logPlayerDiagnostic('audio.playing', `${formatAudioTelemetry(audio)}${latencyInfo}`);
       state.playbackStatus = 'playing';
       syncPlaybackButtons();
 
@@ -395,6 +541,7 @@ function setupAudioEngines() {
     _stallTicks = 0;
     _stallRecoveryAttempts = 0;
     _lastStallCheckPos = -1;
+    state._userIntentionalPause = false;
     if (state.activeEngine === 'audio') {
       logPlayerDiagnostic('audio.play', `Play triggered (paused=${audio.paused}, status=${state.playbackStatus})`, true);
       if (state.playbackStatus !== 'playing') {
@@ -415,14 +562,25 @@ function setupAudioEngines() {
     _stallTicks = 0;
     _lastStallCheckPos = -1;
     if (state.activeEngine === 'audio') {
-      // 4. CRITICAL: Ignore browser pause events triggered by track completion (audio.ended)
-      // or by elements.audio.src reassignments during track transitions (loading)
+      const isIntentionalPause = Boolean(state._userIntentionalPause);
+      state._userIntentionalPause = false;
+      const cur = audio.currentTime || 0;
+      logPlayerDiagnostic(
+        'audio.pause',
+        `cur=${cur.toFixed(2)}s userIntentional=${isIntentionalPause} paused=${audio.paused} ended=${audio.ended} readyState=${audio.readyState} networkState=${audio.networkState}`
+      );
+
       if (audio.ended || state.playbackStatus === 'loading' || state._episodeEndedTriggered) {
         logPlayerDiagnostic('audio.pause_ignored', `Ignored transition pause (ended=${audio.ended}, loading=${state.playbackStatus === 'loading'}, endedTriggered=${state._episodeEndedTriggered})`, true);
-        if (!state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
-          setTimeout(() => {
-            if (state.activeEngine === 'audio' && !state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused) {
+        if (!isIntentionalPause && !audio.ended && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
+          const epoch = _playbackEpoch;
+          if (_transitionPauseTimer) clearTimeout(_transitionPauseTimer);
+          _transitionPauseTimer = setTimeout(() => {
+            _transitionPauseTimer = null;
+            if (epoch !== _playbackEpoch) return;
+            if (state.activeEngine === 'audio' && !state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused && !elements.audio.ended) {
               logPlayerDiagnostic('audio.resume_after_transition_pause', `Auto-reasserting audio.play() after transition pause`, true);
+              resumeActiveAudioContext();
               elements.audio.play().then(() => {
                 state.playbackStatus = 'playing';
                 syncPlaybackButtons();
@@ -433,7 +591,6 @@ function setupAudioEngines() {
         return;
       }
 
-      const cur = audio.currentTime || 0;
       const rawDur = audio.duration;
       const dur = (rawDur && isFinite(rawDur) && rawDur > 0)
         ? rawDur
@@ -443,35 +600,8 @@ function setupAudioEngines() {
         return;
       }
 
-      // Spurious background pause guard:
-      // On mobile Android/iOS, switching tracks, recovering via proxy, or transient socket
-      // underflows in the background can cause transient pauses during buffer allocation
-      // and AudioTrack binding when the user did NOT intentionally pause!
-      const isStartupOrSwitch = cur <= 3.0 || (state._trackStartTime && (Date.now() - state._trackStartTime < 15000));
-      const hasBufferedAhead = (typeof getAudioBufferedAhead === 'function' ? getAudioBufferedAhead(cur) : 0) > 1.5;
-      const isSpuriousBgPause = document.hidden && !state._userIntentionalPause && (isStartupOrSwitch || hasBufferedAhead);
-
-      if (isSpuriousBgPause && (state._audioSpuriousPauseRetries || 0) < 8) {
-        state._audioSpuriousPauseRetries = (state._audioSpuriousPauseRetries || 0) + 1;
-        logPlayerDiagnostic('audio.spurious_pause', `Ignored background pause at cur=${cur.toFixed(2)}s (retry ${state._audioSpuriousPauseRetries}/8, buf=${hasBufferedAhead})`);
-
-        // If we have retried 5 times on direct CDN and keep getting background pauses, fall back to audio proxy
-        if (state._audioSpuriousPauseRetries >= 5 && typeof triggerAudioProxyFallback === 'function' && !elements.audio.src.includes('/api/audio-proxy') && state.currentEpisode?.audioUrl) {
-          triggerAudioProxyFallback(`Spurious background pauses (${state._audioSpuriousPauseRetries} retries)`);
-          return;
-        }
-
-        setTimeout(() => {
-          if (state.activeEngine === 'audio' && !state._userIntentionalPause && elements.audio && elements.audio.paused) {
-            logPlayerDiagnostic('audio.retry_play', `Auto-reasserting audio.play() (attempt ${state._audioSpuriousPauseRetries})`);
-            elements.audio.play().then(() => {
-              state.playbackStatus = 'playing';
-              syncPlaybackButtons();
-            }).catch(err => {
-              logPlayerDiagnostic('audio.retry_play_failed', err?.message || 'blocked');
-            });
-          }
-        }, 120);
+      if (!isIntentionalPause && !audio.ended) {
+        scheduleAutoResume(_playbackEpoch);
         return;
       }
 
@@ -479,7 +609,6 @@ function setupAudioEngines() {
       syncPlaybackButtons();
       syncMediaSession(state.currentEpisode, false);
       liveTranscription.onPlayStateChange(false);
-      logPlayerDiagnostic('audio.pause', `Audio paused at cur=${cur.toFixed(2)}s (userIntentional=${Boolean(state._userIntentionalPause)})`);
 
       if (state.currentEpisode && audio.currentTime > 2) {
         savePlaybackPositionToD1(state.currentEpisode.guid, audio.currentTime, false, true);
@@ -492,6 +621,7 @@ function setupAudioEngines() {
 
   audio.addEventListener('stalled', () => {
     if (state.activeEngine !== 'audio') return;
+    logPlayerDiagnostic('audio.stalled', formatAudioTelemetry(audio));
     const cur = audio.currentTime || 0;
     const rawDur = audio.duration;
     const dur = (rawDur && isFinite(rawDur) && rawDur > 0)
@@ -793,8 +923,15 @@ function setupAudioEngines() {
       } catch (_) {}
     };
 
-    setHandler('play', () => playCurrentEngine());
-    setHandler('pause', () => pauseCurrentEngine());
+    setHandler('play', () => {
+      markResumeStart('MediaSession');
+      logPlayerDiagnostic('[MediaSession] action=play', `guid=${state.currentEpisode?.guid || 'none'}`);
+      playCurrentEngine();
+    });
+    setHandler('pause', () => {
+      logPlayerDiagnostic('[MediaSession] action=pause', `guid=${state.currentEpisode?.guid || 'none'}`);
+      pauseCurrentEngine({ intentional: true });
+    });
     setHandler('seekbackward', (details) => {
       const skipTime = details?.seekOffset || 15;
       if (state.activeEngine === 'audio' && elements.audio) {
@@ -826,7 +963,8 @@ function setupAudioEngines() {
     });
     // Handles lock-screen / Bluetooth headphone next track button:
     setHandler('nexttrack', () => {
-      onEpisodeEnded();
+      logPlayerDiagnostic('mediaSession.nexttrack', `Lockscreen next tapped (bg=${Boolean(document.hidden)}, autoplay=${Boolean(state.autoplayEnabled)}, queue=${state.queue?.length || 0})`);
+      skipToNextEpisode(false);
     });
     setHandler('seekto', (details) => {
       if (details && details.seekTime !== undefined && !isNaN(details.seekTime)) {
@@ -834,7 +972,8 @@ function setupAudioEngines() {
       }
     });
     setHandler('stop', () => {
-      pauseCurrentEngine();
+      logPlayerDiagnostic('[MediaSession] action=stop', `guid=${state.currentEpisode?.guid || 'none'}`);
+      pauseCurrentEngine({ intentional: true });
       state.playbackStatus = 'idle';
       syncPlaybackButtons();
     });
@@ -859,13 +998,10 @@ function isEnginePlaying() {
 }
 
 function playCurrentEngine() {
-  state._userIntentionalPause = false;
+  setUserIntentionalPause(false);
   state._ytSpuriousPauseRetries = 0;
   if (state.activeEngine === 'audio' && elements.audio) {
-    // 1. Resume suspended Web Audio context if waking up from sleep
-    if (typeof liveAudioCtx !== 'undefined' && liveAudioCtx && liveAudioCtx.state === 'suspended') {
-      liveAudioCtx.resume().catch(() => {});
-    }
+    resumeActiveAudioContext();
 
     // 2. Play with stream auto-recovery
     const playPromise = elements.audio.play();
@@ -893,8 +1029,9 @@ function playCurrentEngine() {
   }
 }
 
-function pauseCurrentEngine() {
-  state._userIntentionalPause = true;
+function pauseCurrentEngine(options = {}) {
+  const intentional = options.intentional !== false;
+  setUserIntentionalPause(intentional);
   if (state.activeEngine === 'audio') {
     elements.audio.pause();
   } else if (state.activeEngine === 'youtube' && state.ytPlayer) {
@@ -904,16 +1041,21 @@ function pauseCurrentEngine() {
 
 function toggleEpisodePlayback(episode, context = null) {
   if (state.currentEpisode && state.currentEpisode.guid === episode.guid) {
-    if (state.playbackStatus === 'playing' || state.playbackStatus === 'loading') {        
+    if (state.playbackStatus === 'playing' || state.playbackStatus === 'loading') {
+      logPlayerDiagnostic('[UI] pause_clicked', `guid=${episode.guid}`);
       state.playbackStatus = 'paused';
       syncPlaybackButtons();
-      pauseCurrentEngine();
+      pauseCurrentEngine({ intentional: true });
     } else {
+      markResumeStart('UI');
+      logPlayerDiagnostic('[UI] play_requested', `guid=${episode.guid}`);
       state.playbackStatus = 'loading';
       syncPlaybackButtons();
       playCurrentEngine();
     }
   } else {
+    markResumeStart('UI');
+    logPlayerDiagnostic('[UI] play_requested', `guid=${episode.guid}`);
     state.currentEpisode = episode;
     state.playbackStatus = 'loading';
     syncPlaybackButtons();
@@ -922,7 +1064,11 @@ function toggleEpisodePlayback(episode, context = null) {
 }
 
 function playEpisode(episode, overrideStartTime, context = null) {
-  state._userIntentionalPause = false;
+  _playbackEpoch++;
+  cancelPendingAutoResume();
+  const prevGuid = state.currentEpisode ? state.currentEpisode.guid : 'none';
+  logPlayerDiagnostic('[Player] track_switched', `from=${prevGuid} to=${episode?.guid || 'none'} title="${episode?.title || ''}"`);
+  setUserIntentionalPause(false);
   state._ytSpuriousPauseRetries = 0;
   state._audioSpuriousPauseRetries = 0;
   state._episodeEndedTriggered = false;
@@ -993,6 +1139,7 @@ function playEpisode(episode, overrideStartTime, context = null) {
     }
     // 1. Stop native audio element completely so YouTube iframe has exclusive audio focus
     if (elements.audio) {
+      setUserIntentionalPause(true);
       elements.audio.pause();
       elements.audio.removeAttribute('src');
     }
@@ -1087,9 +1234,7 @@ function playEpisode(episode, overrideStartTime, context = null) {
     window.__ANYPOD_CURRENT_EPISODE = episode;
     console.log('[Anypod Audio Stream URL]:', streamUrl);
 
-    if (typeof liveAudioCtx !== 'undefined' && liveAudioCtx && liveAudioCtx.state === 'suspended') {
-      liveAudioCtx.resume().catch(() => {});
-    }
+    resumeActiveAudioContext();
     _isProxyFallbackInProgress = false;
     state.pendingStartTime = (startTime > 1) ? startTime : null;
     // CRITICAL: Synchronize MediaSession BEFORE reassigning audio.src!
@@ -1099,6 +1244,10 @@ function playEpisode(episode, overrideStartTime, context = null) {
     // maintains the existing lockscreen player continuously instead of tearing it down!
     syncMediaSession(episode, true);
 
+    resumeActiveAudioContext();
+    state._pendingBgPlayResume = false;
+
+    elements.audio.preload = 'auto';
     elements.audio.src = streamUrl;
     // Do NOT call audio.load() here! Calling load() while hidden resets the user activation token and halts background playback
     elements.audio.playbackRate = state.playbackSpeed || 1.0;
@@ -1107,6 +1256,7 @@ function playEpisode(episode, overrideStartTime, context = null) {
     const playPromise = elements.audio.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
+        state._pendingBgPlayResume = false;
         logPlayerDiagnostic('audio.play_promise_resolved', `Playback active for "${episode.title}"`, true);
       }).catch((err) => {
         logPlayerDiagnostic('audio.play_rejected', `${err?.name}: ${err?.message || ''}`);
@@ -1117,6 +1267,7 @@ function playEpisode(episode, overrideStartTime, context = null) {
             if (state.activeEngine === 'audio' && !state._userIntentionalPause && elements.audio && elements.audio.paused) {
               logPlayerDiagnostic('audio.abort_retry', `Retrying audio.play() after AbortError for "${episode.title}"`, true);
               elements.audio.play().then(() => {
+                state._pendingBgPlayResume = false;
                 state.playbackStatus = 'playing';
                 syncPlaybackButtons();
               }).catch(retryErr => {
@@ -1130,15 +1281,23 @@ function playEpisode(episode, overrideStartTime, context = null) {
           }, 150);
           return;
         }
-        // Direct play was rejected or blocked.
-        // On modern mobile browsers (iOS/Android), direct audio play() can fail if user activation was lost
-        // or during lockscreen transitions. Only fall back to audio proxy if this is genuinely a network/CORS error,
-        // not an AbortError or transient mobile lockscreen pause.
         if (elements.audio.error && !elements.audio.src.includes('/api/audio-proxy') && episode.audioUrl) {
           triggerAudioProxyFallback(`Direct play error (${elements.audio.error?.code || err?.name || 'error'})`);
           return;
         }
-        if (state.playbackStatus === 'loading') return;
+        if (document.hidden && !state._userIntentionalPause) {
+          state._pendingBgPlayResume = true;
+          logPlayerDiagnostic('audio.bg_play_deferred', `Background play deferred (${err?.name || 'error'}); will retry on canplay/foreground`);
+          elements.audio.addEventListener('canplay', () => {
+            if (state._pendingBgPlayResume && !state._userIntentionalPause && state.activeEngine === 'audio' && elements.audio.paused) {
+              elements.audio.play().then(() => {
+                state._pendingBgPlayResume = false;
+                state.playbackStatus = 'playing';
+                syncPlaybackButtons();
+              }).catch(() => {});
+            }
+          }, { once: true });
+        }
         state.playbackStatus = 'paused';
         syncPlaybackButtons();
       });
@@ -1594,8 +1753,9 @@ function playNextEpisode() {
       }
     }
   } else {
+    logPlayerDiagnostic('audio.advance_empty', `No next episode found (autoplay=${Boolean(state.autoplayEnabled)}, queueLeft=${state.queue?.length || 0}, allEpisodes=${state.allEpisodes?.length || 0})`);
     state.playbackStatus = 'idle';
-    pauseCurrentEngine();
+    pauseCurrentEngine({ intentional: true });
     syncPlaybackButtons();
   }
 }
@@ -1607,14 +1767,16 @@ function onEpisodeEnded() {
 
   if (state.sleepTimer.active) {
     if (state.sleepTimer.minutes === 'end') {
+      logPlayerDiagnostic('[Player] sleep_timer_pause', `Sleep timer ended playback at end of episode`);
       stopSleepTimer();
-      pauseCurrentEngine();
+      pauseCurrentEngine({ intentional: true });
       return;
     }
     if (state.sleepTimer.minutes === 'end-queue') {
       if (!state.queue || state.queue.length === 0) {
+        logPlayerDiagnostic('[Player] sleep_timer_pause', `Sleep timer ended playback at end of queue`);
         stopSleepTimer();
-        pauseCurrentEngine();
+        pauseCurrentEngine({ intentional: true });
         return;
       }
     }
@@ -1647,6 +1809,19 @@ function skipToNextEpisode(markCompleted = false) {
   playNextEpisode();
 }
 
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state._pendingBgPlayResume && !state._userIntentionalPause && state.activeEngine === 'audio' && elements.audio && elements.audio.paused) {
+      state._pendingBgPlayResume = false;
+      logPlayerDiagnostic('audio.fg_resume_deferred', 'Resuming background-deferred playback on foreground return');
+      elements.audio.play().then(() => {
+        state.playbackStatus = 'playing';
+        syncPlaybackButtons();
+      }).catch(() => {});
+    }
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // SECTION 23 · Player UI Sync
 // syncPlaybackButtons keeps play/pause icons, episode cards, and mini
@@ -1670,7 +1845,9 @@ function updateShuffleButtonUI() {
     const isShuffle = state.isShuffle === true;
     btn.classList.toggle('active', isShuffle);
     btn.setAttribute('aria-pressed', String(isShuffle));
-    btn.title = isShuffle ? 'Shuffle Playback (ON)' : 'Shuffle Playback (OFF)';
+    btn.title = isShuffle
+      ? (typeof t === 'function' ? t('player.shuffle_on') : 'Shuffle Playback (ON)')
+      : (typeof t === 'function' ? t('player.shuffle_off') : 'Shuffle Playback (OFF)');
   }
   const feedShuffleBtn = document.getElementById('btn-feed-shuffle');
   if (feedShuffleBtn) {
@@ -1841,9 +2018,9 @@ function syncPlaybackButtons() {
   }
 
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.playbackState = (isPlaying || isLoading) 
-      ? 'playing' 
-      : (state.playbackStatus === 'paused' ? 'paused' : 'none');
+    navigator.mediaSession.playbackState = (isPlaying || isLoading)
+      ? 'playing'
+      : (state.currentEpisode ? 'paused' : 'none');
   }
 
   if (elements.miniIconPlay && elements.miniIconPause && elements.miniIconSpinner) {
@@ -2007,7 +2184,7 @@ function resetAudioElement() {
 
   const newAudio = document.createElement('audio');
   newAudio.id = 'audio';
-  newAudio.preload = 'metadata';
+  newAudio.preload = 'auto';
   if (oldAudio.parentNode) {
     oldAudio.parentNode.replaceChild(newAudio, oldAudio);
   }
@@ -2065,6 +2242,21 @@ function initVoiceBoostNodes() {
   try {
     if (!_voiceBoostCtx) {
       _voiceBoostCtx = new AudioCtx();
+      _lastAudioCtxState = _voiceBoostCtx.state;
+      _voiceBoostCtx.addEventListener('statechange', () => {
+        const nextState = _voiceBoostCtx.state;
+        const prevState = _lastAudioCtxState;
+        _lastAudioCtxState = nextState;
+        logPlayerDiagnostic('[AudioContext] statechange', `${prevState}->${nextState}`);
+        if ((nextState === 'suspended' || nextState === 'interrupted') &&
+            state.activeEngine === 'audio' &&
+            !state._userIntentionalPause &&
+            elements.audio &&
+            !elements.audio.paused &&
+            !elements.audio.ended) {
+          resumeActiveAudioContext();
+        }
+      });
     }
     _voiceBoostSource = _voiceBoostCtx.createMediaElementSource(elements.audio);
 
@@ -2104,7 +2296,7 @@ function updateVoiceBoostUI() {
 function applyVoiceBoostGraph(enabled) {
   if (!initVoiceBoostNodes()) return;
 
-  if (_voiceBoostCtx && _voiceBoostCtx.state === 'suspended') {
+  if (_voiceBoostCtx && (_voiceBoostCtx.state === 'suspended' || _voiceBoostCtx.state === 'interrupted')) {
     _voiceBoostCtx.resume().catch(() => {});
   }
 
@@ -2223,7 +2415,8 @@ function startSleepTimer(minutes) {
     state.sleepTimer.intervalId = setInterval(() => {
       const remaining = Math.max(0, state.sleepTimer.endTime - Date.now());
       if (remaining <= 0) {
-        pauseCurrentEngine();
+        logPlayerDiagnostic('[Player] sleep_timer_pause', `Sleep timer expired after ${minutes}m`);
+        pauseCurrentEngine({ intentional: true });
         elements.audio.volume = state.sleepTimer.initialVolume;
         stopSleepTimer();
       } else {

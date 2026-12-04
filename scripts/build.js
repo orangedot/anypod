@@ -19,13 +19,16 @@ if (!fs.existsSync(distDir)) {
 // 0. Assemble in-memory JS bundles: Core Shell (app.min.js) and Deferred Audio Engine (player.min.js)
 const sharedModules = [
   'scripts/settings.js',
+  'shared/i18n.js',
+  'shared/activity.js',
   'shared/formatters.js',
   'shared/cover-art.js',
   'shared/storage.js',
   'shared/sync-bridge.js',
   'shared/audio-utils.js',
   'shared/studio-uploader.js',
-  'shared/install-manager.js'
+  'shared/install-manager.js',
+  'shared/ux-enhancements.js'
 ];
 
 const coreAppModules = [

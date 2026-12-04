@@ -229,10 +229,14 @@ function updateSyncStatusUI(statusText, email = '', isConnected = false, syncSta
     }
   }
   if (elements.userEmailLabel) {
-    elements.userEmailLabel.textContent = (email || (isConnected ? 'logged in' : 'guest mode')).toLowerCase();
+    const guestStr = typeof t === 'function' ? t('account.guest') : 'guest mode';
+    const loggedInStr = typeof t === 'function' ? t('account.logged_in') : 'logged in';
+    elements.userEmailLabel.textContent = (email || (isConnected ? loggedInStr : guestStr)).toLowerCase();
   }
   if (elements.btnAccountToggle) {
-    elements.btnAccountToggle.textContent = isConnected ? 'sign out' : 'log in';
+    elements.btnAccountToggle.textContent = isConnected
+      ? (typeof t === 'function' ? t('account.sign_out') : 'sign out')
+      : (typeof t === 'function' ? t('account.login') : 'log in');
   }
   const cardDelete = document.getElementById('card-delete-account');
   if (cardDelete) {
@@ -574,9 +578,9 @@ function restoreLastActiveEpisode() {
         elements.audio.removeAttribute('crossorigin');
       }
       state.pendingStartTime = curSec > 0 ? curSec : null;
+      elements.audio.preload = 'auto';
       elements.audio.src = streamUrl;
       elements.audio.playbackRate = state.playbackSpeed || 1.0;
-      elements.audio.preload = 'metadata';
     }
 
     const savedCollapsed = storage.getItem('anypod_player_collapsed');

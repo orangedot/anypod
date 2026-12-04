@@ -1667,6 +1667,7 @@ document.addEventListener('visibilitychange', () => {
     // If our state says playing but the element is paused, try to resume.
     if (
       state.activeEngine === 'audio' &&
+      !state._userIntentionalPause &&
       state.playbackStatus === 'playing' &&
       elements.audio &&
       elements.audio.paused &&
@@ -1800,10 +1801,12 @@ function syncShowNotesPlayButton(ep) {
     } else if (isPlaying) {
       elements.notesPlayLabel.textContent = 'Pause';
     } else if (hasProgress) {
-      elements.notesPlayLabel.textContent = `Resume (${formatTime(savedPos.position)})`;
+      elements.notesPlayLabel.textContent = typeof t === 'function' ? t('card.resume_paren', { time: formatTime(savedPos.position) }) : `Resume (${formatTime(savedPos.position)})`;
     } else {
       const dur = ep.duration ? formatEpisodeDuration(ep.duration) : '';
-      elements.notesPlayLabel.textContent = dur ? `Play (${dur})` : 'Play Episode';
+      elements.notesPlayLabel.textContent = dur
+        ? (typeof t === 'function' ? t('card.play_paren', { time: dur }) : `Play (${dur})`)
+        : (typeof t === 'function' ? t('notes.play') : 'Play Episode');
     }
   }
 
@@ -1815,8 +1818,37 @@ function syncShowNotesPlayButton(ep) {
 // Records background state transitions, buffering holds, YouTube events,
 // and network disconnects for easy one-tap copying from the Settings tab.
 // ─────────────────────────────────────────────────────────────────────────
-const playerDiagnosticLogs = [];
+const DIAG_LOGS_STORAGE_KEY = 'anypod_diag_logs_v1';
 const MAX_DIAGNOSTIC_LOGS = 250;
+const playerDiagnosticLogs = (() => {
+  try {
+    const raw = sessionStorage.getItem(DIAG_LOGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.slice(-MAX_DIAGNOSTIC_LOGS);
+    }
+  } catch (_) {}
+  return [];
+})();
+let _diagPersistTimer = null;
+
+function persistDiagnosticLogsNow() {
+  if (_diagPersistTimer) {
+    clearTimeout(_diagPersistTimer);
+    _diagPersistTimer = null;
+  }
+  try {
+    sessionStorage.setItem(DIAG_LOGS_STORAGE_KEY, JSON.stringify(playerDiagnosticLogs.slice(-MAX_DIAGNOSTIC_LOGS)));
+  } catch (_) {}
+}
+
+function scheduleDiagnosticLogsPersist() {
+  if (_diagPersistTimer) return;
+  _diagPersistTimer = setTimeout(() => {
+    _diagPersistTimer = null;
+    persistDiagnosticLogsNow();
+  }, 250);
+}
 
 function logPlayerDiagnostic(event, details = '', isVerbose = false) {
   if (isVerbose && !state.experimentalSettings?.enableVerboseDiagnostics) {
@@ -1824,16 +1856,36 @@ function logPlayerDiagnostic(event, details = '', isVerbose = false) {
   }
   const ts = new Date().toTimeString().split(' ')[0] + '.' + String(Date.now() % 1000).padStart(3, '0');
   const bgTag = document.hidden ? '[BG]' : '[FG]';
-  const logLine = `[${ts}] ${bgTag} ${event}: ${details}`;
+  const eventLabel = typeof event === 'string' && event.startsWith('[') ? event : `${bgTag} ${event}`;
+  const logLine = `[${ts}] ${eventLabel}: ${details}`;
   playerDiagnosticLogs.push(logLine);
   if (playerDiagnosticLogs.length > MAX_DIAGNOSTIC_LOGS) {
     playerDiagnosticLogs.shift();
   }
+  scheduleDiagnosticLogsPersist();
   updateSettingsTelemetryUI();
   if (state.experimentalSettings?.enableVerboseDiagnostics) {
     console.log(`[Anypod Diag] ${logLine}`);
   }
 }
+
+(() => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const navEntry = (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function')
+    ? performance.getEntriesByType('navigation')[0]
+    : null;
+  const navType = navEntry ? navEntry.type : 'unknown';
+  logPlayerDiagnostic('[Lifecycle] boot', `navType=${navType} visibility=${document.visibilityState} restoredLogs=${playerDiagnosticLogs.length}`);
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      logPlayerDiagnostic('[Lifecycle] boot', `pageshow persisted=true visibility=${document.visibilityState}`);
+    }
+  });
+  window.addEventListener('pagehide', persistDiagnosticLogsNow);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persistDiagnosticLogsNow();
+  });
+})();
 
 function updateSettingsTelemetryUI() {
   const elEngine = document.getElementById('diag-engine');
@@ -2127,7 +2179,7 @@ function _applyView({ tab, feedUrl }) {
       if (elements.searchInput) elements.searchInput.placeholder = 'Search subscribed podcasts...';
       renderFeedsGrid();
     } else if (targetTab === 'timeline') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search loaded episodes...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.loaded_episodes') : 'Search loaded episodes...';
       renderTimeline();
       _restoreTimelineScroll();
     } else if (targetTab === 'favorites') {
@@ -2141,7 +2193,7 @@ function _applyView({ tab, feedUrl }) {
       if (!isAlreadyActive) window.scrollTo(0, 0);
       renderDiscover();
     } else if (targetTab === 'settings') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search episodes...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.episodes') : 'Search episodes...';
     }
   }
   updateDockVisibility();
@@ -2159,8 +2211,11 @@ function navigateTo(tab, feedUrl, pushBrowser = true) {
   state.navHistory.push(cur);
 
   if (pushBrowser) {
-    const hash = feedUrl ? `feed=${encodeURIComponent(feedUrl)}` : (tab || 'timeline');
-    window.history.pushState({ tab, feedUrl }, '', '#' + hash);
+    if (feedUrl) {
+      window.history.pushState({ tab, feedUrl }, '', '#feed=' + encodeURIComponent(feedUrl));
+    } else {
+      window.history.pushState({ tab, feedUrl: null }, '', window.location.pathname + window.location.search);
+    }
   }
   _applyView({ tab, feedUrl });
 }
@@ -2232,7 +2287,9 @@ function initNavigationRoute() {
     _applyView({ tab: null, feedUrl });
     window.history.replaceState({ tab: null, feedUrl }, '', '#' + (rawHash.startsWith('feed=') ? rawHash : 'feed=' + encodeURIComponent(feedUrl)));
     const guid = queryParams.get('guid') || hashParams.get('guid') || queryParams.get('ep') || hashParams.get('ep');
-    if (guid) {
+    if (guid && window.AnypodUX && typeof window.AnypodUX.openSharedEpisodePreview === 'function') {
+      setTimeout(() => window.AnypodUX.openSharedEpisodePreview(feedUrl, guid), 150);
+    } else if (guid) {
       setTimeout(() => {
         const targetEp = state.allEpisodes.find(e => e.guid === guid || e.title === guid);
         if (targetEp) {
@@ -2258,7 +2315,7 @@ function initNavigationRoute() {
   } else {
     const defaultTab = (!state.feeds || state.feeds.length === 0) ? 'discover' : 'timeline';
     _applyView({ tab: defaultTab, feedUrl: null });
-    window.history.replaceState({ tab: defaultTab, feedUrl: null }, '', '#' + defaultTab);
+    window.history.replaceState({ tab: defaultTab, feedUrl: null }, '', window.location.pathname + window.location.search);
   }
 }
 

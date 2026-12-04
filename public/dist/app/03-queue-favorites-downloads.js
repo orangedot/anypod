@@ -572,7 +572,9 @@ function updateEpisodeCardFavoriteState(guid) {
   document.querySelectorAll(`.episode-card[data-guid="${CSS.escape(guid)}"] .btn-fav-ep`).forEach(btn => {
     btn.classList.toggle('is-favorited', isFav);
     const iconHtml = isFav ? CARD_ICONS.HEART_FILLED : CARD_ICONS.HEART;
-    const labelText = isFav ? 'Remove from favorites' : 'Add to favorites';
+    const labelText = isFav
+      ? (typeof t === 'function' ? t('card.remove_favorites') : 'Remove from favorites')
+      : (typeof t === 'function' ? t('card.add_favorites') : 'Add to favorites');
     if (btn.classList.contains('ep-more-item')) {
       btn.innerHTML = `<span class="ep-more-item-icon">${iconHtml}</span><span class="ep-more-item-label">${labelText}</span>`;
     } else {
@@ -621,7 +623,9 @@ function updatePlayerFavButton() {
   }
   const isFav = isEpisodeFavorited(current.guid);
   elements.btnPlayerFav.classList.toggle('is-favorited', isFav);
-  elements.btnPlayerFav.title = isFav ? 'Remove from favorites' : 'Add to favorites';
+  elements.btnPlayerFav.title = isFav
+    ? (typeof t === 'function' ? t('card.remove_favorites') : 'Remove from favorites')
+    : (typeof t === 'function' ? t('card.add_favorites') : 'Add to favorites');
   updatePlayerStatusBadges();
 }
 
@@ -779,7 +783,7 @@ function renderFavorites() {
   if (list.length === 0) {
     elements.favoritesEpisodesList.innerHTML = q
       ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No favorite episodes match "${escapeHtml(state.searchQuery)}".</p></div>`
-      : `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No favorite episodes yet. Click the heart icon on any episode to save it here.</p></div>`;
+      : `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">${typeof t === 'function' ? t('fav.empty') : 'No favorite episodes yet. Click the heart icon on any episode to save it here.'}</p></div>`;
     return;
   }
 
@@ -861,7 +865,7 @@ function renderOfflineStorageSettings() {
   if (list.length === 0) {
     elements.offlineEpisodesList.innerHTML = q
       ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No downloaded episodes match "${escapeHtml(state.searchQuery)}".</p></div>`
-      : '<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No episodes downloaded for offline listening yet.</p></div>';
+      : `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">${typeof t === 'function' ? t('dl.empty') : 'No episodes downloaded for offline listening yet.'}</p></div>`;
     return;
   }
 

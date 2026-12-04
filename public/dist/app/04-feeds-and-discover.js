@@ -431,6 +431,10 @@ async function refreshAllFeeds(options = {}) {
   let newEpisodesCount = 0;
   let activeFeedTitle = '';
 
+  if (window.activityTracker) {
+    window.activityTracker.start('refresh-feeds', typeof t === 'function' ? t('activity.refreshing_feeds', { count: totalFeeds }) : `Refreshing ${totalFeeds} feeds…`);
+  }
+
   // Track existing guids to detect newly discovered episodes
   const existingGuids = new Set(state.allEpisodes.map(e => e.guid).filter(Boolean));
   const allKnownGuids = new Set(existingGuids);
@@ -445,6 +449,9 @@ async function refreshAllFeeds(options = {}) {
     }
     const pct = totalFeeds > 0 ? (completedFeeds / totalFeeds) * 100 : 0;
     showStatus(text, pct);
+    if (window.activityTracker) {
+      window.activityTracker.update('refresh-feeds', pct, text);
+    }
   };
 
   updateStatusText();
@@ -533,6 +540,9 @@ async function refreshAllFeeds(options = {}) {
   const directQueue = [];
   const proxyCandidates = [];
 
+  const cachedUrlsWithEps = new Set(state.allEpisodes.map(e => e.feedUrl).filter(Boolean));
+  const nowMs = Date.now();
+
   for (const rawUrl of sortedFeeds) {
     const url = sanitizeFeedUrl(rawUrl);
     if (!url) {
@@ -540,6 +550,16 @@ async function refreshAllFeeds(options = {}) {
       continue;
     }
     const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
+    const lastFetched = existingMeta.lastFetchedAt || 0;
+    const adaptiveTtl = existingMeta.syncStats?.adaptiveTtlMs || CLOUDFLARE_FEED_TTL_MS;
+
+    // Respect adaptive TTL for BOTH direct-CORS and Cloudflare-proxied feeds on auto-startup
+    if (!forceRefresh && lastFetched > 0 && (nowMs - lastFetched < adaptiveTtl) && (cachedUrlsWithEps.has(url) || existingMeta.episodesCount > 0)) {
+      updatedMetadata[url] = { ...existingMeta };
+      completedFeeds++;
+      continue;
+    }
+
     const isYouTubeUrl = url.includes('youtube.com') || url.includes('youtu.be');
     const isHttpFeedOnHttps = isHttpsPage && url.startsWith('http://');
     let feedHostname = '';
@@ -551,6 +571,14 @@ async function refreshAllFeeds(options = {}) {
     } else {
       proxyCandidates.push(rawUrl);
     }
+  }
+
+  if (directQueue.length === 0 && proxyCandidates.length === 0) {
+    if (typeof hideStatus === 'function') hideStatus();
+    if (window.activityTracker) {
+      window.activityTracker.finish('refresh-feeds', 'ok', 'all fresh');
+    }
+    return;
   }
 
   // Phase 1: Run direct-CORS candidates first (0 Cloudflare Worker requests)
@@ -730,6 +758,13 @@ async function refreshAllFeeds(options = {}) {
   renderTimeline(true);
   renderFeedsGrid();
   updateFeedCountUI();
+  if (window.activityTracker) {
+    window.activityTracker.finish(
+      'refresh-feeds',
+      'ok',
+      newEpisodesCount > 0 ? `${newEpisodesCount} new` : `${totalFeeds} feeds`
+    );
+  }
 
   if (
     typeof loadPlaybackPositionsFromD1 === 'function' &&
@@ -1872,7 +1907,7 @@ function buildUnifiedSearchResultCard(item) {
   const progressTrackHtml = (isCurrent || (savedPos && savedPos.position > 2))
     ? `<div class="ep-progress-track" title="Click or scrub to resume at any point"><div class="ep-progress-fill" style="width: ${progressPct}%"></div></div>`
     : '';
-  const resumeTimeStr = (curPos > 2 && !(savedPos && (savedPos.completed === 1 || savedPos.completed === true))) ? `resumes at ${formatTime(curPos)}` : '';
+  const resumeTimeStr = (curPos > 2 && !(savedPos && (savedPos.completed === 1 || savedPos.completed === true))) ? (typeof t === 'function' ? t('ui.resumes_at', { time: formatTime(curPos) }) : `resumes at ${formatTime(curPos)}`) : '';
 
   const favBtnHtml = `
     <button type="button" class="ep-more-item btn-fav-ep ${isFav ? 'is-favorited' : ''}" role="menuitem" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}">
@@ -1884,7 +1919,7 @@ function buildUnifiedSearchResultCard(item) {
   const shareBtnHtml = `
     <button type="button" class="ep-more-item btn-share-ep" role="menuitem">
       <span class="ep-more-item-icon">${CARD_ICONS.SHARE}</span>
-      <span class="ep-more-item-label">Share</span>
+      <span class="ep-more-item-label">${typeof t === 'function' ? t('card.share') : 'Share'}</span>
     </button>
   `;
 
@@ -2275,7 +2310,7 @@ function renderNextDirectoryBatch(container) {
             <div class="ep-more-dropdown hidden" role="menu">
               <button type="button" class="ep-more-item btn-feed-share" role="menuitem">
                 <span class="ep-more-item-icon">${CARD_ICONS.SHARE}</span>
-                <span class="ep-more-item-label">Share podcast</span>
+                <span class="ep-more-item-label">${typeof t === 'function' ? t('card.share_podcast') : 'Share podcast'}</span>
               </button>
             </div>
           </div>
@@ -2439,7 +2474,7 @@ function renderContinueShelf() {
     } else {
       elements.btnToggleContinue.style.display = 'inline-flex';
       if (state.continueCollapsed) {
-        elements.continueToggleLabel.textContent = `Show all (${inProgressEps.length})`;
+        elements.continueToggleLabel.textContent = typeof t === 'function' ? t('ui.show_all', { count: inProgressEps.length }) : `Show all (${inProgressEps.length})`;
         elements.continueShelf.classList.remove('is-expanded');
       } else {
         elements.continueToggleLabel.textContent = 'Show less';
@@ -2794,7 +2829,7 @@ function analyzeTasteProfile(currentState, force = false) {
     stats: statText,
     durationStyle,
     topTopics: sortedTopics.filter(t => t.score > 0).map(t => t.key),
-    engineLabel: 'Local AI Taste Engine'
+    engineLabel: typeof t === 'function' ? t('taste.engine') : 'Local AI Taste Engine'
   };
 
   _cachedTasteProfile = profile;
@@ -3138,7 +3173,7 @@ function buildDiscoverRecentFeedCard(url) {
           <div class="ep-more-dropdown hidden" role="menu">
             <button type="button" class="ep-more-item btn-feed-share" role="menuitem">
               <span class="ep-more-item-icon">${CARD_ICONS.SHARE}</span>
-              <span class="ep-more-item-label">Share podcast</span>
+              <span class="ep-more-item-label">${typeof t === 'function' ? t('card.share_podcast') : 'Share podcast'}</span>
             </button>
           </div>
         </div>
@@ -3482,7 +3517,7 @@ function updateDiscoverLibrarySection(wrap, selectedLibraryEps, hasFeeds) {
     libSection.innerHTML = `
       <div class="discover-section-header">
         <div class="discover-section-title-wrap">
-          <h3 class="discover-section-title">Rediscover Your Library</h3>
+          <h3 class="discover-section-title">${typeof t === 'function' ? t('discover.rediscover') : 'Rediscover Your Library'}</h3>
           <span class="discover-section-pill">From Your Shows</span>
         </div>
         <p class="discover-section-narrative">${escapeHtml(narrative)}</p>
@@ -3635,7 +3670,7 @@ function renderDiscover(forceRebuild = false) {
 
     if (isResuming) {
       score += 5.0;
-      whyNote = `⏳ Pick up where you left off • Resumes at ${formatTime(pos.position)}`;
+      whyNote = typeof t === 'function' ? t('discover.pick_up', { time: formatTime(pos.position) }) : `⏳ Pick up where you left off • Resumes at ${formatTime(pos.position)}`;
     } else if (isFav) {
       score += 4.0;
       whyNote = `Favorite show cut • High engagement`;
@@ -3745,7 +3780,7 @@ function renderDiscover(forceRebuild = false) {
         <div class="persona-banner-header">
           <div class="persona-badge">
             <span class="persona-sparkle">✦</span>
-            <span class="persona-badge-title">AI Taste Profile</span>
+            <span class="persona-badge-title">${typeof t === 'function' ? t('taste.title') : 'AI Taste Profile'}</span>
           </div>
           <button type="button" class="btn-recalibrate-taste" id="btn-recalibrate-taste" title="Recalibrate taste profile based on current library and history">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3753,7 +3788,7 @@ function renderDiscover(forceRebuild = false) {
               <polyline points="1 20 1 14 7 14"></polyline>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
-            <span>Recalibrate</span>
+            <span>${typeof t === 'function' ? t('taste.recalibrate') : 'Recalibrate'}</span>
           </button>
         </div>
         <div class="persona-main">
@@ -3792,9 +3827,9 @@ function renderDiscover(forceRebuild = false) {
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <input type="text" id="empty-quick-input" placeholder="${showVideoSources ? 'search podcasts, audiobooks, youtube, or paste url...' : 'search podcasts, audiobooks, or paste an rss link...'}" autocomplete="off">
+              <input type="text" id="empty-quick-input" placeholder="${typeof t === 'function' ? t('discover.search_placeholder') : (showVideoSources ? 'search podcasts, audiobooks, youtube, or paste url...' : 'search podcasts, audiobooks, or paste an rss link...')}" autocomplete="off">
               <button type="button" class="btn-discover-clear-search hidden" id="btn-discover-clear-search" title="clear">×</button>
-              <button type="submit" class="btn btn-primary btn-quick-submit" id="btn-empty-quick-submit">search / add</button>
+              <button type="submit" class="btn btn-primary btn-quick-submit" id="btn-empty-quick-submit">${typeof t === 'function' ? t('discover.search_btn') : 'search / add'}</button>
             </div>
           </form>
         </div>
@@ -3816,7 +3851,7 @@ function renderDiscover(forceRebuild = false) {
         <div class="discover-section discover-library-section">
           <div class="discover-section-header">
             <div class="discover-section-title-wrap">
-              <h3 class="discover-section-title">Rediscover Your Library</h3>
+              <h3 class="discover-section-title">${typeof t === 'function' ? t('discover.rediscover') : 'Rediscover Your Library'}</h3>
               <span class="discover-section-pill">From Your Shows</span>
             </div>
             <p class="discover-section-narrative">${escapeHtml(librarySectionNarrative)}</p>
@@ -4024,7 +4059,7 @@ function wireEmptyStateEvents(targetRoot = document) {
                 quickSubmit.textContent = '✓ added';
                 setTimeout(() => {
                   if (quickSubmit) {
-                    quickSubmit.textContent = 'search / add';
+                    quickSubmit.textContent = typeof t === 'function' ? t('discover.search_btn') : 'search / add';
                     quickSubmit.disabled = false;
                   }
                 }, 2500);
