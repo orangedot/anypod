@@ -56,7 +56,7 @@
     },
     {
       "title": "Hard Fork (NYT)",
-      "feed": "https://feeds.simplecast.com/l2i9YnTd",
+      "feed": "https://feeds.simplecast.com/6HKOhNgS",
       "badge": "EN • Future",
       "topic": "ai",
       "whyNote": "Fast-moving reporting on AI breakthroughs and tech titans"
@@ -93,10 +93,11 @@
     },
     {
       "title": "Hard Fork (NYT)",
-      "feed": "https://feeds.simplecast.com/l2i9YnTd",
+      "feed": "https://feeds.simplecast.com/6HKOhNgS",
       "lang": "en",
       "badge": "EN • Tech",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/de/c5/20/dec52092-6be0-9007-875c-6aa8e690a905/mza_12490014444602578825.jpg/100x100bb.jpg"
     },
     {
       "title": "The Vergecast",
@@ -121,10 +122,11 @@
     },
     {
       "title": "Waveform: The MKBHD Podcast",
-      "feed": "https://feeds.megaphone.fm/VMP8620807085",
+      "feed": "https://feeds.megaphone.fm/STU4418364045",
       "lang": "en",
       "badge": "EN • Hardware",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/92/dd/8e/92dd8eed-43ec-dc47-50ae-c1ec7c0a3353/mza_3861776104886813687.jpg/100x100bb.jpg"
     },
     {
       "title": "Accidental Tech Podcast",
@@ -135,24 +137,26 @@
     },
     {
       "title": "Decoder with Nilay Patel",
-      "feed": "https://feeds.megaphone.fm/decoder",
+      "feed": "https://feeds.megaphone.fm/recodedecode",
       "lang": "en",
       "badge": "EN • Strategy",
       "topic": "dev"
     },
     {
       "title": "Machine Learning Street Talk",
-      "feed": "https://anchor.fm/s/1e6d4ff8/podcast/rss",
+      "feed": "https://anchor.fm/s/1e4a0eac/podcast/rss",
       "lang": "en",
       "badge": "EN • Deep Learning",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/34/e4/14/34e41455-8b0d-9b6e-3290-e02f6da69696/mza_1821645445708339756.jpg/100x100bb.jpg"
     },
     {
       "title": "Gradient Dissent (W&B)",
-      "feed": "https://feeds.buzzsprout.com/1023775.rss",
+      "feed": "https://feeds.captivate.fm/gradient-dissent/",
       "lang": "en",
       "badge": "EN • Industry AI",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/d8/44/27/d8442798-ae33-5d00-5011-c5ba795b3f86/mza_16380135963041882965.jpg/100x100bb.jpg"
     },
     {
       "title": "The TWIML AI Podcast",
@@ -163,10 +167,11 @@
     },
     {
       "title": "Smashing Security",
-      "feed": "https://feeds.fireside.fm/smashingsecurity/rss",
+      "feed": "https://feeds.redcircle.com/c478d684-038f-4b13-8507-bc32af486a2c",
       "lang": "en",
       "badge": "EN • Breaches",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c5/d7/a8/c5d7a894-f886-7dee-8814-18204dabad46/mza_16440597878419294581.jpeg/100x100bb.jpg"
     },
     {
       "title": "Security Now",
@@ -184,10 +189,11 @@
     },
     {
       "title": "Click Here",
-      "feed": "https://feeds.megaphone.fm/clickhere",
+      "feed": "https://publicfeeds.net/f/8376/clickhere",
       "lang": "en",
       "badge": "EN • Cyber Warfare",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d3/bc/89/d3bc89f7-caa1-7a3a-a5c5-95a7f55879c7/mza_1452941213107848601.png/100x100bb.jpg"
     },
     {
       "title": "CYBER (Motherboard)",
@@ -198,10 +204,11 @@
     },
     {
       "title": "Command Line Heroes (Red Hat)",
-      "feed": "https://feeds.pacific-content.com/commandlineheroes",
+      "feed": "https://api.riverside.com/hosting/dpRAL2Z3.rss",
       "lang": "en",
       "badge": "EN • OS History",
-      "topic": "opensource"
+      "topic": "opensource",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/5c/2f/0f/5c2f0f37-d20b-ffd9-d987-4c9cb9c30bfb/mza_13553072883718784286.jpg/100x100bb.jpg"
     },
     {
       "title": "Talk Python To Me",
@@ -233,10 +240,11 @@
     },
     {
       "title": "Front End Happy Hour",
-      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:206137308/sounds.rss",
+      "feed": "https://anchor.fm/s/fb57a4a8/podcast/rss",
       "lang": "en",
       "badge": "EN • Frontend",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/0b/c8/d4/0bc8d428-3772-bd3d-32c0-b3e55b799fa5/mza_7689557511800419761.jpg/100x100bb.jpg"
     },
     {
       "title": "Rustacean Station",
@@ -247,10 +255,11 @@
     },
     {
       "title": "CoRecursive",
-      "feed": "https://feed.corecursive.com/rss",
+      "feed": "https://rss.libsyn.com/shows/112428/destinations/628353.xml",
       "lang": "en",
       "badge": "EN • Stories",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/d1/68/fa/d168faa0-54ad-137d-c936-b728cdb61a06/mza_6770579440872689479.png/100x100bb.jpg"
     },
     {
       "title": "Hanselminutes",
@@ -261,24 +270,27 @@
     },
     {
       "title": "Spark (CBC Radio)",
-      "feed": "https://www.cbc.ca/podcasting/includes/spark.xml",
+      "feed": "https://rss.buzzsprout.com/1537489.rss",
       "lang": "en",
       "badge": "EN • Society",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/69/c2/1a/69c21a18-338e-3481-065e-233961438278/mza_64879040991656861.jpg/100x100bb.jpg"
     },
     {
       "title": "Logbuch:Netzpolitik",
-      "feed": "https://logbuch-netzpolitik.de/feed/m4a",
+      "feed": "https://feeds.metaebene.me/lnp/mp3",
       "lang": "de",
       "badge": "DE • Netzpolitik",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts4/v4/73/ae/d5/73aed511-3266-3a5c-b2d1-6c5093ee275a/mza_3826130949345842894.jpg/100x100bb.jpg"
     },
     {
       "title": "Freak Show",
-      "feed": "https://freakshow.fm/feed/m4a",
+      "feed": "https://feeds.metaebene.me/freakshow/mp3",
       "lang": "de",
       "badge": "DE • Geek",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/95/a1/21/95a121f4-ee0a-6a0d-3a1c-82d3cb414dba/mza_6937321306689989721.jpg/100x100bb.jpg"
     },
     {
       "title": "CRE: Technik & Kultur",
@@ -289,45 +301,50 @@
     },
     {
       "title": "heise show",
-      "feed": "https://www.heise.de/developer/rss/heiseshow-podcast.rdf",
+      "feed": "https://heiseshow.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • IT",
       "topic": "dev"
     },
     {
       "title": "c't uplink",
-      "feed": "https://www.heise.de/ct/uplink/ct-uplink.rss",
+      "feed": "https://www.heise.de/ct/uplink/ctuplinkvideohd.rss",
       "lang": "de",
       "badge": "DE • Computer",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/cf/0d/d4/cf0dd4ec-5f4a-c3aa-63b3-224e00c922e6/mza_16407384585057966232.jpg/100x100bb.jpg"
     },
     {
       "title": "Doppelgänger Tech Talk",
-      "feed": "https://doppelgaenger.io/feed/mp3",
+      "feed": "https://anchor.fm/s/125ec9ac/podcast/rss",
       "lang": "de",
       "badge": "DE • Business",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/75/93/3f/75933f21-c6cd-2b72-0caf-fa2c0781859e/mza_17697899847819050356.jpg/100x100bb.jpg"
     },
     {
       "title": "Clean Code Podcast",
-      "feed": "https://cleancode.libsyn.com/rss",
+      "feed": "https://api.substack.com/feed/podcast/1974096.rss",
       "lang": "de",
       "badge": "DE • Architektur",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0b/a6/a5/0ba6a53c-d432-aca9-00f6-edabe7096450/mza_1310635777662609880.jpeg/100x100bb.jpg"
     },
     {
       "title": "Future Histories",
-      "feed": "https://www.futurehistories.today/podcast?format=rss",
+      "feed": "https://feed.podbean.com/futurehistories/feed.xml",
       "lang": "de",
       "badge": "DE • Zukunft",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/97/1f/f8/971ff83b-f429-84a6-03c6-9b15696813e0/mza_1979657249654083730.jpeg/100x100bb.jpg"
     },
     {
       "title": "Underscore (FR)",
-      "feed": "https://feed.ausha.co/7aP54H1Q8R3M",
+      "feed": "https://feeds.acast.com/public/shows/43160adc-fadd-4764-b93f-aa1ca93f22bf",
       "lang": "fr",
       "badge": "FR • Tech & Dev",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/49/1b/52/491b523c-404c-9d8e-f810-beedcdd2d8b1/mza_12879556782584196351.jpeg/100x100bb.jpg"
     },
     {
       "title": "Tech Café (FR)",
@@ -338,17 +355,19 @@
     },
     {
       "title": "Mixx.io (Álex Barredo)",
-      "feed": "https://feeds.feedburner.com/mixxio",
+      "feed": "https://cuonda.com/mixxio/feed",
       "lang": "es",
       "badge": "ES • Diario",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/65/86/00/65860040-06f8-ceb5-5ab7-42e81a4fedfb/mza_6406554326141225043.png/100x100bb.jpg"
     },
     {
       "title": "Kernel (ES)",
-      "feed": "https://feeds.feedburner.com/kernel-podcast",
+      "feed": "https://cuonda.com/kernel/feed",
       "lang": "es",
       "badge": "ES • Profundo",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/2d/95/4d/2d954de7-1c13-948a-810f-64f9b0ba6ff3/mza_8525151771114948051.png/100x100bb.jpg"
     },
     {
       "title": "EFF's How to Fix the Internet",
@@ -359,24 +378,26 @@
     },
     {
       "title": "Mozilla IRL Podcast",
-      "feed": "https://irlpodcast.org/feed/",
+      "feed": "https://feeds.simplecast.com/lP7owBq8",
       "lang": "en",
       "badge": "EN • Open Web",
       "topic": "privacy"
     },
     {
       "title": "Eye on AI",
-      "feed": "https://eyeonai.libsyn.com/rss",
+      "feed": "https://feeds.transistor.fm/eye-on-ai",
       "lang": "en",
       "badge": "EN • AI News",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/92/c8/e4/92c8e461-a4a1-d60b-af8e-dcf72284bac9/mza_15326277266418730739.jpg/100x100bb.jpg"
     },
     {
       "title": "All-In Podcast",
-      "feed": "https://allinpodcast.libsyn.com/rss",
+      "feed": "https://anchor.fm/s/50e3e70c/podcast/rss",
       "lang": "en",
       "badge": "EN • Ventures",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/d7/12/19/d71219f6-5ca4-ded2-aa35-f4a1ead6492f/mza_9246264266825855267.jpg/100x100bb.jpg"
     },
     {
       "title": "Ship It! (Changelog)",
@@ -387,10 +408,11 @@
     },
     {
       "title": "Founder's Journal",
-      "feed": "https://feeds.megaphone.fm/foundersjournal",
+      "feed": "https://feeds.megaphone.fm/founders-journal",
       "lang": "en",
       "badge": "EN • Startups",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/86/a3/bc/86a3bc96-3852-c2cb-4820-9930c84f913b/mza_2102808198959696409.jpeg/100x100bb.jpg"
     },
     {
       "title": "Computerphile Audio",
@@ -408,10 +430,12 @@
     },
     {
       "title": "The Cloudcast",
-      "feed": "https://thecloudcast.libsyn.com/rss",
+      "feed": "https://anchor.fm/s/1036f0744/podcast/rss",
       "lang": "en",
       "badge": "EN • Cloud",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/02/ec/61/02ec618f-bcec-460d-cd39-d8dac07e9b47/mza_17419159905175187871.jpg/100x100bb.jpg"
     }
-  ]
+  ],
+  "totalShows": 50
 }

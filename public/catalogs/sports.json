@@ -28,14 +28,14 @@
   "featured": [
     {
       "title": "The Athletic Football Podcast",
-      "feed": "https://feeds.megaphone.fm/theathleticfootball",
+      "feed": "https://feeds.acast.com/public/shows/681cccd63e6644d7a3b3065c",
       "badge": "EN • Football",
       "topic": "football",
       "whyNote": "Authoritative insider analysis from premier football journalists"
     },
     {
       "title": "30 for 30 Podcasts (ESPN)",
-      "feed": "https://feeds.megaphone.fm/ESP3845944111",
+      "feed": "https://feeds.megaphone.fm/ESP5765452710",
       "badge": "EN • Documentaries",
       "topic": "analytics",
       "whyNote": "Cinematic, deeply told stories from sports history"
@@ -49,7 +49,7 @@
     },
     {
       "title": "The Rich Roll Podcast",
-      "feed": "https://feeds.simplecast.com/xlh6L_pL",
+      "feed": "https://feeds.megaphone.fm/the-rich-roll-podcast",
       "badge": "EN • Endurance",
       "topic": "endurance",
       "whyNote": "Ultra-endurance, nutrition, and wellness mastery"
@@ -65,17 +65,19 @@
   "shows": [
     {
       "title": "The Athletic Football Podcast",
-      "feed": "https://feeds.megaphone.fm/theathleticfootball",
+      "feed": "https://feeds.acast.com/public/shows/681cccd63e6644d7a3b3065c",
       "lang": "en",
       "badge": "EN • Football",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/68/5d/25/685d255a-7016-af66-0cca-1738ec6c019b/mza_14516692395545786421.jpeg/100x100bb.jpg"
     },
     {
       "title": "30 for 30 Podcasts (ESPN)",
-      "feed": "https://feeds.megaphone.fm/ESP3845944111",
+      "feed": "https://feeds.megaphone.fm/ESP5765452710",
       "lang": "en",
       "badge": "EN • Doku",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/25/20/f4/2520f46b-ea9d-9fd2-20ce-0b49e5d95417/mza_9001955086440851124.jpg/100x100bb.jpg"
     },
     {
       "title": "BBC 5 Live Football Daily",
@@ -86,10 +88,11 @@
     },
     {
       "title": "The Rich Roll Podcast",
-      "feed": "https://feeds.simplecast.com/xlh6L_pL",
+      "feed": "https://feeds.megaphone.fm/the-rich-roll-podcast",
       "lang": "en",
       "badge": "EN • Endurance",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/24/79/73/247973ca-0868-9852-e66b-61e28e0ee71a/mza_7587627905992125546.jpeg/100x100bb.jpg"
     },
     {
       "title": "The Race F1 Podcast",
@@ -107,31 +110,34 @@
     },
     {
       "title": "The Totally Football Show",
-      "feed": "https://feeds.acast.com/public/shows/the-totally-football-show",
+      "feed": "https://feeds.acast.com/public/shows/6818cd43eb146d8e35d312c7",
       "lang": "en",
       "badge": "EN • Euro League",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1e/0e/e4/1e0ee4fc-fb75-1591-e0e1-13ee2d0c2565/mza_5247925660383712595.jpeg/100x100bb.jpg"
     },
     {
       "title": "Tifo Football Podcast",
-      "feed": "https://feeds.megaphone.fm/tifofootball",
+      "feed": "https://feeds.acast.com/public/shows/681cccd63e6644d7a3b3065c",
       "lang": "en",
       "badge": "EN • Tactics",
       "topic": "analytics"
     },
     {
       "title": "Stadio (The Ringer)",
-      "feed": "https://feeds.megaphone.fm/stadio",
+      "feed": "https://feeds.acast.com/public/shows/685af115f42ce0122448ce47",
       "lang": "en",
       "badge": "EN • Culture",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/39/da/0b/39da0bd9-c255-ac9b-a779-dfad20b67860/mza_888899069846172290.jpeg/100x100bb.jpg"
     },
     {
       "title": "Men in Blazers",
-      "feed": "https://feeds.simplecast.com/2Y1q2kF8",
+      "feed": "https://rss.art19.com/men-in-blazers",
       "lang": "en",
       "badge": "EN • Banter",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d5/4c/95/d54c95fd-ffeb-8f3b-2bef-d4f7b4b3fdf2/mza_8866404716221874519.jpeg/100x100bb.jpg"
     },
     {
       "title": "The Bill Simmons Podcast",
@@ -142,10 +148,11 @@
     },
     {
       "title": "The Lowe Post (ESPN)",
-      "feed": "https://feeds.megaphone.fm/ESP3389035252",
+      "feed": "https://feeds.megaphone.fm/ESP3625084333",
       "lang": "en",
       "badge": "EN • Basketball",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/46/08/68/460868c1-a595-b155-63d2-e58c0940d0d4/mza_455802890697382517.jpg/100x100bb.jpg"
     },
     {
       "title": "The Ringer NFL Show",
@@ -163,14 +170,15 @@
     },
     {
       "title": "The Peter Attia Drive",
-      "feed": "https://peterattiamd.com/feed/podcast/",
+      "feed": "https://rss.libsyn.com/shows/121729/destinations/713489.xml",
       "lang": "en",
       "badge": "EN • Longevity",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/89/b8/c0/89b8c0bb-f65c-66ef-8b96-fffea8f0cf5f/mza_872007510196734520.png/100x100bb.jpg"
     },
     {
       "title": "The Extramilest Show",
-      "feed": "https://extramilest.libsyn.com/rss",
+      "feed": "https://florisgierman.libsyn.com/rss/",
       "lang": "en",
       "badge": "EN • Marathon",
       "topic": "endurance"
@@ -191,24 +199,27 @@
     },
     {
       "title": "Fast Talk (Cycling Science)",
-      "feed": "https://fasttalklabs.libsyn.com/rss",
+      "feed": "https://feeds.megaphone.fm/FL6957223658",
       "lang": "en",
       "badge": "EN • Cycling",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/83/5c/44/835c44ca-7d8e-f044-9562-9952adaef507/mza_17747615336144522345.jpg/100x100bb.jpg"
     },
     {
       "title": "The Cycling Podcast",
-      "feed": "https://feeds.acast.com/public/shows/the-cycling-podcast",
+      "feed": "https://audioboom.com/channels/1405050.rss",
       "lang": "en",
       "badge": "EN • Grand Tours",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/45/20/3b/45203b7c-8fca-57a2-8c47-7d3548336888/mza_12803321065758387737.jpg/100x100bb.jpg"
     },
     {
       "title": "Lanterne Rouge Cycling",
-      "feed": "https://anchor.fm/s/1e6d4ff8/podcast/rss",
+      "feed": "https://feeds.acast.com/public/shows/6565736dd2e37200126fbf93",
       "lang": "en",
       "badge": "EN • Pelotons",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/a7/a0/74/a7a074a2-94ab-d126-8f98-0f35e630733b/mza_4740522561706217168.jpeg/100x100bb.jpg"
     },
     {
       "title": "F1: Beyond The Grid",
@@ -233,42 +244,47 @@
     },
     {
       "title": "Baseline Intelligence Tennis",
-      "feed": "https://feeds.buzzsprout.com/1758552.rss",
+      "feed": "https://feeds.captivate.fm/baseline-intelligence-w/",
       "lang": "en",
       "badge": "EN • Coaching",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/5c/b1/99/5cb1995d-72a1-e6dc-0fb7-25d790d15a74/mza_325843087259322396.jpg/100x100bb.jpg"
     },
     {
       "title": "BBC Test Match Special",
-      "feed": "https://podcasts.files.bbci.co.uk/p02nrsl4.rss",
+      "feed": "https://podcasts.files.bbci.co.uk/p02nrsl2.rss",
       "lang": "en",
       "badge": "EN • Cricket",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/59/20/61/5920619f-51c9-554d-a0ac-b0d76cb48b2f/mza_7118594746371030581.jpg/100x100bb.jpg"
     },
     {
       "title": "The Rugby Pod",
-      "feed": "https://feeds.acast.com/public/shows/therugbypod",
+      "feed": "https://feeds.megaphone.fm/ringer-the-rugby-pod",
       "lang": "en",
       "badge": "EN • Rugby",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1e/2d/83/1e2d83d4-8dd9-ad3a-995b-9880f0a20671/mza_845353959553536625.jpg/100x100bb.jpg"
     },
     {
       "title": "That Peter Crouch Podcast",
-      "feed": "https://feeds.acast.com/public/shows/that-peter-crouch-podcast",
+      "feed": "https://feeds.acast.com/public/shows/6242e9f71c8beb00139400a6",
       "lang": "en",
       "badge": "EN • Locker Room",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/f5/bd/dd/f5bdddad-eac1-73f6-0d15-e49b90f10e3b/mza_17670798945240547038.jpeg/100x100bb.jpg"
     },
     {
       "title": "Rasenfunk (Indie Fußball)",
-      "feed": "https://rasenfunk.de/feed",
+      "feed": "https://anchor.fm/s/49344ccc/podcast/rss",
       "lang": "de",
       "badge": "DE • Bundesliga",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/1f/9a/6b/1f9a6b92-acac-15ff-96e4-1e3bfd01e5a1/mza_14583196142092165160.jpg/100x100bb.jpg"
     },
     {
       "title": "Bohndesliga (Rocket Beans)",
-      "feed": "https://rocketbeans.tv/feeds/bohndesliga.xml",
+      "feed": "https://rocketbeans.tv/podcasts/bohndesliga.xml",
       "lang": "de",
       "badge": "DE • Fußball",
       "topic": "football"
@@ -296,63 +312,70 @@
     },
     {
       "title": "Sportschau Bundesliga-Update",
-      "feed": "https://www.sportschau.de/podcast/bundesliga-update/feed.xml",
+      "feed": "https://www.sportschau.de/podcasts/sportschau-fussball-podcast/index~podcast.xml",
       "lang": "de",
       "badge": "DE • ARD",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/00/c4/f5/00c4f5e4-9f67-721f-fdfc-15d4c7710ea4/mza_10929924929261246023.jpg/100x100bb.jpg"
     },
     {
       "title": "Sport Inside (WDR)",
-      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/sport-inside/sport-inside-podcast-102.podcast",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/sport-inside/sport-inside-168.podcast",
       "lang": "de",
       "badge": "DE • Reportage",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8b/b7/ef/8bb7efb9-d381-5515-087b-af211c06fbca/mza_17828180054492404195.jpg/100x100bb.jpg"
     },
     {
       "title": "Pfostenrettet (Handball)",
-      "feed": "https://pfostenrettet.podigee.io/feed/mp3",
+      "feed": "https://feeds.megaphone.fm/PFOSTENRETTETGBR1897474610",
       "lang": "de",
       "badge": "DE • Handball",
       "topic": "analytics"
     },
     {
       "title": "After Foot (RMC)",
-      "feed": "https://rmc.bfmtv.com/podcast/after-foot/rss.xml",
+      "feed": "https://feeds.simplecast.com/VVMraBM_",
       "lang": "fr",
       "badge": "FR • Football",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1b/62/36/1b6236c8-db2b-0fa7-8530-b1691607962a/mza_8114194240759444394.jpg/100x100bb.jpg"
     },
     {
       "title": "L'Équipe du Soir",
-      "feed": "https://feed.ausha.co/7aP54H1Q8R3K",
+      "feed": "https://feed.ausha.co/yXADQCgVlXGY",
       "lang": "fr",
       "badge": "FR • Débat",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/c1/9a/e8/c19ae846-02ad-2979-052e-9a0c698af130/mza_1308252387494690703.jpeg/100x100bb.jpg"
     },
     {
       "title": "El Larguero (Cadena SER)",
-      "feed": "https://feeds.elpais.com/audio/el-larguero",
+      "feed": "https://fapi-top.prisasd.com/api/v2/feed-rss/playser/el-larguero/itunestfp",
       "lang": "es",
       "badge": "ES • Fútbol",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e1/0c/81/e10c8154-e99a-2061-6e69-93f9aa7222b3/mza_3829779305371610852.jpeg/100x100bb.jpg"
     },
     {
       "title": "Tiempo de Juego (COPE)",
-      "feed": "https://feeds.cope.es/tiempodejuego.xml",
+      "feed": "https://www.cope.es/api/es/programas/tiempo-de-juego/audios/rss.xml",
       "lang": "es",
       "badge": "ES • Radio",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b3/5f/bd/b35fbdab-d096-d9e5-7023-55e9f6b2c29f/mza_7108780942992224837.jpeg/100x100bb.jpg"
     },
     {
       "title": "El Chiringuito de Jugones",
-      "feed": "https://feeds.ivoox.com/feed_fg_f1138241_filtro_1.xml",
+      "feed": "https://feeds.ivoox.com/feed_fg_f197639_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Tertulia",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/27/ba/51/27ba5128-02d3-523e-8819-44e0b1bd3a8b/mza_4634162418859334560.jpg/100x100bb.jpg"
     },
     {
       "title": "BBC 5 Live Sport Specials",
-      "feed": "https://podcasts.files.bbci.co.uk/p02nrslz.rss",
+      "feed": "https://podcasts.files.bbci.co.uk/p02pc9r9.rss",
       "lang": "en",
       "badge": "EN • Documentaries",
       "topic": "analytics"
@@ -366,17 +389,19 @@
     },
     {
       "title": "No Dunks (The Athletic)",
-      "feed": "https://feeds.megaphone.fm/nodunks",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/170a762b-6e4b-4cb5-a181-b36a00f64617/64cb7714-6ad9-4029-887f-b36a00f64628/podcast.rss",
       "lang": "en",
       "badge": "EN • NBA",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e8/27/1a/e8271acc-6c0f-6e7c-12f8-6135f959aae4/mza_4827591427701478941.jpg/100x100bb.jpg"
     },
     {
       "title": "The Lead (Wondery)",
-      "feed": "https://feeds.megaphone.fm/thelead",
+      "feed": "https://rss.art19.com/the-lead",
       "lang": "en",
       "badge": "EN • In-Depth",
-      "topic": "analytics"
+      "topic": "analytics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/59/31/dd/5931ddf7-b517-e2fc-f7e2-4f5e4c76ba34/mza_15465379803459386038.jpeg/100x100bb.jpg"
     },
     {
       "title": "House of Rugby",
@@ -387,10 +412,11 @@
     },
     {
       "title": "TalkSport Daily",
-      "feed": "https://feeds.acast.com/public/shows/talksport-daily",
+      "feed": "https://feeds.acast.com/public/shows/b1bd6409-cd75-451b-8a5d-86f0bcbc3c38",
       "lang": "en",
       "badge": "EN • UK Sport",
-      "topic": "football"
+      "topic": "football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/5e/85/da/5e85da89-a569-d13a-d078-a8fe26e23413/mza_1999362538356100633.jpeg/100x100bb.jpg"
     },
     {
       "title": "Formula For Success (Coulthard & Jordan)",
@@ -401,10 +427,11 @@
     },
     {
       "title": "The Move (Lance Armstrong)",
-      "feed": "https://feeds.simplecast.com/HqP_L1vF",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/879995aa-962b-4721-90c4-aead0111161d/fa468f31-006a-4b91-9e58-b1b0011a583f/podcast.rss",
       "lang": "en",
       "badge": "EN • Tour de France",
-      "topic": "endurance"
+      "topic": "endurance",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/af/4d/41/af4d416a-a2d0-0b4c-e4e7-c0e60e25b0e3/mza_1190209426304323764.jpg/100x100bb.jpg"
     },
     {
       "title": "Athletics Weekly Podcast",
@@ -413,5 +440,6 @@
       "badge": "EN • Track & Field",
       "topic": "endurance"
     }
-  ]
+  ],
+  "totalShows": 50
 }

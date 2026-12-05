@@ -225,7 +225,7 @@
       },
       {
         "title": "Hidden Brain",
-        "feed": "https://feeds.simplecast.com/kwSerialization",
+        "feed": "https://feeds.simplecast.com/kwWc0lhf",
         "badge": "EN • Psychology",
         "topic": "psychology",
         "whyNote": "Exploring unseen patterns that drive human behavior"
@@ -277,21 +277,21 @@
     "featured": [
       {
         "title": "Song Exploder",
-        "feed": "https://feeds.simplecast.com/Z6tY_B0X",
+        "feed": "https://feed.songexploder.net/SongExploder",
         "badge": "EN • Music",
         "topic": "music",
         "whyNote": "Musicians break down the creative anatomy of their songs"
       },
       {
         "title": "Conan O'Brien Needs A Friend",
-        "feed": "https://feeds.simplecast.com/dHoohavC",
+        "feed": "https://feeds.simplecast.com/dHoohVNH",
         "badge": "EN • Comedy",
         "topic": "comedy",
         "whyNote": "Hilarious, heartfelt conversations with extraordinary people"
       },
       {
         "title": "Kermode & Mayo's Take",
-        "feed": "https://feeds.acast.com/public/shows/kermode-and-mayos-take",
+        "feed": "https://rss.pdrl.fm/a16f7d/feeds.megaphone.fm/kermodeandmayo",
         "badge": "EN • Cinema",
         "topic": "cinema",
         "whyNote": "The UK's leading cinematic critics and cultural banter"
@@ -343,14 +343,14 @@
     "featured": [
       {
         "title": "The Athletic Football Podcast",
-        "feed": "https://feeds.megaphone.fm/theathleticfootball",
+        "feed": "https://feeds.acast.com/public/shows/681cccd63e6644d7a3b3065c",
         "badge": "EN • Football",
         "topic": "football",
         "whyNote": "Authoritative insider analysis from premier football journalists"
       },
       {
         "title": "30 for 30 Podcasts (ESPN)",
-        "feed": "https://feeds.megaphone.fm/ESP3845944111",
+        "feed": "https://feeds.megaphone.fm/ESP5765452710",
         "badge": "EN • Documentaries",
         "topic": "analytics",
         "whyNote": "Cinematic, deeply told stories from sports history"
@@ -364,7 +364,7 @@
       },
       {
         "title": "The Rich Roll Podcast",
-        "feed": "https://feeds.simplecast.com/xlh6L_pL",
+        "feed": "https://feeds.megaphone.fm/the-rich-roll-podcast",
         "badge": "EN • Endurance",
         "topic": "endurance",
         "whyNote": "Ultra-endurance, nutrition, and wellness mastery"
@@ -437,7 +437,7 @@
       },
       {
         "title": "Hard Fork (NYT)",
-        "feed": "https://feeds.simplecast.com/l2i9YnTd",
+        "feed": "https://feeds.simplecast.com/6HKOhNgS",
         "badge": "EN • Future",
         "topic": "ai",
         "whyNote": "Fast-moving reporting on AI breakthroughs and tech titans"
@@ -482,7 +482,7 @@
       },
       {
         "title": "The Rest is History",
-        "feed": "https://feeds.acast.com/public/shows/the-rest-is-history",
+        "feed": "https://feeds.megaphone.fm/GLT4787413333",
         "badge": "EN • Acclaimed",
         "topic": "world",
         "whyNote": "Tom Holland and Dominic Sandbrook explore history with sharp wit"

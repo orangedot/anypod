@@ -68,6 +68,8 @@ function setUserIntentionalPause(value) {
   state._userIntentionalPause = Boolean(value);
   if (state._userIntentionalPause) {
     cancelPendingAutoResume();
+  } else {
+    state._osAudioFocusLost = false;
   }
 }
 
@@ -83,7 +85,7 @@ function resumeActiveAudioContext() {
 }
 
 function scheduleAutoResume(epoch) {
-  if (_autoResumeTimer) return;
+  if (_autoResumeTimer || state._userIntentionalPause || state._osAudioFocusLost) return;
   if (_autoResumeAttempts >= AUTO_RESUME_DELAYS_MS.length) {
     const audio = elements.audio;
     const cur = audio ? (audio.currentTime || 0) : 0;
@@ -226,9 +228,9 @@ function setupAudioEngines() {
     // belongs to the prior track and must be ignored.
     if (state._trackStartTime && (Date.now() - state._trackStartTime < 1500)) {
       logPlayerDiagnostic('audio.end_ignored', `Ignored premature ${reason} within 1.5s of track start`, true);
-      if (state.activeEngine === 'audio' && elements.audio && !state._userIntentionalPause) {
+      if (state.activeEngine === 'audio' && elements.audio && !state._userIntentionalPause && !state._osAudioFocusLost) {
         setTimeout(() => {
-          if (state.activeEngine === 'audio' && !state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused) {
+          if (state.activeEngine === 'audio' && !state._userIntentionalPause && !state._osAudioFocusLost && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused) {
             logPlayerDiagnostic('audio.resume_after_prior_ended', `Resuming play for incoming track after prior EOF`, true);
             elements.audio.play().then(() => {
               state.playbackStatus = 'playing';
@@ -434,7 +436,7 @@ function setupAudioEngines() {
       if (state.currentEpisode) {
         syncMediaSession(state.currentEpisode, false);
       }
-      if (!state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && audio.paused) {
+      if (!state._userIntentionalPause && !state._osAudioFocusLost && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && audio.paused) {
         audio.play().then(() => {
           state.playbackStatus = 'playing';
           syncPlaybackButtons();
@@ -497,7 +499,7 @@ function setupAudioEngines() {
         if (state.currentEpisode) {
           syncMediaSession(state.currentEpisode, false);
         }
-      } else if (!state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
+      } else if (!state._userIntentionalPause && !state._osAudioFocusLost && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
         audio.play().then(() => {
           state.playbackStatus = 'playing';
           syncPlaybackButtons();
@@ -513,6 +515,7 @@ function setupAudioEngines() {
     applyPendingAudioSeek();
     cancelPendingAutoResume();
     state._userIntentionalPause = false;
+    state._osAudioFocusLost = false;
     if (state.activeEngine === 'audio') {
       let latencyInfo = '';
       if (_resumeStartPerf > 0) {
@@ -570,24 +573,27 @@ function setupAudioEngines() {
         `cur=${cur.toFixed(2)}s userIntentional=${isIntentionalPause} paused=${audio.paused} ended=${audio.ended} readyState=${audio.readyState} networkState=${audio.networkState}`
       );
 
-      if (audio.ended || state.playbackStatus === 'loading' || state._episodeEndedTriggered) {
+      if (audio.ended || state._episodeEndedTriggered) {
         logPlayerDiagnostic('audio.pause_ignored', `Ignored transition pause (ended=${audio.ended}, loading=${state.playbackStatus === 'loading'}, endedTriggered=${state._episodeEndedTriggered})`, true);
-        if (!isIntentionalPause && !audio.ended && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing')) {
-          const epoch = _playbackEpoch;
-          if (_transitionPauseTimer) clearTimeout(_transitionPauseTimer);
-          _transitionPauseTimer = setTimeout(() => {
-            _transitionPauseTimer = null;
-            if (epoch !== _playbackEpoch) return;
-            if (state.activeEngine === 'audio' && !state._userIntentionalPause && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused && !elements.audio.ended) {
-              logPlayerDiagnostic('audio.resume_after_transition_pause', `Auto-reasserting audio.play() after transition pause`, true);
-              resumeActiveAudioContext();
-              elements.audio.play().then(() => {
-                state.playbackStatus = 'playing';
-                syncPlaybackButtons();
-              }).catch(() => {});
-            }
-          }, 150);
-        }
+        return;
+      }
+
+      if (state.playbackStatus === 'loading' && !isIntentionalPause && !document.hidden && !state._osAudioFocusLost && audio.readyState < 3) {
+        logPlayerDiagnostic('audio.pause_ignored', `Ignored transition pause (ended=${audio.ended}, loading=true, endedTriggered=${state._episodeEndedTriggered})`, true);
+        const epoch = _playbackEpoch;
+        if (_transitionPauseTimer) clearTimeout(_transitionPauseTimer);
+        _transitionPauseTimer = setTimeout(() => {
+          _transitionPauseTimer = null;
+          if (epoch !== _playbackEpoch) return;
+          if (state.activeEngine === 'audio' && !state._userIntentionalPause && !state._osAudioFocusLost && !document.hidden && (state.playbackStatus === 'loading' || state.playbackStatus === 'playing') && elements.audio && elements.audio.paused && !elements.audio.ended) {
+            logPlayerDiagnostic('audio.resume_after_transition_pause', `Auto-reasserting audio.play() after transition pause`, true);
+            resumeActiveAudioContext();
+            elements.audio.play().then(() => {
+              state.playbackStatus = 'playing';
+              syncPlaybackButtons();
+            }).catch(() => {});
+          }
+        }, 150);
         return;
       }
 
@@ -601,8 +607,14 @@ function setupAudioEngines() {
       }
 
       if (!isIntentionalPause && !audio.ended) {
-        scheduleAutoResume(_playbackEpoch);
-        return;
+        if (!document.hidden && (audio.readyState < 3 || audio.error) && !state._osAudioFocusLost) {
+          scheduleAutoResume(_playbackEpoch);
+          return;
+        }
+        state._osAudioFocusLost = true;
+        state._pendingBgPlayResume = false;
+        cancelPendingAutoResume();
+        logPlayerDiagnostic('audio.pause_os_focus', `External/OS pause respected (hidden=${Boolean(document.hidden)}, readyState=${audio.readyState}, cur=${cur.toFixed(2)}s)`);
       }
 
       state.playbackStatus = 'paused';
@@ -1813,7 +1825,7 @@ function skipToNextEpisode(markCompleted = false) {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state._pendingBgPlayResume && !state._userIntentionalPause && state.activeEngine === 'audio' && elements.audio && elements.audio.paused) {
+    if (!document.hidden && state._pendingBgPlayResume && !state._userIntentionalPause && !state._osAudioFocusLost && state.activeEngine === 'audio' && elements.audio && elements.audio.paused) {
       state._pendingBgPlayResume = false;
       logPlayerDiagnostic('audio.fg_resume_deferred', 'Resuming background-deferred playback on foreground return');
       elements.audio.play().then(() => {
@@ -2292,9 +2304,19 @@ function initVoiceBoostNodes() {
         const prevState = _lastAudioCtxState;
         _lastAudioCtxState = nextState;
         logPlayerDiagnostic('[AudioContext] statechange', `${prevState}->${nextState}`);
-        if ((nextState === 'suspended' || nextState === 'interrupted') &&
+        if (nextState === 'interrupted' &&
+            state.activeEngine === 'audio' &&
+            elements.audio &&
+            !elements.audio.paused &&
+            !elements.audio.ended) {
+          state._osAudioFocusLost = true;
+          state._pendingBgPlayResume = false;
+          setUserIntentionalPause(true);
+          elements.audio.pause();
+        } else if (nextState === 'suspended' &&
             state.activeEngine === 'audio' &&
             !state._userIntentionalPause &&
+            !state._osAudioFocusLost &&
             elements.audio &&
             !elements.audio.paused &&
             !elements.audio.ended) {

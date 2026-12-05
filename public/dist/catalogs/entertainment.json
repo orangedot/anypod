@@ -28,21 +28,21 @@
   "featured": [
     {
       "title": "Song Exploder",
-      "feed": "https://feeds.simplecast.com/Z6tY_B0X",
+      "feed": "https://feed.songexploder.net/SongExploder",
       "badge": "EN • Music",
       "topic": "music",
       "whyNote": "Musicians break down the creative anatomy of their songs"
     },
     {
       "title": "Conan O'Brien Needs A Friend",
-      "feed": "https://feeds.simplecast.com/dHoohavC",
+      "feed": "https://feeds.simplecast.com/dHoohVNH",
       "badge": "EN • Comedy",
       "topic": "comedy",
       "whyNote": "Hilarious, heartfelt conversations with extraordinary people"
     },
     {
       "title": "Kermode & Mayo's Take",
-      "feed": "https://feeds.acast.com/public/shows/kermode-and-mayos-take",
+      "feed": "https://rss.pdrl.fm/a16f7d/feeds.megaphone.fm/kermodeandmayo",
       "badge": "EN • Cinema",
       "topic": "cinema",
       "whyNote": "The UK's leading cinematic critics and cultural banter"
@@ -65,24 +65,27 @@
   "shows": [
     {
       "title": "Song Exploder",
-      "feed": "https://feeds.simplecast.com/Z6tY_B0X",
+      "feed": "https://feed.songexploder.net/SongExploder",
       "lang": "en",
       "badge": "EN • Music",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/05/7b/35/057b3588-c74c-0334-d8ef-c6b8166d4afc/mza_12324100546486323942.jpg/100x100bb.jpg"
     },
     {
       "title": "Conan O'Brien Needs A Friend",
-      "feed": "https://feeds.simplecast.com/dHoohavC",
+      "feed": "https://feeds.simplecast.com/dHoohVNH",
       "lang": "en",
       "badge": "EN • Comedy",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c6/02/8a/c6028ab7-bffd-db83-53e4-34a4ea9bef21/mza_16944101310108746053.jpg/100x100bb.jpg"
     },
     {
       "title": "Kermode & Mayo's Take",
-      "feed": "https://feeds.acast.com/public/shows/kermode-and-mayos-take",
+      "feed": "https://rss.pdrl.fm/a16f7d/feeds.megaphone.fm/kermodeandmayo",
       "lang": "en",
       "badge": "EN • Cinema",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/30/fb/69/30fb6958-be28-498f-cee0-efd3cfcc48cc/mza_4325218629693176210.jpeg/100x100bb.jpg"
     },
     {
       "title": "Pop Culture Happy Hour (NPR)",
@@ -100,24 +103,27 @@
     },
     {
       "title": "How Did This Get Made?",
-      "feed": "https://feeds.simplecast.com/k6V9_r1F",
+      "feed": "https://feeds.simplecast.com/Ao0C24M8",
       "lang": "en",
       "badge": "EN • Bad Movies",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/4b/06/00/4b06006c-8936-1653-fc82-132b64441f4f/mza_5523773122723324139.jpg/100x100bb.jpg"
     },
     {
       "title": "Blank Check with Griffin & David",
-      "feed": "https://audioboom.com/channels/4259988.rss",
+      "feed": "https://feeds.acast.com/public/shows/6ac4309aaef0446505856133",
       "lang": "en",
       "badge": "EN • Filmography",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/9e/dc/a2/9edca279-2375-e939-1f16-7ef6cce8a2c1/mza_8895145708975523992.jpeg/100x100bb.jpg"
     },
     {
       "title": "Films To Be Buried With",
-      "feed": "https://feeds.acast.com/public/shows/films-to-be-buried-with",
+      "feed": "https://feeds.megaphone.fm/QCD8204217646",
       "lang": "en",
       "badge": "EN • Cinema & Death",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/83/47/e2/8347e2b8-a5da-a3b0-d475-19288bdf855d/mza_1646255428613610425.jpeg/100x100bb.jpg"
     },
     {
       "title": "The Rewatchables",
@@ -142,24 +148,27 @@
     },
     {
       "title": "Switched on Pop",
-      "feed": "https://feeds.megaphone.fm/VMP6207074311",
+      "feed": "https://feeds.megaphone.fm/switchedonpop",
       "lang": "en",
       "badge": "EN • Musicology",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d0/23/60/d02360bb-d259-0b5a-9a36-191fc0b9ada7/mza_16956768187482662583.jpeg/100x100bb.jpg"
     },
     {
       "title": "Broken Record",
-      "feed": "https://feeds.megaphone.fm/brokenrecord",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/ff0ba2f2-f33c-4193-aba2-ae32006cd633/11c188a1-cb86-4869-9c57-ae32006cd63c/podcast.rss",
       "lang": "en",
       "badge": "EN • Music Legends",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/e1/e2/8e/e1e28ee7-c7ed-9a91-dbdf-0bac03b6fa38/mza_12090824434324250279.jpg/100x100bb.jpg"
     },
     {
       "title": "Sound Opinions",
-      "feed": "https://feeds.soundopinions.org/soundopinions",
+      "feed": "https://feeds.simplecast.com/nvUUFpwZ",
       "lang": "en",
       "badge": "EN • Rock & Talk",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/9f/79/e8/9f79e84b-ee92-cc23-5f1b-fc322ef8b2a9/mza_1241721113116271227.jpeg/100x100bb.jpg"
     },
     {
       "title": "All Songs Considered (NPR)",
@@ -177,24 +186,27 @@
     },
     {
       "title": "Tape Notes",
-      "feed": "https://feeds.acast.com/public/shows/tapenotes",
+      "feed": "https://feeds.megaphone.fm/TNL8747838853",
       "lang": "en",
       "badge": "EN • Studio Craft",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/27/d1/f0/27d1f0cf-f107-9232-a169-438a4ed2b10e/mza_494061340035198012.jpg/100x100bb.jpg"
     },
     {
       "title": "Fly on the Wall",
-      "feed": "https://feeds.simplecast.com/5u8L_2jR",
+      "feed": "https://anchor.fm/s/80671e4/podcast/rss",
       "lang": "en",
       "badge": "EN • SNL Alumni",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/b6/f6/8d/b6f68dbe-a3ab-16a9-4126-a2b4bcfc2377/mza_9962971674105214301.jpg/100x100bb.jpg"
     },
     {
       "title": "Comedy Bang Bang",
-      "feed": "https://feeds.simplecast.com/G5q_P6kF",
+      "feed": "https://feeds.simplecast.com/byb4nhvN",
       "lang": "en",
       "badge": "EN • Improv",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0b/ca/6e/0bca6ee0-0b2b-5df7-edee-4d9d1b2d4e8a/mza_10749952114435066299.jpg/100x100bb.jpg"
     },
     {
       "title": "WTF with Marc Maron",
@@ -205,17 +217,19 @@
     },
     {
       "title": "Office Ladies",
-      "feed": "https://feeds.simplecast.com/lM_LdZ_l",
+      "feed": "https://rss.amperwave.net/v2/feed/audacynetwork/office-ladies",
       "lang": "en",
       "badge": "EN • The Office",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/7e/ae/ae/7eaeae69-1b09-9aa1-b15c-b9b265d60703/mza_6388951927746251149.jpg/100x100bb.jpg"
     },
     {
       "title": "Las Culturistas",
-      "feed": "https://feeds.megaphone.fm/lasculturistas",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/f6816727-c503-47ac-a7ac-ae2700391b1e/935c500f-8bb0-436b-ba7f-ae2700391b49/podcast.rss",
       "lang": "en",
       "badge": "EN • Pop Culture",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/58/65/a5/5865a529-e2f1-44b3-3fb1-a0d46db79d52/mza_11149793580802756745.jpg/100x100bb.jpg"
     },
     {
       "title": "Wait Wait... Don't Tell Me!",
@@ -233,31 +247,35 @@
     },
     {
       "title": "My Brother, My Brother and Me",
-      "feed": "https://feeds.simplecast.com/w4p8bK9A",
+      "feed": "https://feeds.simplecast.com/wjQvYtdl",
       "lang": "en",
       "badge": "EN • Advice",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/6e/a7/35/6ea7353b-0692-99b1-12a0-7b33fa475aa8/mza_13316954681377313409.jpg/100x100bb.jpg"
     },
     {
       "title": "LeVar Burton Reads",
-      "feed": "https://feeds.simplecast.com/F0_xYn59",
+      "feed": "http://itstreaming.apple.com/podcasts/filmmaker/standalone/reading_rainbow.xml",
       "lang": "en",
       "badge": "EN • Fiction",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/91/a9/50/91a950fe-4f88-cc8f-3669-46b67ec9ff57/mza_4927884411282793707.jpg/100x100bb.jpg"
     },
     {
       "title": "Welcome to Night Vale",
-      "feed": "https://feeds.nightvalepresents.com/welcometonightvalepodcast",
+      "feed": "https://feeds.simplecast.com/e0C4gRUJ",
       "lang": "en",
       "badge": "EN • Audio Drama",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/2d/c2/38/2dc238f4-4956-4364-c8ed-2d41a491bc1b/mza_11009809201087149772.jpg/100x100bb.jpg"
     },
     {
       "title": "The Bright Sessions",
-      "feed": "https://feeds.simplecast.com/V9K9q_p8",
+      "feed": "https://rss.art19.com/the-bright-sessions",
       "lang": "en",
       "badge": "EN • Sci-Fi Drama",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/9b/78/fd/9b78fde1-8cef-fa28-a3cb-d59ca8dfdf70/mza_13093622352184435616.jpeg/100x100bb.jpg"
     },
     {
       "title": "Desert Island Discs (BBC)",
@@ -282,31 +300,35 @@
     },
     {
       "title": "Slate Culture Gabfest",
-      "feed": "https://feeds.megaphone.fm/culturegabfest",
+      "feed": "https://my.slate.com/podcasts/feeds/culture-gabfest/",
       "lang": "en",
       "badge": "EN • Cultural Debate",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/7b/22/0b/7b220bb5-47ea-50fa-0dd3-50f920796fe7/mza_10579304629521004145.jpg/100x100bb.jpg"
     },
     {
       "title": "The Treatment (KCRW)",
-      "feed": "https://feeds.kcrw.com/the-treatment",
+      "feed": "https://feed.cdnstream1.com/zjb/feed/download/1b/c6/58/1bc65871-3b5b-4b18-a05e-b5a2c1eec713.xml",
       "lang": "en",
       "badge": "EN • Artists",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/85/b0/9f/85b09f20-d72e-568a-9870-2972b7e942ee/mza_14847389170849813210.png/100x100bb.jpg"
     },
     {
       "title": "Gemischtes Hack",
-      "feed": "https://gemischteshack.podigee.io/feed/mp3",
+      "feed": "https://feeds.megaphone.fm/GLT8390938385",
       "lang": "de",
       "badge": "DE • Comedy",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/dc/37/50/dc3750de-5c3b-6446-f32d-eaaf399f0b8c/mza_12821350567191789117.jpeg/100x100bb.jpg"
     },
     {
       "title": "Fest & Flauschig",
-      "feed": "https://festundflauschig.podigee.io/feed/mp3",
+      "feed": "https://feeds.megaphone.fm/GLT4060321204",
       "lang": "de",
       "badge": "DE • Unterhaltung",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/7e/c9/59/7ec95967-879f-e67f-5088-56fa9f6055e1/mza_13387026936660092084.jpg/100x100bb.jpg"
     },
     {
       "title": "Baywatch Berlin",
@@ -317,38 +339,43 @@
     },
     {
       "title": "Das Podcast Ufo",
-      "feed": "https://podcast-ufo.fail/feed/mp3/",
+      "feed": "https://feeds.acast.com/public/shows/0301869f-de1f-4fac-97f9-ed5bf6faab23",
       "lang": "de",
       "badge": "DE • Absurd",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/90/88/4f/90884fa8-70f1-dd2c-cb73-e5c77b193027/mza_10315453205819727260.jpeg/100x100bb.jpg"
     },
     {
       "title": "Kalk & Welk (ARD)",
-      "feed": "https://www.rbb-online.de/rbbkultur/radio/programm/schema/sendungen/kalk_und_welk.xml",
+      "feed": "https://www.radioeins.de/archiv/podcast/kalk_welk.xml/feed=podcast.xml",
       "lang": "de",
       "badge": "DE • Fernsehen",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/45/85/80/4585806e-94f2-4b14-1613-fca3c47f0eaa/mza_16510429749696926930.png/100x100bb.jpg"
     },
     {
       "title": "Kino oder Couch",
-      "feed": "https://kinoodercouch.podigee.io/feed/mp3",
+      "feed": "https://kino-oder-couch.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Film",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/20/fa/43/20fa432a-3e57-a446-3f51-be841887224c/mza_13742551675218377141.jpg/100x100bb.jpg"
     },
     {
       "title": "Deutschland3000",
-      "feed": "https://www.ndr.de/nachrichten/info/podcast4968.xml",
+      "feed": "https://www.ndr.de/n-joy/podcast/podcast4504.xml",
       "lang": "de",
       "badge": "DE • Popkultur",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/88/2a/ff/882affb6-b264-de73-3053-3b4db578c78b/mza_18426088969369528303.jpg/100x100bb.jpg"
     },
     {
       "title": "Pop Cult (France Inter)",
-      "feed": "https://radiofrance-podcast.net/podcast09/rss_10079.xml",
+      "feed": "https://popculttour.lepodcast.fr/rss",
       "lang": "fr",
       "badge": "FR • Culture Pop",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/47/cc/7a/47cc7acb-1d19-7100-e4a3-ffb190775222/mza_7605070237467380222.jpg/100x100bb.jpg"
     },
     {
       "title": "Blockbusters (France Inter)",
@@ -359,14 +386,15 @@
     },
     {
       "title": "Todopoderosos",
-      "feed": "https://feeds.ivoox.com/feed_fg_f1137072_filtro_1.xml",
+      "feed": "https://feeds.feedburner.com/todopoderosos",
       "lang": "es",
       "badge": "ES • Cine & Libros",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/57/dd/43/57dd43fe-0ef4-843b-77a0-fd7fa98820a7/mza_4259121099561043706.jpg/100x100bb.jpg"
     },
     {
       "title": "Cinemascopazo",
-      "feed": "https://feeds.ivoox.com/feed_fg_f1454506_filtro_1.xml",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1424117_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Películas",
       "topic": "cinema"
@@ -387,31 +415,36 @@
     },
     {
       "title": "Composer of the Week (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/b006tnxf.rss",
+      "feed": "https://podcasts.files.bbci.co.uk/p02nrvd3.rss",
       "lang": "en",
       "badge": "EN • Classical",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/d4/b9/db/d4b9db30-e6ce-ccce-41cd-e6f99a20df9f/mza_1391256963030031808.jpg/100x100bb.jpg"
     },
     {
       "title": "Filmcast",
-      "feed": "https://feeds.feedburner.com/slashfilmcast",
+      "feed": "https://audioboom.com/channels/4997224.rss",
       "lang": "en",
       "badge": "EN • Opinions",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/12/c8/45/12c8453e-02cd-8526-1415-22f2ddc7f864/mza_16416337016232027675.jpg/100x100bb.jpg"
     },
     {
       "title": "The Screenwriting Life",
-      "feed": "https://feeds.buzzsprout.com/1126744.rss",
+      "feed": "https://feeds.acast.com/public/shows/6ac3c6ebaef04465055a212a",
       "lang": "en",
       "badge": "EN • Writers",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/33/34/f8/3334f810-60e4-af1b-1d64-1d3d7f089eb0/mza_5174367233617092515.jpg/100x100bb.jpg"
     },
     {
       "title": "Song vs. Song",
-      "feed": "https://feeds.megaphone.fm/songvssong",
+      "feed": "https://rss.art19.com/song-vs-song",
       "lang": "en",
       "badge": "EN • Music Faceoff",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/f0/04/53/f004530e-d8fc-6715-1b28-af6cca0d62ca/mza_10203090059235814215.jpeg/100x100bb.jpg"
     }
-  ]
+  ],
+  "totalShows": 50
 }

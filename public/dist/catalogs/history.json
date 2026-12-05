@@ -35,7 +35,7 @@
     },
     {
       "title": "The Rest is History",
-      "feed": "https://feeds.acast.com/public/shows/the-rest-is-history",
+      "feed": "https://feeds.megaphone.fm/GLT4787413333",
       "badge": "EN • Acclaimed",
       "topic": "world",
       "whyNote": "Tom Holland and Dominic Sandbrook explore history with sharp wit"
@@ -72,10 +72,11 @@
     },
     {
       "title": "The Rest is History",
-      "feed": "https://feeds.acast.com/public/shows/the-rest-is-history",
+      "feed": "https://feeds.megaphone.fm/GLT4787413333",
       "lang": "en",
       "badge": "EN • World",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/12/e4/4e/12e44e6e-f250-0621-75c4-668fda6c48a3/mza_9347628783012573828.jpg/100x100bb.jpg"
     },
     {
       "title": "Throughline (NPR)",
@@ -107,10 +108,11 @@
     },
     {
       "title": "The History of Rome",
-      "feed": "https://thehistoryofrome.typepad.com/the_history_of_rome/rss.xml",
+      "feed": "https://rss.libsyn.com/shows/17332/destinations/5627.xml",
       "lang": "en",
       "badge": "EN • Rome",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/ec/d6/60/ecd660d3-f7d4-b92f-4043-7671b3459b25/mza_16584089291257984575.jpg/100x100bb.jpg"
     },
     {
       "title": "History on Fire",
@@ -121,38 +123,43 @@
     },
     {
       "title": "You're Dead To Me (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/p07mddqh.rss",
+      "feed": "https://podcasts.files.bbci.co.uk/p07mdbhg.rss",
       "lang": "en",
       "badge": "EN • Comedy History",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/25/69/73/256973d0-879a-fd30-a99b-6db8d46b4dfc/mza_4030724364882202752.jpg/100x100bb.jpg"
     },
     {
       "title": "Dan Snow's History Hit",
-      "feed": "https://feeds.acast.com/public/shows/historyhit",
+      "feed": "https://access.acast.com/rss/c939f8d1-c4bc-478e-8bb9-e5343f9a7ab5",
       "lang": "en",
       "badge": "EN • Daily",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/0c/d7/01/0cd701da-de4f-9a76-b8bc-eaf886cacb51/mza_5440014230451480464.jpeg/100x100bb.jpg"
     },
     {
       "title": "Hardcore History: Addendum",
-      "feed": "https://feeds.feedburner.com/dancarlin/addendum?format=xml",
+      "feed": "https://rss.libsyn.com/shows/109255/destinations/596146.xml",
       "lang": "en",
       "badge": "EN • Interviews",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/66/bc/13/66bc131e-714c-9e8c-b9cb-b1987ace11fb/mza_4614970630895343493.jpg/100x100bb.jpg"
     },
     {
       "title": "Empire (Dalrymple & Anand)",
-      "feed": "https://feeds.acast.com/public/shows/empire",
+      "feed": "https://feeds.megaphone.fm/empire",
       "lang": "en",
       "badge": "EN • Colonialism",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/34/19/e1/3419e197-3432-0c4f-96f6-ba0ee2cefeb6/mza_5563056900422411236.jpg/100x100bb.jpg"
     },
     {
       "title": "Tides of History",
-      "feed": "https://feeds.megaphone.fm/tidesofhistory",
+      "feed": "https://rss.art19.com/tides-of-history",
       "lang": "en",
       "badge": "EN • Archaeology",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/91/cb/bc/91cbbc5d-aa6e-123c-0da9-618f22b2fed9/mza_14363323877534205703.jpeg/100x100bb.jpg"
     },
     {
       "title": "Our Fake History",
@@ -163,17 +170,19 @@
     },
     {
       "title": "Noble Blood",
-      "feed": "https://feeds.megaphone.fm/nobleblood",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/55b20558-9add-4d0b-8c42-ae300188d1aa/0bfdba5f-fcca-4c2f-8772-ae300188d1b8/podcast.rss",
       "lang": "en",
       "badge": "EN • Royalty",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/23/3a/b3/233ab3d2-4a01-f94d-9a51-ba27e6aa9c88/mza_11112063172631382842.jpg/100x100bb.jpg"
     },
     {
       "title": "Stuff You Missed in History Class",
-      "feed": "https://feeds.megaphone.fm/stuffyoumissedinhistoryclass",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/cfb428ef-eafc-44d0-9d09-ae2701747e6f/fb626e1f-112c-4246-a40d-ae2701747e7d/podcast.rss",
       "lang": "en",
       "badge": "EN • Curiosities",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/91/6b/89/916b8925-278d-0d3f-4968-ce8112e372be/mza_11125061227071811319.jpg/100x100bb.jpg"
     },
     {
       "title": "The Ancients (History Hit)",
@@ -184,10 +193,11 @@
     },
     {
       "title": "Warfare (History Hit)",
-      "feed": "https://feeds.acast.com/public/shows/warfare",
+      "feed": "https://access.acast.com/rss/f80cba78-c4db-42a7-b587-2e328d3b00aa",
       "lang": "en",
       "badge": "EN • Battles",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/ed/73/7f/ed737f85-2ebb-9517-4167-01dd5d871fdf/mza_1498087728938540653.jpg/100x100bb.jpg"
     },
     {
       "title": "A History of the World in 100 Objects",
@@ -219,10 +229,11 @@
     },
     {
       "title": "The Hellenistic Age Podcast",
-      "feed": "https://hellenisticagepodcast.libsyn.com/rss",
+      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:439067766/sounds.rss",
       "lang": "en",
       "badge": "EN • Greece",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/18/2a/e2/182ae221-60d6-58ae-6184-5fef3e9fe2dd/mza_18321460941999984535.jpg/100x100bb.jpg"
     },
     {
       "title": "History of Philosophy Without Any Gaps",
@@ -233,45 +244,51 @@
     },
     {
       "title": "The Iron Dice (Dan Arrows)",
-      "feed": "https://theirondice.libsyn.com/rss",
+      "feed": "https://rss.buzzsprout.com/279913.rss",
       "lang": "en",
       "badge": "EN • Weimar",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/f9/52/4c/f9524c8e-bd05-ef93-d89e-686eaea8d161/mza_14806519918259175764.jpg/100x100bb.jpg"
     },
     {
       "title": "Blowback",
-      "feed": "https://feeds.sounder.fm/11797/rss.xml",
+      "feed": "https://feeds.megaphone.fm/ARML4460792039",
       "lang": "en",
       "badge": "EN • Modern War",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e2/82/fe/e282fe65-6391-5dc9-0274-692ab4d949f6/mza_13189286487818952942.jpeg/100x100bb.jpg"
     },
     {
       "title": "Slow Burn (Slate)",
-      "feed": "https://feeds.megaphone.fm/slowburn",
+      "feed": "https://feeds.acast.com/public/shows/6965759d79fe7d554545528a",
       "lang": "en",
       "badge": "EN • Politics",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/69/45/94/694594b5-d4bb-0ee7-23d0-2232143bb8d1/mza_17570105754115212548.jpeg/100x100bb.jpg"
     },
     {
       "title": "One Year (Slate)",
-      "feed": "https://feeds.megaphone.fm/oneyear",
+      "feed": "https://feeds.acast.com/public/shows/69a1f02ca9760df1fba696d0",
       "lang": "en",
       "badge": "EN • Chronology",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/29/0f/52/290f5226-de20-c4b9-f7ba-2e2de8332ff5/mza_3928779950203723996.jpg/100x100bb.jpg"
     },
     {
       "title": "Geschichten aus der Geschichte",
-      "feed": "https://geschichtenausdergeschichte.podigee.io/feed/mp3",
+      "feed": "https://geschichten-aus-der-geschichte.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Anekdoten",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/85/1a/a0/851aa005-ab82-58db-77ee-e72334245c6a/mza_16313729734616176279.jpg/100x100bb.jpg"
     },
     {
       "title": "Eine Stunde History (DLF Nova)",
-      "feed": "https://www.deutschlandfunknova.de/podcast/eine-stunde-history.xml",
+      "feed": "https://www.deutschlandfunknova.de/podcast/eine-stunde-history",
       "lang": "de",
       "badge": "DE • Ereignisse",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/1b/9e/52/1b9e524b-f1ee-596b-e99f-3df400c33e66/mza_10215663682020021233.jpg/100x100bb.jpg"
     },
     {
       "title": "Zeitsprung (Geschichte)",
@@ -282,45 +299,49 @@
     },
     {
       "title": "WDR ZeitZeichen",
-      "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-102.podcast",
+      "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast",
       "lang": "de",
       "badge": "DE • Kalender",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f3/cc/1e/f3cc1eb1-65a2-e02a-c1a9-cd6e177830c2/mza_14964422425283453059.jpg/100x100bb.jpg"
     },
     {
       "title": "WDR Stichtag",
-      "feed": "https://www1.wdr.de/mediathek/audio/stichtag/stichtag-podcast-102.podcast",
+      "feed": "https://www.bremeneins.de/feed/podcast/chronik-114.xml",
       "lang": "de",
       "badge": "DE • Momente",
       "topic": "world"
     },
     {
       "title": "Tatort Geschichte (Bayern 2)",
-      "feed": "https://feeds.br.de/tatort-geschichte/feed.xml",
+      "feed": "https://feeds.br.de/tatort-geschichte-true-crime-meets-history/feed.xml",
       "lang": "de",
       "badge": "DE • Verbrechen",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/36/c8/60/36c86000-4962-3eb0-f6bc-f10a6bf0c0a4/mza_7386006514433424232.jpeg/100x100bb.jpg"
     },
     {
       "title": "SWR2 Wissen: Geschichte",
-      "feed": "https://www.swr.de/swr2/wissen/podcast-swr2-wissen-100.xml",
+      "feed": "https://www.swr.de/~podcast/swrkultur/programm/podcast-swr-das-wissen-102.xml",
       "lang": "de",
       "badge": "DE • Epochen",
       "topic": "ideas"
     },
     {
       "title": "ARD Radiofeature",
-      "feed": "https://www.ndr.de/nachrichten/info/podcast2988.xml",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr/ard-radiofeature/radiofeature-110.podcast",
       "lang": "de",
       "badge": "DE • Doku",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/90/a4/67/90a467d1-0bf1-01de-9940-c99a900d698e/mza_6128799353228827405.jpg/100x100bb.jpg"
     },
     {
       "title": "Zeitkapsel (Irene Bluche)",
-      "feed": "https://zeitkapsel.podigee.io/feed/mp3",
+      "feed": "https://www.ndr.de/kultur/podcast-336.xml",
       "lang": "de",
       "badge": "DE • Briefe",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/5c/f7/ce/5cf7ceeb-214e-18d2-d616-45ce643de09c/mza_3418690173971276237.jpg/100x100bb.jpg"
     },
     {
       "title": "Paroles d'histoire (FR)",
@@ -359,17 +380,19 @@
     },
     {
       "title": "SER Historia",
-      "feed": "https://feeds.elpais.com/audio/ser-historia",
+      "feed": "https://fapi-top.prisasd.com/api/v2/feed-rss/playser/ser-historia/itunestfp",
       "lang": "es",
       "badge": "ES • Enigmas",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fb/d5/90/fbd5905f-4170-1594-5d33-80b860ac8ac8/mza_17223974165789533875.jpeg/100x100bb.jpg"
     },
     {
       "title": "La Escóbula de la Brújula",
-      "feed": "https://feeds.ivoox.com/feed_fg_f168853_filtro_1.xml",
+      "feed": "https://www.omnycontent.com/d/playlist/2446592a-b80e-4d28-a4fd-ae4c0140ac11/9afe58f0-d402-4e05-a5ce-aead00a0ba96/fd25a142-cbf1-4f2b-9146-aead00a0bab7/podcast.rss",
       "lang": "es",
       "badge": "ES • Misterios",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/20/49/c1/2049c1fd-a8e5-71b1-7fe9-5c3a44bcec1c/mza_883807119909851442.jpg/100x100bb.jpg"
     },
     {
       "title": "Witness History (BBC)",
@@ -380,24 +403,27 @@
     },
     {
       "title": "Short History Of...",
-      "feed": "https://feeds.acast.com/public/shows/short-history-of",
+      "feed": "https://feeds.megaphone.fm/NSR8236478683",
       "lang": "en",
       "badge": "EN • Profiles",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/57/9e/e8/579ee81e-be15-4b29-1d13-26abd9296e88/mza_9274260941010613844.jpeg/100x100bb.jpg"
     },
     {
       "title": "Real Dictators",
-      "feed": "https://feeds.acast.com/public/shows/real-dictators",
+      "feed": "https://feeds.megaphone.fm/NSR6187882468",
       "lang": "en",
       "badge": "EN • Tyranny",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/87/92/11/87921129-b0ed-5b53-4bb0-b1047f791935/mza_73075110242538934.jpg/100x100bb.jpg"
     },
     {
       "title": "Lions Led By Donkeys",
-      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:524674062/sounds.rss",
+      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:457245963/sounds.rss",
       "lang": "en",
       "badge": "EN • Military Fails",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/e6/42/fc/e642fc86-c6c5-54bc-ffd9-e00c19b92614/mza_6065585337065569787.jpg/100x100bb.jpg"
     },
     {
       "title": "Días Extraños",
@@ -407,11 +433,12 @@
       "topic": "ideas"
     },
     {
-      "title": "Dan Carlin Hardcore History",
-      "feed": "https://feeds.feedburner.com/dancarlin/history?format=xml",
-      "lang": "en",
-      "badge": "EN • Masterpiece",
-      "topic": "epic"
+      "title": "WDR Zeitzeichen",
+      "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast",
+      "lang": "de",
+      "badge": "DE • WDR",
+      "topic": "history"
     }
-  ]
+  ],
+  "totalShows": 50
 }

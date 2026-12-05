@@ -42,7 +42,7 @@
     },
     {
       "title": "Hidden Brain",
-      "feed": "https://feeds.simplecast.com/kwSerialization",
+      "feed": "https://feeds.simplecast.com/kwWc0lhf",
       "badge": "EN • Psychology",
       "topic": "psychology",
       "whyNote": "Exploring unseen patterns that drive human behavior"
@@ -79,10 +79,11 @@
     },
     {
       "title": "Hidden Brain",
-      "feed": "https://feeds.simplecast.com/kwSerialization",
+      "feed": "https://feeds.simplecast.com/kwWc0lhf",
       "lang": "en",
       "badge": "EN • Psychology",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/e2/18/b8/e218b838-b790-3a33-441f-c3772d9abbbf/mza_6896085647855199484.jpg/100x100bb.jpg"
     },
     {
       "title": "Philosophize This!",
@@ -100,38 +101,43 @@
     },
     {
       "title": "The Moth",
-      "feed": "https://feeds.megaphone.fm/themoth",
+      "feed": "https://feeds.feedburner.com/themothpodcast",
       "lang": "en",
       "badge": "EN • True Stories",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/16/39/63/1639632d-7ad2-d87b-d4f7-d0ec95eff386/mza_8915289722686017414.jpg/100x100bb.jpg"
     },
     {
       "title": "Snap Judgment",
-      "feed": "https://feeds.simplecast.com/2m-kQc94",
+      "feed": "https://rss.pdrl.fm/9ba5b0/snap.feed.snapjudgment.org",
       "lang": "en",
       "badge": "EN • Storytelling",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/5b/64/7e/5b647e12-a083-124d-1c06-915a7cff6aee/mza_10442953078028619937.png/100x100bb.jpg"
     },
     {
       "title": "Ear Hustle",
-      "feed": "https://feeds.radiotopia.fm/earhustle",
+      "feed": "https://feeds.earhustlesq.com/earhustlesq",
       "lang": "en",
       "badge": "EN • Society",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/e8/94/86/e8948649-c36e-a0d8-3dca-555d1410987e/mza_1316723170820495850.png/100x100bb.jpg"
     },
     {
       "title": "Death, Sex & Money",
-      "feed": "https://feeds.simplecast.com/n6b3r4_5",
+      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:256108956/sounds.rss",
       "lang": "en",
       "badge": "EN • Intimacy",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/80/ac/d7/80acd7c1-ef74-d165-eb7c-0b450b1e5400/mza_4360426779590630129.jpg/100x100bb.jpg"
     },
     {
       "title": "Modern Love (NYT)",
-      "feed": "https://feeds.simplecast.com/u_pWfX09",
+      "feed": "https://feeds.simplecast.com/eHEJ08b1",
       "lang": "en",
       "badge": "EN • Relationships",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/08/87/de/0887de16-2eb2-b99b-78b9-ca12fce8cf5d/mza_2798548197053957784.jpeg/100x100bb.jpg"
     },
     {
       "title": "Code Switch (NPR)",
@@ -149,10 +155,11 @@
     },
     {
       "title": "The Anthropocene Reviewed",
-      "feed": "https://feeds.simplecast.com/pZ6sD_gH",
+      "feed": "https://rss.art19.com/the-anthropocene-reviewed",
       "lang": "en",
       "badge": "EN • Essays",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b0/c3/3f/b0c33f24-b62c-bce1-284a-cf3b195c5d9a/mza_15297305691521873994.jpeg/100x100bb.jpg"
     },
     {
       "title": "TED Radio Hour",
@@ -163,10 +170,11 @@
     },
     {
       "title": "Revisionist History",
-      "feed": "https://feeds.megaphone.fm/revisionisthistory",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/0e563f45-9d14-4ce8-8ef0-ae32006cd7e7/0d4cc74d-fff7-4b89-8818-ae32006cd7f0/podcast.rss",
       "lang": "en",
       "badge": "EN • Overlooked",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/ab/de/98/abde988e-2dba-a34a-cd73-ac91341f0399/mza_7021629692279892458.jpg/100x100bb.jpg"
     },
     {
       "title": "Unexplainable (Vox)",
@@ -191,73 +199,83 @@
     },
     {
       "title": "Normal Gossip",
-      "feed": "https://feeds.megaphone.fm/normalgossip",
+      "feed": "https://publicfeeds.net/f/3492/feed-rss.xml",
       "lang": "en",
       "badge": "EN • Human Nature",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b4/09/a1/b409a16a-1b98-9882-70b3-e3d4dda99bdd/mza_11832987991012673698.jpg/100x100bb.jpg"
     },
     {
       "title": "Where Should We Begin?",
-      "feed": "https://feeds.megaphone.fm/whereshouldwebegin",
+      "feed": "https://anchor.fm/s/6de5915c/podcast/rss",
       "lang": "en",
       "badge": "EN • Couples Therapy",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/09/49/ee/0949ee82-ee26-9e7a-34f0-869e78c0fa69/mza_5504665264631142704.jpg/100x100bb.jpg"
     },
     {
       "title": "Beautiful Stories From Anonymous People",
-      "feed": "https://feeds.simplecast.com/7bF3fT6R",
+      "feed": "https://rss.pdrl.fm/dc6bba/feeds.libsyn.com/480264/rss/?redirect=false",
       "lang": "en",
       "badge": "EN • Honest Talk",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/77/1b/20/771b20df-fbbf-3e47-48ee-e3bf4f4c58c4/mza_1825054695434030086.png/100x100bb.jpg"
     },
     {
       "title": "Strangers",
-      "feed": "https://feeds.simplecast.com/6t4S8yL_",
+      "feed": "https://anchor.fm/s/db1bda10/podcast/rss",
       "lang": "en",
       "badge": "EN • Empathy",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/06/53/5f/06535f3f-fe99-d997-a227-6172a37c6d94/mza_3171999831178545311.jpg/100x100bb.jpg"
     },
     {
       "title": "Love and Radio",
-      "feed": "https://feeds.simplecast.com/Z4w21_yF",
+      "feed": "https://feeds.megaphone.fm/QCD1749110814",
       "lang": "en",
       "badge": "EN • Soundscape",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/f5/e4/39/f5e4390b-f210-7868-7be2-876a43f26275/mza_6325121259719441674.jpeg/100x100bb.jpg"
     },
     {
       "title": "Everything is Alive",
-      "feed": "https://feeds.radiotopia.fm/everything-is-alive",
+      "feed": "https://feeds.feedburner.com/everythingisalive",
       "lang": "en",
       "badge": "EN • Perspective",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/4e/7e/4c/4e7e4c63-f067-5a31-2884-7d6d87c07c5d/mza_2335086429958606703.png/100x100bb.jpg"
     },
     {
       "title": "The Memory Palace",
-      "feed": "https://feeds.radiotopia.fm/thememorypalace",
+      "feed": "http://feeds.thememorypalace.us/thememorypalace",
       "lang": "en",
       "badge": "EN • Vignettes",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/3a/f8/4a/3af84a2d-8b4e-3e52-2910-2d98f2beb5db/mza_11754819811678253838.png/100x100bb.jpg"
     },
     {
       "title": "The Stoic Coffee Break",
-      "feed": "https://stoic.coffee/feed/podcast/",
+      "feed": "https://feeds.simplecast.com/5gXgeF_C",
       "lang": "en",
       "badge": "EN • Stoicism",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/0d/cb/f0/0dcbf0af-1ea8-0881-1ce8-cbb74ef28267/mza_1584173496066886843.jpg/100x100bb.jpg"
     },
     {
       "title": "Daily Stoic",
-      "feed": "https://feeds.megaphone.fm/dailystoic",
+      "feed": "https://feeds.acast.com/public/shows/6abacdd76ffb28f8d6775e00",
       "lang": "en",
       "badge": "EN • Ancient Wisdom",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/00/4b/cd/004bcd1b-3036-86ae-2394-e3ac6798cace/mza_2488584016134530967.jpeg/100x100bb.jpg"
     },
     {
       "title": "Very Bad Wizards",
-      "feed": "https://verybadwizards.libsyn.com/rss",
+      "feed": "https://rss.libsyn.com/shows/474285/destinations/4022211.xml",
       "lang": "en",
       "badge": "EN • Ethics",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/ec/81/05/ec810579-2ae9-70c4-2e06-a6e817063a1b/mza_8507663316150949613.jpg/100x100bb.jpg"
     },
     {
       "title": "The Partially Examined Life",
@@ -268,10 +286,11 @@
     },
     {
       "title": "Making Sense (Sam Harris)",
-      "feed": "https://feeds.megaphone.fm/makingsense",
+      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:302666176/sounds.rss",
       "lang": "en",
       "badge": "EN • Consciousness",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/79/01/88/79018837-594b-49e7-4af1-2175b967601d/mza_16633634411257507143.jpg/100x100bb.jpg"
     },
     {
       "title": "Daily Meditation Podcast",
@@ -282,24 +301,27 @@
     },
     {
       "title": "99% Invisible",
-      "feed": "https://feeds.simplecast.com/BqKfgTG5",
+      "feed": "https://feeds.simplecast.com/BqbsxVfO",
       "lang": "en",
       "badge": "EN • Design",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/79/d0/35/79d035ea-9043-b43e-7380-33cd47bd968b/mza_2606971010425550919.jpg/100x100bb.jpg"
     },
     {
       "title": "Twenty Thousand Hertz",
-      "feed": "https://feeds.megaphone.fm/twentythousandhertz",
+      "feed": "https://feed.20k.org",
       "lang": "en",
       "badge": "EN • Sound Stories",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ad/dd/64/addd64d2-c2b1-4ff2-aa5f-0f5cc723f92b/mza_10710679716941336906.jpeg/100x100bb.jpg"
     },
     {
       "title": "Rumble Strip",
-      "feed": "https://feeds.feedburner.com/RumbleStripVermont",
+      "feed": "https://feeds.simplecast.com/QhjMcSa3",
       "lang": "en",
       "badge": "EN • Community",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/7f/d8/fd/7fd8fd60-23f7-bcef-e6ef-391ad819e07e/mza_17299540197763775274.jpeg/100x100bb.jpg"
     },
     {
       "title": "Hotel Matze",
@@ -310,10 +332,11 @@
     },
     {
       "title": "Alles gesagt? (ZEIT)",
-      "feed": "https://feeds.simplecast.com/t_K8_fM1",
+      "feed": "https://feeds.simplecast.com/Y_bRXaw2",
       "lang": "de",
       "badge": "DE • Ausdauer",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/93/48/bd/9348bd26-13b4-3c05-5ec0-9357353b4511/mza_14275433299560167497.jpg/100x100bb.jpg"
     },
     {
       "title": "Betreutes Fühlen",
@@ -324,38 +347,43 @@
     },
     {
       "title": "Zeit Verbrechen",
-      "feed": "https://feeds.simplecast.com/V8W9H_oP",
+      "feed": "https://feeds.simplecast.com/dnJhzmyN",
       "lang": "de",
       "badge": "DE • Justiz",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/22/24/be2224ef-7d33-ad2a-a466-0cad62b4dcd3/mza_1379870103000080830.jpg/100x100bb.jpg"
     },
     {
       "title": "Hörsaal (DLF Nova)",
-      "feed": "https://www.deutschlandfunknova.de/podcast/hoersaal.xml",
+      "feed": "https://www.deutschlandfunknova.de/podcast/hoersaal-der-podcast",
       "lang": "de",
       "badge": "DE • Universität",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/5d/7e/a3/5d7ea312-df7b-272e-a9e8-3681a27ab231/mza_17856136290425808668.jpg/100x100bb.jpg"
     },
     {
       "title": "Das philosophische Radio (WDR 5)",
-      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/wdr5-das-philosophische-radio/philosophisches-radio-100.podcast",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/wdr5-das-philosophische-radio/dasphilosophischeradio100.podcast",
       "lang": "de",
       "badge": "DE • Denken",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/2d/32/c5/2d32c5c6-dfa4-fbcc-c708-0d64eb140345/mza_13880059099559200735.jpg/100x100bb.jpg"
     },
     {
       "title": "Sein und Streit (DLF Kultur)",
-      "feed": "https://www.deutschlandfunkkultur.de/sein-und-streit-102.xml",
+      "feed": "https://www.deutschlandfunkkultur.de/sein-und-streit-das-philosophiemagazin-102.xml",
       "lang": "de",
       "badge": "DE • Philosophie",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b7/be/c2/b7bec26b-6c77-bb56-4dbb-3590234eaee6/mza_13175346140396344143.jpg/100x100bb.jpg"
     },
     {
       "title": "Transfert (Slate FR)",
-      "feed": "https://rss.audiomeans.fr/feed/show/e8e7a68e-5b12-4217-a9a7-9e7f5bf516cf.xml",
+      "feed": "https://feeds.audiomeans.fr/feed/f02d124c-01fa-4ddc-a6fe-9363f52c58bc.xml",
       "lang": "fr",
       "badge": "FR • Intime",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/3a/34/1f/3a341fd1-41ac-401b-2721-50e2245be56d/mza_7797341130086209673.png/100x100bb.jpg"
     },
     {
       "title": "Les Pieds sur terre (France Culture)",
@@ -373,45 +401,52 @@
     },
     {
       "title": "Deforme Semanal Ideal Total",
-      "feed": "https://feeds.acast.com/public/shows/deforme-semanal",
+      "feed": "https://feeds.megaphone.fm/GLT2495885586",
       "lang": "es",
       "badge": "ES • Cultura",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/7f/f3/8e/7ff38eb1-87e7-f1f7-7b6b-aa9427cb79d0/mza_8016658295106368231.jpeg/100x100bb.jpg"
     },
     {
       "title": "Entiende Tu Mente",
-      "feed": "https://feeds.acast.com/public/shows/entiende-tu-mente",
+      "feed": "https://feeds.acast.com/public/shows/69779e4cf4b515342e3b249c",
       "lang": "es",
       "badge": "ES • Psicología",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/c4/e0/b4/c4e0b43a-888d-c267-6a85-3f0cb5bbd911/mza_4665026146816110789.jpg/100x100bb.jpg"
     },
     {
       "title": "Nadie Sabe Nada (SER)",
-      "feed": "https://feeds.elpais.com/audio/nadie-sabe-nada",
+      "feed": "https://fapi-top.prisasd.com/podcast/playser/nadie_sabe_nada/itunestfp/podcast.xml",
       "lang": "es",
       "badge": "ES • Humor",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/60/f1/95/60f19580-54c2-cad7-7180-1210e04531d2/mza_940870946245686152.jpeg/100x100bb.jpg"
     },
     {
       "title": "On Being with Krista Tippett",
-      "feed": "https://feeds.simplecast.com/4N3m9kK_",
+      "feed": "https://feeds.simplecast.com/AuAxH_Bf",
       "lang": "en",
       "badge": "EN • Spirit",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0a/c6/53/0ac65311-3ff7-44f7-fd5e-652e84d34cf1/mza_10791381164333289979.jpg/100x100bb.jpg"
     },
     {
       "title": "Terrestrials",
-      "feed": "https://feeds.simplecast.com/FwYmK_69",
+      "feed": "https://feeds.simplecast.com/fS_LWlfx",
       "lang": "en",
       "badge": "EN • Wonder",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/56/8c/3a/568c3ac4-1c78-8139-e8b8-6bd0b0835617/mza_10174058825638805373.jpg/100x100bb.jpg"
     },
     {
       "title": "Family Secrets",
-      "feed": "https://feeds.megaphone.fm/familysecrets",
+      "feed": "https://feeds.megaphone.fm/LEME7319238199",
       "lang": "en",
       "badge": "EN • Truth",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/45/da/7a/45da7a2b-7149-c37f-31ef-2b9fbc315e56/mza_11498701725282533943.jpeg/100x100bb.jpg"
     }
-  ]
+  ],
+  "totalShows": 50
 }
