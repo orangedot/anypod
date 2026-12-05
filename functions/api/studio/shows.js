@@ -1,5 +1,5 @@
 import { getUserFromRequest, getCorsHeaders, canUserManageShow, normalizeEmail } from '../utils.js';
-import { enforceStudioRateLimit, checkCreatorBillingQuota } from '../../../workers/studio-private/index.js';
+import { enforceStudioRateLimit, checkCreatorBillingQuota } from '../../../workers/studio-core/index.js';
 
 function sanitizeSlug(raw) {
   return String(raw || '')

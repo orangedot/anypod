@@ -4,7 +4,7 @@ import {
   checkCreatorBillingQuota,
   createSignedUploadTicket,
   verifySignedUploadTicket
-} from '../../../workers/studio-private/index.js';
+} from '../../../workers/studio-core/index.js';
 
 const ALLOWED_EXTENSIONS = new Set(['.mp3', '.m4a', '.mp4', '.wav', '.ogg', '.aac', '.vtt', '.json', '.jpg', '.jpeg', '.png', '.webp']);
 

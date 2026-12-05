@@ -118,6 +118,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (url.pathname.startsWith('/shared/locales/') && url.pathname.endsWith('.json')) {
+    event.respondWith(handleLocaleRequest(req, event));
+    return;
+  }
+
   event.respondWith(handleStaticRequest(req));
 });
 
@@ -164,6 +169,36 @@ async function servePartialAudio(req, cachedResponse) {
       'Accept-Ranges': 'bytes',
       'Access-Control-Allow-Origin': '*'
     }
+  });
+}
+
+async function handleLocaleRequest(req, event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+
+  const networkPromise = fetch(req)
+    .then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        cache.put(req, networkResponse.clone());
+      }
+      return networkResponse;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    if (event && typeof event.waitUntil === 'function') {
+      event.waitUntil(networkPromise);
+    }
+    return cached;
+  }
+
+  const networkResponse = await networkPromise;
+  if (networkResponse) return networkResponse;
+
+  return new Response('Locale unavailable', {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/plain' }
   });
 }
 

@@ -87,9 +87,9 @@
       }
     };
 
-    const applyLangSelection = (code) => {
+    const applyLangSelection = async (code) => {
       if (code === global.AnypodI18n.getLanguage()) return;
-      global.AnypodI18n.setLanguage(code);
+      await global.AnypodI18n.setLanguage(code);
       syncControls();
       renderInfoPanels();
       if (typeof global.showToast === 'function') {

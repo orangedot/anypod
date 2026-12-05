@@ -1,5 +1,5 @@
 import { getUserFromRequest, getCorsHeaders, canUserManageShow } from '../utils.js';
-import { enforceStudioRateLimit, checkCreatorBillingQuota } from '../../../workers/studio-private/index.js';
+import { enforceStudioRateLimit, checkCreatorBillingQuota } from '../../../workers/studio-core/index.js';
 
 export async function onRequestOptions(context) {
   return new Response(null, {

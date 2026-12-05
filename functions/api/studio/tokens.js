@@ -1,5 +1,5 @@
 import { getUserFromRequest, getCorsHeaders, canUserManageShow } from '../utils.js';
-import { enforceStudioRateLimit } from '../../../workers/studio-private/index.js';
+import { enforceStudioRateLimit } from '../../../workers/studio-core/index.js';
 
 function toHex(bytes) {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');

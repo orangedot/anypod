@@ -18,3 +18,5 @@ internal/
 *.local.md
 
 
+workers/studio-billing-private/
+workers/studio-private/

@@ -16,7 +16,7 @@
  *   body: raw audio blob
  */
 
-import { enforceStudioRateLimit } from '../../workers/studio-private/index.js';
+import { enforceStudioRateLimit } from '../../workers/studio-core/index.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',

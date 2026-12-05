@@ -223,6 +223,32 @@ You can trigger the cleanup weekly via a host cron job:
 
 ---
 
+## Self-Hosting Anypod Studio (`workers/studio-core`)
+
+Anypod Studio follows an **Option B Open-Core Split** under GNU AGPLv3:
+- **`workers/studio-core/`** is the open-source single-tenant Podcasting 2.0 Studio engine (R2/S3-compatible audio uploads, RSS 2.0 + `<podcast:chapters>` / `<podcast:transcript>` feed generation, and rate limiting).
+- Commercial multi-tenant billing and Stripe checkout live outside the public core behind an optional entitlement adapter (`BILLING_SERVICE` or `BILLING_WEBHOOK_URL`).
+
+When you self-host `workers/studio-core` without configuring `BILLING_SERVICE` or `BILLING_WEBHOOK_URL`, it automatically runs in **permissive self-hosted mode** with no external billing dependencies.
+
+### Deploying `workers/studio-core` with Your Own R2 Bucket
+
+1. Create an R2 bucket and D1 database in Cloudflare (or point to your local Miniflare/Docker bindings):
+   ```bash
+   npx wrangler r2 bucket create anypod-audio
+   npx wrangler d1 create anypod-db
+   ```
+2. Update `workers/studio-core/wrangler.json` with your `database_id` and `bucket_name`.
+3. Set your upload signing secret and deploy:
+   ```bash
+   cd workers/studio-core
+   npx wrangler secret put STUDIO_UPLOAD_SECRET
+   npx wrangler deploy
+   ```
+4. Leave `BILLING_SERVICE` and `BILLING_WEBHOOK_URL` unset for single-tenant self-hosted usage. See [docs/STUDIO_ENTITLEMENT_API.md](../docs/STUDIO_ENTITLEMENT_API.md) for the optional external billing contract.
+
+---
+
 ## Updating
 
 To update your local Anypod instance:
