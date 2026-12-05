@@ -71,20 +71,6 @@
       "topic": "space"
     },
     {
-      "title": "Radiolab",
-      "feed": "https://feeds.simplecast.com/EmVW7VGp",
-      "lang": "en",
-      "badge": "EN • Science",
-      "topic": "science"
-    },
-    {
-      "title": "The Climate Question (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/w13xtvb6.rss",
-      "lang": "en",
-      "badge": "EN • Climate",
-      "topic": "climate"
-    },
-    {
       "title": "Science Vs",
       "feed": "https://feeds.megaphone.fm/sciencevs",
       "lang": "en",
@@ -99,6 +85,13 @@
       "topic": "nature"
     },
     {
+      "title": "Radiolab",
+      "feed": "https://feeds.simplecast.com/EmVW7VGp",
+      "lang": "en",
+      "badge": "EN • Science",
+      "topic": "science"
+    },
+    {
       "title": "Nature Podcast",
       "feed": "https://feeds.acast.com/public/shows/nature",
       "lang": "en",
@@ -106,31 +99,10 @@
       "topic": "science"
     },
     {
-      "title": "StarTalk Radio",
-      "feed": "https://feeds.simplecast.com/4T39_jAj",
-      "lang": "en",
-      "badge": "EN • Space",
-      "topic": "space"
-    },
-    {
-      "title": "Science Friday",
-      "feed": "https://feeds.simplecast.com/h18ZIZD_",
-      "lang": "en",
-      "badge": "EN • Science",
-      "topic": "science"
-    },
-    {
-      "title": "TED Climate",
-      "feed": "https://feeds.feedburner.com/tedtalks_audio",
+      "title": "The Climate Question (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/w13xtvb6.rss",
       "lang": "en",
       "badge": "EN • Climate",
-      "topic": "climate"
-    },
-    {
-      "title": "Costing the Earth (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/b006r4wn.rss",
-      "lang": "en",
-      "badge": "EN • Ecology",
       "topic": "climate"
     },
     {
@@ -141,6 +113,20 @@
       "topic": "nature"
     },
     {
+      "title": "Costing the Earth (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/b006r4wn.rss",
+      "lang": "en",
+      "badge": "EN • Ecology",
+      "topic": "climate"
+    },
+    {
+      "title": "StarTalk Radio",
+      "feed": "https://feeds.simplecast.com/4T39_jAj",
+      "lang": "en",
+      "badge": "EN • Space",
+      "topic": "space"
+    },
+    {
       "title": "Future Ecologies",
       "feed": "https://feeds.captivate.fm/future-ecologies/",
       "lang": "en",
@@ -148,11 +134,25 @@
       "topic": "nature"
     },
     {
-      "title": "Mongabay Newscast",
-      "feed": "https://mongabay.libsyn.com/rss",
+      "title": "TED Climate",
+      "feed": "https://feeds.feedburner.com/tedtalks_audio",
       "lang": "en",
-      "badge": "EN • Forests",
-      "topic": "nature"
+      "badge": "EN • Climate",
+      "topic": "climate"
+    },
+    {
+      "title": "Science Friday",
+      "feed": "https://feeds.simplecast.com/h18ZIZD_",
+      "lang": "en",
+      "badge": "EN • Science",
+      "topic": "science"
+    },
+    {
+      "title": "The Infinite Monkey Cage (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
+      "lang": "en",
+      "badge": "EN • Science",
+      "topic": "science"
     },
     {
       "title": "Living on Earth (PRI)",
@@ -160,13 +160,6 @@
       "lang": "en",
       "badge": "EN • Environment",
       "topic": "climate"
-    },
-    {
-      "title": "Short Wave (NPR)",
-      "feed": "https://feeds.npr.org/510351/podcast.xml",
-      "lang": "en",
-      "badge": "EN • Science",
-      "topic": "science"
     },
     {
       "title": "Huberman Lab",
@@ -183,10 +176,31 @@
       "topic": "space"
     },
     {
-      "title": "The Infinite Monkey Cage (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
+      "title": "Short Wave (NPR)",
+      "feed": "https://feeds.npr.org/510351/podcast.xml",
       "lang": "en",
       "badge": "EN • Science",
+      "topic": "science"
+    },
+    {
+      "title": "Mongabay Newscast",
+      "feed": "https://mongabay.libsyn.com/rss",
+      "lang": "en",
+      "badge": "EN • Forests",
+      "topic": "nature"
+    },
+    {
+      "title": "Gastropod",
+      "feed": "https://feeds.megaphone.fm/VMP6255701211",
+      "lang": "en",
+      "badge": "EN • Food Sci",
+      "topic": "science"
+    },
+    {
+      "title": "CrowdScience (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/p04d42rc.rss",
+      "lang": "en",
+      "badge": "EN • Global",
       "topic": "science"
     },
     {
@@ -194,20 +208,6 @@
       "feed": "https://www.quantamagazine.org/feed/podcast/",
       "lang": "en",
       "badge": "EN • Physics",
-      "topic": "science"
-    },
-    {
-      "title": "Outrage + Optimism",
-      "feed": "https://feeds.acast.com/public/shows/outrage-optimism",
-      "lang": "en",
-      "badge": "EN • Climate",
-      "topic": "climate"
-    },
-    {
-      "title": "CrowdScience (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/p04d42rc.rss",
-      "lang": "en",
-      "badge": "EN • Global",
       "topic": "science"
     },
     {
@@ -225,18 +225,18 @@
       "topic": "climate"
     },
     {
-      "title": "Gastropod",
-      "feed": "https://feeds.megaphone.fm/VMP6255701211",
+      "title": "Outrage + Optimism",
+      "feed": "https://feeds.acast.com/public/shows/outrage-optimism",
       "lang": "en",
-      "badge": "EN • Food Sci",
-      "topic": "science"
+      "badge": "EN • Climate",
+      "topic": "climate"
     },
     {
-      "title": "The Energy Gang",
-      "feed": "https://rss.art19.com/the-energy-gang",
-      "lang": "en",
-      "badge": "EN • Energy",
-      "topic": "climate"
+      "title": "ZEIT WISSEN: Woher weißt du das?",
+      "feed": "https://feeds.simplecast.com/NM3_bR51",
+      "lang": "de",
+      "badge": "DE • Wissen",
+      "topic": "science"
     },
     {
       "title": "Forschung aktuell (DLF)",
@@ -253,13 +253,6 @@
       "topic": "climate"
     },
     {
-      "title": "ZEIT WISSEN: Woher weißt du das?",
-      "feed": "https://feeds.simplecast.com/NM3_bR51",
-      "lang": "de",
-      "badge": "DE • Wissen",
-      "topic": "science"
-    },
-    {
       "title": "Terra X Podcast (ZDF)",
       "feed": "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/feed.rss",
       "lang": "de",
@@ -272,6 +265,13 @@
       "lang": "de",
       "badge": "DE • Wissen",
       "topic": "science"
+    },
+    {
+      "title": "The Energy Gang",
+      "feed": "https://rss.art19.com/the-energy-gang",
+      "lang": "en",
+      "badge": "EN • Energy",
+      "topic": "climate"
     },
     {
       "title": "Synapsen (NDR Info)",
@@ -288,13 +288,6 @@
       "topic": "nature"
     },
     {
-      "title": "Das Klima (IPCC)",
-      "feed": "https://dasklima.podigee.io/feed/mp3",
-      "lang": "de",
-      "badge": "DE • Klima",
-      "topic": "climate"
-    },
-    {
       "title": "Quarks Science-Cops (WDR)",
       "feed": "https://www1.wdr.de/mediathek/audio/quarks-science-cops/science-cops-100.podcast",
       "lang": "de",
@@ -309,11 +302,25 @@
       "topic": "climate"
     },
     {
+      "title": "Das Klima (IPCC)",
+      "feed": "https://dasklima.podigee.io/feed/mp3",
+      "lang": "de",
+      "badge": "DE • Klima",
+      "topic": "climate"
+    },
+    {
       "title": "Sternengeschichten",
       "feed": "https://sternengeschichten.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Raumfahrt",
       "topic": "space"
+    },
+    {
+      "title": "Chaleur Humaine (Le Monde)",
+      "feed": "https://feeds.acast.com/public/shows/68db9a016d92c33f9c2eff83",
+      "lang": "fr",
+      "badge": "FR • Climat",
+      "topic": "climate"
     },
     {
       "title": "Quarks Daily (WDR)",
@@ -330,22 +337,15 @@
       "topic": "nature"
     },
     {
-      "title": "La Science, CQFD (France Culture)",
-      "feed": "https://radiofrance-podcast.net/podcast09/rss_10076.xml",
+      "title": "Sixième Science (20 Minutes)",
+      "feed": "https://feeds.acast.com/public/shows/sixieme-science",
       "lang": "fr",
       "badge": "FR • Sciences",
       "topic": "science"
     },
     {
-      "title": "Chaleur Humaine (Le Monde)",
-      "feed": "https://feeds.acast.com/public/shows/68db9a016d92c33f9c2eff83",
-      "lang": "fr",
-      "badge": "FR • Climat",
-      "topic": "climate"
-    },
-    {
-      "title": "Sixième Science (20 Minutes)",
-      "feed": "https://feeds.acast.com/public/shows/sixieme-science",
+      "title": "La Science, CQFD (France Culture)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10076.xml",
       "lang": "fr",
       "badge": "FR • Sciences",
       "topic": "science"
@@ -358,11 +358,32 @@
       "topic": "nature"
     },
     {
+      "title": "A Hombros de Gigantes (RNE)",
+      "feed": "https://api.rtve.es/api/programas/1873/audios.rss",
+      "lang": "es",
+      "badge": "ES • Divulgación",
+      "topic": "science"
+    },
+    {
+      "title": "Catástrofe Ultravioleta",
+      "feed": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/podcast.rss",
+      "lang": "es",
+      "badge": "ES • Ciencia",
+      "topic": "science"
+    },
+    {
       "title": "Sur les épaules de Darwin",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_11553.xml",
       "lang": "fr",
       "badge": "FR • Évolution",
       "topic": "nature"
+    },
+    {
+      "title": "Aparici en Órbita",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1646895_filtro_1.xml",
+      "lang": "es",
+      "badge": "ES • Cosmos",
+      "topic": "space"
     },
     {
       "title": "Coffee Break: Señal y Ruido",
@@ -374,27 +395,6 @@
     {
       "title": "Materia Oscura",
       "feed": "https://feeds.ivoox.com/feed_fg_f1772652_filtro_1.xml",
-      "lang": "es",
-      "badge": "ES • Ciencia",
-      "topic": "science"
-    },
-    {
-      "title": "Aparici en Órbita",
-      "feed": "https://feeds.ivoox.com/feed_fg_f1646895_filtro_1.xml",
-      "lang": "es",
-      "badge": "ES • Cosmos",
-      "topic": "space"
-    },
-    {
-      "title": "A Hombros de Gigantes (RNE)",
-      "feed": "http://api.rtve.es/api/programas/1873/audios.rss",
-      "lang": "es",
-      "badge": "ES • Divulgación",
-      "topic": "science"
-    },
-    {
-      "title": "Catástrofe Ultravioleta",
-      "feed": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/podcast.rss",
       "lang": "es",
       "badge": "ES • Ciencia",
       "topic": "science"
@@ -413,5 +413,6 @@
       "badge": "SV • Miljö & Klimat",
       "topic": "climate"
     }
-  ]
+  ],
+  "totalShows": 50
 }

@@ -5,7 +5,7 @@
   "main": "public/index.html",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js",
+    "build": "node scripts/verify-i18n.js && node scripts/build.js",
     "predeploy": "node scripts/verify-deploy.js",
     "test": "node scripts/test_pwa_installability.js",
     "test:smoke": "node scripts/smoke_test.js",

@@ -65,5 +65,4 @@
   }
 
   btn.addEventListener('click', doVerify);
-  doVerify();
 })();

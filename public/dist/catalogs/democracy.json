@@ -28,7 +28,7 @@
   "featured": [
     {
       "title": "Frontline PBS",
-      "feed": "https://feeds.feedburner.com/pbs/frontline",
+      "feed": "https://feeds.feedburner.com/FrontlineAudiocastPbs",
       "badge": "EN • Investigative",
       "topic": "investigative",
       "whyNote": "Deep investigative reporting on critical issues"
@@ -49,7 +49,7 @@
     },
     {
       "title": "On the Media (WNYC)",
-      "feed": "https://feeds.simplecast.com/b_x3O7Q_",
+      "feed": "https://feeds.simplecast.com/o4jAFXaw",
       "badge": "EN • Free Press",
       "topic": "press",
       "whyNote": "How media shapes narrative, politics, and democracy"
@@ -64,32 +64,11 @@
   ],
   "shows": [
     {
-      "title": "Frontline PBS",
-      "feed": "https://feeds.feedburner.com/pbs/frontline",
+      "title": "Today, Explained (Vox)",
+      "feed": "https://feeds.megaphone.fm/VMP5705694065",
       "lang": "en",
-      "badge": "EN • Investigative",
-      "topic": "investigative"
-    },
-    {
-      "title": "The Daily",
-      "feed": "https://feeds.simplecast.com/54nAGcIl",
-      "lang": "en",
-      "badge": "EN • Journalism",
-      "topic": "press"
-    },
-    {
-      "title": "Global News Podcast (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
-      "lang": "en",
-      "badge": "EN • Global",
-      "topic": "global"
-    },
-    {
-      "title": "On the Media (WNYC)",
-      "feed": "https://feeds.simplecast.com/b_x3O7Q_",
-      "lang": "en",
-      "badge": "EN • Free Press",
-      "topic": "press"
+      "badge": "EN • Politics",
+      "topic": "civics"
     },
     {
       "title": "Hintergrund (DLF)",
@@ -99,11 +78,41 @@
       "topic": "civics"
     },
     {
-      "title": "Today, Explained (Vox)",
-      "feed": "https://feeds.megaphone.fm/VMP5705694065",
+      "title": "Global News Podcast (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
       "lang": "en",
-      "badge": "EN • Politics",
-      "topic": "civics"
+      "badge": "EN • Global",
+      "topic": "global"
+    },
+    {
+      "title": "Frontline PBS",
+      "feed": "https://feeds.feedburner.com/FrontlineAudiocastPbs",
+      "lang": "en",
+      "badge": "EN • Investigative",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/d0/ad/b8/d0adb861-3073-7c9a-0163-b4244f37e994/mza_10223899285966304588.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "On the Media (WNYC)",
+      "feed": "https://feeds.simplecast.com/o4jAFXaw",
+      "lang": "en",
+      "badge": "EN • Free Press",
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/5e/ba/12/5eba1288-e5e1-62f5-59df-4b36cb5fc5df/mza_3713685845546915811.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "The Daily",
+      "feed": "https://feeds.simplecast.com/54nAGcIl",
+      "lang": "en",
+      "badge": "EN • Journalism",
+      "topic": "press"
+    },
+    {
+      "title": "Inside Europe (DW)",
+      "feed": "https://rss.dw.com/xml/podcast_inside-europe",
+      "lang": "en",
+      "badge": "EN • Europe",
+      "topic": "global"
     },
     {
       "title": "Throughline (NPR)",
@@ -120,53 +129,28 @@
       "topic": "investigative"
     },
     {
-      "title": "The Lawfare Podcast",
-      "feed": "https://feeds.acast.com/public/shows/the-lawfare-podcast",
-      "lang": "en",
-      "badge": "EN • Law",
-      "topic": "civics"
-    },
-    {
       "title": "Stay Tuned with Preet",
-      "feed": "https://feeds.megaphone.fm/staytunedwithpreet",
+      "feed": "https://feeds.megaphone.fm/VMP5489734702",
       "lang": "en",
       "badge": "EN • Justice",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/7e/e1/3a/7ee13a8f-2614-2341-8fdd-5a25f777dc74/mza_10387317814806931500.jpg/100x100bb.jpg"
     },
     {
       "title": "The Intelligence (The Economist)",
-      "feed": "https://feeds.acast.com/public/shows/the-intelligence",
+      "feed": "https://access.acast.com/rss/d556eb54-6160-4c85-95f4-47d9f5216c49",
       "lang": "en",
       "badge": "EN • Global",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/63/dd/cf/63ddcf01-0ea9-b6da-72f0-67fe5bba6ff7/mza_9059330379365777168.jpeg/100x100bb.jpg"
     },
     {
-      "title": "Inside Europe (DW)",
-      "feed": "https://rss.dw.com/xml/podcast_inside-europe",
+      "title": "The Lawfare Podcast",
+      "feed": "https://feeds.acast.com/public/shows/60518a52f69aa815d2dba41c",
       "lang": "en",
-      "badge": "EN • Europe",
-      "topic": "global"
-    },
-    {
-      "title": "Reveal (Center for Investigative Reporting)",
-      "feed": "https://feeds.revealnews.org/revealpodcast",
-      "lang": "en",
-      "badge": "EN • Investigative",
-      "topic": "investigative"
-    },
-    {
-      "title": "Post Reports (Washington Post)",
-      "feed": "https://podcast.postreports.com/rss",
-      "lang": "en",
-      "badge": "EN • Journalism",
-      "topic": "press"
-    },
-    {
-      "title": "1A (NPR)",
-      "feed": "https://feeds.npr.org/510316/podcast.xml",
-      "lang": "en",
-      "badge": "EN • Civics",
-      "topic": "civics"
+      "badge": "EN • Law",
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fb/ff/d7/fbffd791-aa59-3dfe-56da-b5d5be4e0df9/mza_3314617112618523122.jpeg/100x100bb.jpg"
     },
     {
       "title": "The Ezra Klein Show",
@@ -190,25 +174,27 @@
       "topic": "civics"
     },
     {
-      "title": "What Next (Slate)",
-      "feed": "https://feeds.megaphone.fm/whatnext",
+      "title": "1A (NPR)",
+      "feed": "https://feeds.npr.org/510316/podcast.xml",
       "lang": "en",
-      "badge": "EN • Politics",
+      "badge": "EN • Civics",
       "topic": "civics"
     },
     {
-      "title": "Political Scene (The New Yorker)",
-      "feed": "https://feeds.simplecast.com/h5T2_u-D",
+      "title": "Reveal (Center for Investigative Reporting)",
+      "feed": "https://feeds.revealradio.org/revealpodcast",
       "lang": "en",
-      "badge": "EN • Analysis",
-      "topic": "civics"
+      "badge": "EN • Investigative",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/38/21/51/38215149-0ca6-9bce-5859-cd9d12fd7d27/mza_269970203431714780.jpg/100x100bb.jpg"
     },
     {
-      "title": "The Daily Blast (The New Republic)",
-      "feed": "https://feeds.megaphone.fm/TNR1056587602",
+      "title": "Post Reports (Washington Post)",
+      "feed": "https://podcast.posttv.com/itunes/post-reports.xml",
       "lang": "en",
-      "badge": "EN • Politics",
-      "topic": "civics"
+      "badge": "EN • Journalism",
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f7/fb/46/f7fb462d-c5e2-1b1c-a485-abf6e1515b41/mza_3200760060001266681.jpg/100x100bb.jpg"
     },
     {
       "title": "Pod Save the World",
@@ -232,11 +218,27 @@
       "topic": "press"
     },
     {
-      "title": "The Inquiry (BBC)",
-      "feed": "https://podcasts.files.bbci.co.uk/p029399x.rss",
+      "title": "What Next (Slate)",
+      "feed": "https://feeds.megaphone.fm/whatnext",
+      "lang": "en",
+      "badge": "EN • Politics",
+      "topic": "civics"
+    },
+    {
+      "title": "Political Scene (The New Yorker)",
+      "feed": "https://feeds.megaphone.fm/CNE3630198409",
       "lang": "en",
       "badge": "EN • Analysis",
-      "topic": "global"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/35/c2/24/35c224ed-e99d-2865-08d2-18ba15fb7f48/mza_7297654825020508935.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "The Daily Blast (The New Republic)",
+      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:289016614/sounds.rss",
+      "lang": "en",
+      "badge": "EN • Politics",
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/bf/75/a8/bf75a89f-2406-e243-d6ce-89725b8c8349/mza_13825061683732471359.jpg/100x100bb.jpg"
     },
     {
       "title": "Media Show (BBC)",
@@ -246,101 +248,98 @@
       "topic": "press"
     },
     {
+      "title": "The Inquiry (BBC)",
+      "feed": "https://podcasts.files.bbci.co.uk/p066rd9t.rss",
+      "lang": "en",
+      "badge": "EN • Analysis",
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/c1/23/23/c12323b6-bc30-80ea-3552-6be7ebc34743/mza_18326638876186800576.jpg/100x100bb.jpg"
+    },
+    {
       "title": "The Globalist (Monocle)",
-      "feed": "https://feeds.megaphone.fm/theglobalist",
+      "feed": "https://www.omnycontent.com/d/playlist/e6127ab7-b81e-456b-893c-a8d600215365/9c42dc1e-9f07-4f76-b8fb-ab8a0120014e/f2eddba2-287e-448b-a454-ab8a01200152/podcast.rss",
       "lang": "en",
       "badge": "EN • Diplomacy",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/0f/1d/af/0f1dafb1-6500-e19a-d128-3d429aa77bc1/mza_5969829601409089609.jpg/100x100bb.jpg"
     },
     {
       "title": "The Foreign Desk (Monocle)",
-      "feed": "https://feeds.megaphone.fm/theforeigndesk",
+      "feed": "https://www.omnycontent.com/d/playlist/e6127ab7-b81e-456b-893c-a8d600215365/7b9f282e-1b97-4d40-a38f-ab8a0123a4e7/ed6a263e-d325-4e94-a10c-ab8a0123a4ec/podcast.rss",
       "lang": "en",
       "badge": "EN • Foreign Policy",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/d2/1e/45/d21e45ee-1a4a-f8bd-cd7a-ea5503091d1e/mza_3020786102559403843.jpg/100x100bb.jpg"
     },
     {
       "title": "Chatham House Podcast",
-      "feed": "https://chathamhouse.libsyn.com/rss",
+      "feed": "https://rss.libsyn.com/shows/118330/destinations/682413.xml",
       "lang": "en",
       "badge": "EN • Strategy",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/d3/b6/6a/d3b66a49-d33e-5fa9-02b7-8170627f101c/mza_3844887794894501554.png/100x100bb.jpg"
     },
     {
       "title": "Carnegie Global Ethics",
-      "feed": "https://carnegiecouncil.libsyn.com/rss",
+      "feed": "https://rss.libsyn.com/shows/148595/destinations/952415.xml",
       "lang": "en",
       "badge": "EN • Ethics",
-      "topic": "civics"
-    },
-    {
-      "title": "Das Politikteil (ZEIT)",
-      "feed": "https://feeds.simplecast.com/pZ2G8N1R",
-      "lang": "de",
-      "badge": "DE • Debatte",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d9/37/d7/d937d798-a1a6-52b5-0079-f4c5a46d00de/mza_11817901109347181541.jpg/100x100bb.jpg"
     },
     {
       "title": "Der Tag (DLF)",
-      "feed": "https://www.deutschlandfunk.de/der-tag-100.xml",
+      "feed": "https://www.deutschlandfunk.de/podcast-104.xml",
       "lang": "de",
       "badge": "DE • Nachrichten",
-      "topic": "press"
-    },
-    {
-      "title": "Lage der Nation",
-      "feed": "https://feeds.lagedernation.org/ldn",
-      "lang": "de",
-      "badge": "DE • Politik",
-      "topic": "civics"
-    },
-    {
-      "title": "11KM: der tagesschau-Podcast",
-      "feed": "https://www.ndr.de/nachrichten/info/podcast5216.xml",
-      "lang": "de",
-      "badge": "DE • Recherche",
-      "topic": "investigative"
-    },
-    {
-      "title": "Das Feature (DLF Kultur)",
-      "feed": "https://www.deutschlandfunkkultur.de/das-feature-102.xml",
-      "lang": "de",
-      "badge": "DE • Doku",
-      "topic": "investigative"
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ab/c3/55/abc3559e-3820-f436-3911-4a99c4c6ad30/mza_12286003691346138071.jpg/100x100bb.jpg"
     },
     {
       "title": "Servus. Grüezi. Hallo. (ZEIT)",
-      "feed": "https://feeds.simplecast.com/5R9M4h8K",
+      "feed": "https://feeds.simplecast.com/br4J_MDH",
       "lang": "de",
       "badge": "DE • Alpen",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/16/8b/3c/168b3c6e-ef2b-66a1-3bb6-f3057ed53533/mza_16132793331886015299.jpg/100x100bb.jpg"
     },
     {
-      "title": "Jung & Naiv Audio",
-      "feed": "https://jungundnaiv.libsyn.com/rss",
+      "title": "Das Politikteil (ZEIT)",
+      "feed": "https://feeds.simplecast.com/yEFOt1A_",
+      "lang": "de",
+      "badge": "DE • Debatte",
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/70/06/86/700686f8-eab4-05dd-6d94-22dc06df5389/mza_1531918669163599599.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Das Feature (DLF Kultur)",
+      "feed": "https://www.deutschlandfunkkultur.de/zeitfragen-feature-130.xml",
+      "lang": "de",
+      "badge": "DE • Doku",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e7/c5/f3/e7c5f3a4-6c56-9b39-5ed9-d0a9ffa183ab/mza_15093743478263228109.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Lage der Nation",
+      "feed": "https://feeds.lagedernation.org/feeds/ldn-mp3.xml",
       "lang": "de",
       "badge": "DE • Politik",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/da/72/0b/da720b3e-9cb3-0239-fad9-0f80d5daff10/mza_7473842586054974690.png/100x100bb.jpg"
     },
     {
-      "title": "Conflict Zone (DW)",
-      "feed": "https://rss.dw.com/xml/podcast_conflict-zone",
-      "lang": "en",
-      "badge": "EN • Debate",
-      "topic": "press"
+      "title": "11KM: der tagesschau-Podcast",
+      "feed": "https://www.tagesschau.de/multimedia/podcasts/11km/index~podcast.xml",
+      "lang": "de",
+      "badge": "DE • Recherche",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/cd/3c/dacd3c03-20e7-e0a2-db59-c80bb013fce6/mza_13975641150493506875.jpg/100x100bb.jpg"
     },
     {
       "title": "France Culture - Enjeux internationaux",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10351.xml",
       "lang": "fr",
       "badge": "FR • Monde",
-      "topic": "global"
-    },
-    {
-      "title": "RFI - Géopolitique, le débat",
-      "feed": "https://www.rfi.fr/fr/podcasts/g%C3%A9opolitique-le-d%C3%A9bat/podcast",
-      "lang": "fr",
-      "badge": "FR • Débat",
       "topic": "global"
     },
     {
@@ -351,18 +350,44 @@
       "topic": "investigative"
     },
     {
-      "title": "El Hilo",
-      "feed": "https://feeds.megaphone.fm/PRX5743419998",
-      "lang": "es",
-      "badge": "ES • América Latina",
-      "topic": "global"
+      "title": "Conflict Zone (DW)",
+      "feed": "https://www.omnycontent.com/d/playlist/4bbc2710-b45c-4959-b6e6-b46b00ea378f/9e36921d-00a8-48ed-9948-b47100ab72fc/2621620e-b215-4af8-b210-b47100ab7307/podcast.rss",
+      "lang": "en",
+      "badge": "EN • Debate",
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d4/7f/c5/d47fc54d-8a1f-ced1-4909-a444d9b303ec/mza_3003493178634962249.jpg/100x100bb.jpg"
     },
     {
-      "title": "Hoy en EL PAÍS",
-      "feed": "https://feeds.elpais.com/audio/hoy-en-el-pais",
+      "title": "RFI - Géopolitique, le débat",
+      "feed": "https://apis.rfi.fr/products/get_product/rfi_getpodcast_by_nid?token_application=975d23b8-7a07-11e8-9f62-005056a90194&program.entrepriseId=WB1294-RFI-FR-20090930",
+      "lang": "fr",
+      "badge": "FR • Débat",
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/98/ee/ea/98eeea22-85e5-5c6f-217f-fb7c4e286d05/mza_16645382511020718594.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Jung & Naiv Audio",
+      "feed": "https://jung-naiv.podigee.io/feed/mp3",
+      "lang": "de",
+      "badge": "DE • Politik",
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/a4/85/f9/a485f959-2830-aaf6-2ae3-b852999b6363/mza_555782440306166436.png/100x100bb.jpg"
+    },
+    {
+      "title": "El Hilo",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/b9075595-43ce-4bdd-9a4c-b1ea01352a3d/e4eb1040-260e-4556-a9c7-b1ea01352a67/podcast.rss",
       "lang": "es",
-      "badge": "ES • Actualidad",
-      "topic": "press"
+      "badge": "ES • América Latina",
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/23/1e/46/231e46a9-6243-a562-0706-67a177604925/mza_9950353516062688371.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "The Intercepted",
+      "feed": "https://feeds.acast.com/public/shows/f5b64019-68c3-57d4-b70b-043e63e5cbf6",
+      "lang": "en",
+      "badge": "EN • Investigative",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/25/2a/a9/252aa991-1c53-8056-1d85-f189652424eb/mza_12094206990240944788.jpeg/100x100bb.jpg"
     },
     {
       "title": "Al Jazeera - The Take",
@@ -372,25 +397,12 @@
       "topic": "global"
     },
     {
-      "title": "Al Jazeera - Inside Story",
-      "feed": "https://feeds.megaphone.fm/AJE7654165768",
-      "lang": "en",
-      "badge": "EN • Analysis",
-      "topic": "global"
-    },
-    {
-      "title": "Europarl Highlights",
-      "feed": "https://audiovisual.ec.europa.eu/en/podcast",
-      "lang": "en",
-      "badge": "EN • EU",
-      "topic": "civics"
-    },
-    {
-      "title": "The Intercepted",
-      "feed": "https://feeds.acast.com/public/shows/intercepted-with-jeremy-scahill",
-      "lang": "en",
-      "badge": "EN • Investigative",
-      "topic": "investigative"
+      "title": "Hoy en EL PAÍS",
+      "feed": "https://www.omnycontent.com/d/playlist/26708dff-8243-49e4-a5b6-adb700ec9cae/a7906eb0-d14b-4bc1-a048-ae30009a0e51/3ec1b1fa-5520-4b11-b8f2-ae30009a0e77/podcast.rss",
+      "lang": "es",
+      "badge": "ES • Actualidad",
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ce/e3/99/cee3998c-178a-028a-7dd5-d3fca27d5f5c/mza_2201723858563039711.jpg/100x100bb.jpg"
     },
     {
       "title": "Open Source with Christopher Lydon",
@@ -400,18 +412,37 @@
       "topic": "civics"
     },
     {
-      "title": "De Correspondent",
-      "feed": "https://decorrespondent.nl/podcast.rss",
-      "lang": "nl",
-      "badge": "NL • Journalistiek",
-      "topic": "investigative"
+      "title": "Europarl Highlights",
+      "feed": "https://audiovisual.ec.europa.eu/en/podcast",
+      "lang": "en",
+      "badge": "EN • EU",
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/22/1a/be/221abeeb-08f4-ad86-bd11-b896864a1df1/mza_7029756206820650564.png/100x100bb.jpg"
+    },
+    {
+      "title": "Al Jazeera - Inside Story",
+      "feed": "https://www.omnycontent.com/d/playlist/9c074afa-3313-47e8-b802-a9f900789975/223113c5-ff31-4f9a-b650-ada90106df0f/7c994764-510f-469f-80a3-ada901076c74/podcast.rss",
+      "lang": "en",
+      "badge": "EN • Analysis",
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/05/0a/32/050a32d6-dee1-9b06-4ffb-ac458aecccdf/mza_3674579057895972941.jpg/100x100bb.jpg"
     },
     {
       "title": "ProPublica Investigations",
-      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:19641755/sounds.rss",
+      "feed": "https://publicfeeds.net/f/16890/feed-rss.xml",
       "lang": "en",
       "badge": "EN • Public Interest",
-      "topic": "investigative"
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/af/f0/65/aff065ce-8f59-7a18-8402-5ae1b8e5efa7/mza_1290832703236762863.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "De Correspondent",
+      "feed": "https://www.omnycontent.com/d/playlist/df1c5e88-ffb1-4b44-b1ba-b1800112647a/6fe8f151-5124-4188-9487-b1850080436e/3240c461-da8e-40a5-a16e-b18500804386/podcast.rss",
+      "lang": "nl",
+      "badge": "NL • Journalistiek",
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/35/5d/b7/355db7cd-a397-f727-6f04-6b770bd1fcfa/mza_5773205705818600748.jpg/100x100bb.jpg"
     }
-  ]
+  ],
+  "totalShows": 50
 }

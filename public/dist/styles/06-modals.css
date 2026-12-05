@@ -838,13 +838,17 @@
   max-width: 280px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: var(--surface-elevated, #18181b);
-  color: var(--text-primary, #f4f4f5);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.14));
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
   font-size: 12.5px;
   line-height: 1.45;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-main);
   pointer-events: none;
+}
+.bubble-help-popover.hidden,
+.bubble-help-popover:empty {
+  display: none !important;
 }
 .view-info-panel {
   display: flex;

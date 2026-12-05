@@ -36,8 +36,8 @@
   --danger: #ef4444;
   
   --text-primary: #f2f2f4;
-  --text-secondary: #a8a8b3;
-  --text-muted: #787885;
+  --text-secondary: #b5b2ac;
+  --text-muted: #9e9a95;
   
   --border-light: rgba(255, 255, 255, 0.08);
   --border-focus: #d8cdbe;
@@ -137,8 +137,8 @@
   --danger: #ef4444;
   
   --text-primary: #f2f2f4;
-  --text-secondary: #a8a8b3;
-  --text-muted: #787885;
+  --text-secondary: #b5b2ac;
+  --text-muted: #9e9a95;
   
   --border-light: rgba(255, 255, 255, 0.08);
   --border-focus: #d8cdbe;
@@ -411,7 +411,7 @@ input::placeholder,
 /* App Toast Notification (Apple-style HUD) */
 .app-toast {
   position: fixed;
-  top: 1.5rem;
+  top: calc(var(--header-height, 64px) + 12px);
   left: 50%;
   transform: translateX(-50%) translateY(-24px);
   background: rgba(24, 24, 28, 0.94);

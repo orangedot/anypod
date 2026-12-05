@@ -1,4 +1,4 @@
-import { hashToken, getCookieDomainAttr, getCorsHeaders } from '../utils.js';
+import { hashToken, getCookieDomainAttr, getCorsHeaders, normalizeEmail } from '../utils.js';
 import { verifyToken } from '../verifyToken.js';
 
 export async function onRequest(context) {
@@ -38,24 +38,68 @@ export async function onRequest(context) {
     const tokenHash = await hashToken(token);
 
     let userId = null;
-    const updateResult = await db.prepare(
-      'UPDATE auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0 AND expires_at > unixepoch() RETURNING user_id'
+    let pendingEmail = null;
+
+    const pendingUpdateResult = await db.prepare(
+      'UPDATE pending_auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0 AND expires_at > unixepoch() RETURNING email'
     ).bind(tokenHash).all();
 
-    if (updateResult.results && updateResult.results.length > 0) {
-      userId = updateResult.results[0].user_id;
+    if (pendingUpdateResult.results && pendingUpdateResult.results.length > 0) {
+      pendingEmail = pendingUpdateResult.results[0].email;
     } else {
-      const existingToken = await db.prepare(
-        'SELECT user_id, token_hash, used, expires_at FROM auth_tokens WHERE token_hash = ? AND used = 0'
+      const existingPending = await db.prepare(
+        'SELECT email, token_hash, used, expires_at FROM pending_auth_tokens WHERE token_hash = ? AND used = 0'
       ).bind(tokenHash).first();
 
-      if (existingToken && Number(existingToken.used) === 0 && existingToken.token_hash && (await verifyToken(token, existingToken.token_hash))) {
-        if (existingToken.expires_at > Math.floor(Date.now() / 1000)) {
-          const markUsed = await db.prepare(
-            'UPDATE auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0'
+      if (existingPending && Number(existingPending.used) === 0 && existingPending.token_hash && (await verifyToken(token, existingPending.token_hash))) {
+        if (existingPending.expires_at > Math.floor(Date.now() / 1000)) {
+          const markPendingUsed = await db.prepare(
+            'UPDATE pending_auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0'
           ).bind(tokenHash).run();
-          if (markUsed?.meta?.changes === undefined || markUsed.meta.changes > 0) {
-            userId = existingToken.user_id;
+          if (markPendingUsed?.meta?.changes === undefined || markPendingUsed.meta.changes > 0) {
+            pendingEmail = existingPending.email;
+          }
+        }
+      }
+    }
+
+    if (pendingEmail) {
+      const normalizedPendingEmail = normalizeEmail(pendingEmail);
+      let existingUser = await db.prepare(
+        'SELECT id FROM users WHERE email = ? OR email = ?'
+      ).bind(normalizedPendingEmail, pendingEmail).first();
+      if (!existingUser) {
+        const newUserId = `usr_${crypto.randomUUID()}`;
+        await db.prepare(
+          'INSERT INTO users (id, email) VALUES (?, ?) ON CONFLICT(email) DO NOTHING'
+        ).bind(newUserId, normalizedPendingEmail).run();
+        existingUser = await db.prepare('SELECT id FROM users WHERE email = ?').bind(normalizedPendingEmail).first();
+      }
+      if (existingUser) {
+        userId = existingUser.id;
+      }
+    }
+
+    if (!userId) {
+      const updateResult = await db.prepare(
+        'UPDATE auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0 AND expires_at > unixepoch() RETURNING user_id'
+      ).bind(tokenHash).all();
+
+      if (updateResult.results && updateResult.results.length > 0) {
+        userId = updateResult.results[0].user_id;
+      } else {
+        const existingToken = await db.prepare(
+          'SELECT user_id, token_hash, used, expires_at FROM auth_tokens WHERE token_hash = ? AND used = 0'
+        ).bind(tokenHash).first();
+
+        if (existingToken && Number(existingToken.used) === 0 && existingToken.token_hash && (await verifyToken(token, existingToken.token_hash))) {
+          if (existingToken.expires_at > Math.floor(Date.now() / 1000)) {
+            const markUsed = await db.prepare(
+              'UPDATE auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0'
+            ).bind(tokenHash).run();
+            if (markUsed?.meta?.changes === undefined || markUsed.meta.changes > 0) {
+              userId = existingToken.user_id;
+            }
           }
         }
       }

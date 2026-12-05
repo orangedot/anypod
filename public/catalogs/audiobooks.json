@@ -69,12 +69,20 @@
   ],
   "shows": [
     {
-      "title": "LibriVox Audiobooks",
-      "feed": "https://anchor.fm/s/c2f1f370/podcast/rss",
+      "title": "Audiobooks by George Orwell",
+      "feed": "https://www.spreaker.com/show/6831865/episodes/feed",
       "lang": "en",
-      "badge": "EN • Classics",
+      "badge": "EN • Novel",
       "topic": "classics",
-      "whyNote": "Public-domain classics, read by volunteers"
+      "whyNote": "Orwell's major works as audiobooks"
+    },
+    {
+      "title": "Classic Poetry Aloud",
+      "feed": "https://classicpoetryaloud.podomatic.com/rss2.xml",
+      "lang": "en",
+      "badge": "EN • Poetry",
+      "topic": "classics",
+      "whyNote": "Timeless poems, read aloud"
     },
     {
       "title": "Sherlock Holmes Audiobooks",
@@ -83,6 +91,14 @@
       "badge": "EN • Mystery",
       "topic": "classics",
       "whyNote": "The complete Conan Doyle canon, read aloud"
+    },
+    {
+      "title": "LibriVox Audiobooks",
+      "feed": "https://anchor.fm/s/c2f1f370/podcast/rss",
+      "lang": "en",
+      "badge": "EN • Classics",
+      "topic": "classics",
+      "whyNote": "Public-domain classics, read by volunteers"
     },
     {
       "title": "Pride and Prejudice by Jane Austen",
@@ -101,20 +117,12 @@
       "whyNote": "Classic short stories, narrated"
     },
     {
-      "title": "Classic Poetry Aloud",
-      "feed": "https://classicpoetryaloud.podomatic.com/rss2.xml",
+      "title": "LeVar Burton Reads",
+      "feed": "https://feeds.simplecast.com/LDNgBXht",
       "lang": "en",
-      "badge": "EN • Poetry",
-      "topic": "classics",
-      "whyNote": "Timeless poems, read aloud"
-    },
-    {
-      "title": "Audiobooks by George Orwell",
-      "feed": "https://www.spreaker.com/show/6831865/episodes/feed",
-      "lang": "en",
-      "badge": "EN • Novel",
-      "topic": "classics",
-      "whyNote": "Orwell's major works as audiobooks"
+      "badge": "EN • Short Stories",
+      "topic": "fiction",
+      "whyNote": "Short fiction read by LeVar Burton"
     },
     {
       "title": "Escape Pod",
@@ -125,28 +133,13 @@
       "whyNote": "Weekly science fiction short stories"
     },
     {
-      "title": "PodCastle",
-      "feed": "https://podcastle.org/feed/podcast/",
-      "lang": "en",
-      "badge": "EN • Fantasy",
-      "topic": "fiction",
-      "whyNote": "Fantasy short stories, professionally narrated"
-    },
-    {
-      "title": "Pseudopod",
-      "feed": "https://pseudopod.org/feed/podcast/",
-      "lang": "en",
-      "badge": "EN • Horror",
-      "topic": "fiction",
-      "whyNote": "Horror fiction for the late hours"
-    },
-    {
       "title": "Welcome to Night Vale",
-      "feed": "http://feeds.nightvalepresents.com/welcometonightvalepodcast",
+      "feed": "https://feeds.simplecast.com/byk9wCEi",
       "lang": "en",
       "badge": "EN • Fiction",
       "topic": "fiction",
-      "whyNote": "Serialized weird fiction as community radio"
+      "whyNote": "Serialized weird fiction as community radio",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/28/8d/be288d7f-b604-8fa0-4da6-ad7c331d1680/mza_9522644403683950291.jpg/100x100bb.jpg"
     },
     {
       "title": "The Truth",
@@ -157,12 +150,53 @@
       "whyNote": "Short, cinematic audio dramas"
     },
     {
-      "title": "LeVar Burton Reads",
-      "feed": "https://feeds.simplecast.com/LDNgBXht",
+      "title": "PodCastle",
+      "feed": "https://feed.podbean.com/thepodcastle/feed.xml",
       "lang": "en",
-      "badge": "EN • Short Stories",
+      "badge": "EN • Fantasy",
       "topic": "fiction",
-      "whyNote": "Short fiction read by LeVar Burton"
+      "whyNote": "Fantasy short stories, professionally narrated",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/83/73/bd/8373bd99-4147-7dab-4794-a1f45ec999ee/mza_232074327011306037.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Pseudopod",
+      "feed": "https://pseudopod.org/feed/podcast/",
+      "lang": "en",
+      "badge": "EN • Horror",
+      "topic": "fiction",
+      "whyNote": "Horror fiction for the late hours"
+    },
+    {
+      "title": "Nothing Much Happens",
+      "feed": "https://feeds.megaphone.fm/SSM2868305742",
+      "lang": "en",
+      "badge": "EN • Bedtime",
+      "topic": "kids",
+      "whyNote": "Gentle stories for winding down"
+    },
+    {
+      "title": "StoryCorps",
+      "feed": "https://feeds.npr.org/510200/podcast.xml",
+      "lang": "en",
+      "badge": "EN • Storytelling",
+      "topic": "stories",
+      "whyNote": "Everyday conversations that become stories"
+    },
+    {
+      "title": "Storynory",
+      "feed": "https://www.storynory.com/feeds/stories",
+      "lang": "en",
+      "badge": "EN • Family",
+      "topic": "kids",
+      "whyNote": "Original and classic stories for children"
+    },
+    {
+      "title": "Grimm's Fairy Tales",
+      "feed": "https://feeds.megaphone.fm/CPP3085892762",
+      "lang": "en",
+      "badge": "EN • Fairy Tales",
+      "topic": "kids",
+      "whyNote": "The original tales, read aloud"
     },
     {
       "title": "Selected Shorts",
@@ -179,38 +213,7 @@
       "badge": "EN • Storytelling",
       "topic": "stories",
       "whyNote": "True stories told live, without notes"
-    },
-    {
-      "title": "StoryCorps",
-      "feed": "https://feeds.npr.org/510200/podcast.xml",
-      "lang": "en",
-      "badge": "EN • Storytelling",
-      "topic": "stories",
-      "whyNote": "Everyday conversations that become stories"
-    },
-    {
-      "title": "Grimm's Fairy Tales",
-      "feed": "https://feeds.megaphone.fm/CPP3085892762",
-      "lang": "en",
-      "badge": "EN • Fairy Tales",
-      "topic": "kids",
-      "whyNote": "The original tales, read aloud"
-    },
-    {
-      "title": "Storynory",
-      "feed": "https://www.storynory.com/feeds/stories",
-      "lang": "en",
-      "badge": "EN • Family",
-      "topic": "kids",
-      "whyNote": "Original and classic stories for children"
-    },
-    {
-      "title": "Nothing Much Happens",
-      "feed": "https://feeds.megaphone.fm/SSM2868305742",
-      "lang": "en",
-      "badge": "EN • Bedtime",
-      "topic": "kids",
-      "whyNote": "Gentle stories for winding down"
     }
-  ]
+  ],
+  "totalShows": 18
 }

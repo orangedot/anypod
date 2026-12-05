@@ -100,7 +100,9 @@ function updateQueueUI() {
   }
 
   if (elements.queueCountBadge) {
-    elements.queueCountBadge.textContent = count === 1 ? '1 episode' : `${count} episodes`;
+    elements.queueCountBadge.textContent = typeof t === 'function'
+      ? (count === 1 ? t('dl.count_singular', { size: '' }).replace(' ()', '') : t('feed.episodes_count', { n: count }))
+      : (count === 1 ? '1 episode' : `${count} episodes`);
   }
 
   const cards = document.querySelectorAll('.episode-card');
@@ -520,7 +522,13 @@ function saveFavoritesToStorage() {
 function updateFavoritesCountUI() {
   if (elements.favoritesHeaderCount) {
     const count = (state.favorites || []).length;
-    elements.favoritesHeaderCount.textContent = `${count} ${count === 1 ? 'favorite' : 'favorites'}`;
+    if (typeof t === 'function') {
+      elements.favoritesHeaderCount.textContent = count === 1
+        ? t('fav.count_singular', { n: count })
+        : t('fav.count_plural', { n: count });
+    } else {
+      elements.favoritesHeaderCount.textContent = `${count} ${count === 1 ? 'favorite' : 'favorites'}`;
+    }
   }
 }
 
@@ -652,7 +660,7 @@ async function shareContent({ title, text, url }) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(url);
       copied = true;
-      showToast('Link copied to clipboard');
+      showToast(typeof t === 'function' ? t('toast.link_copied') : 'Link copied to clipboard');
     }
   } catch (_) {}
 
@@ -681,7 +689,7 @@ async function shareContent({ title, text, url }) {
 function shareCurrentEpisode() {
   const ep = state.currentEpisode;
   if (!ep) {
-    showToast('No active episode to share');
+    showToast(typeof t === 'function' ? t('toast.no_active_ep') : 'No active episode to share');
     return;
   }
   shareEpisode(ep);
@@ -840,7 +848,14 @@ function updateDownloadedCountUI() {
   }
   if (elements.offlineStorageCount) {
     const totalBytes = list.reduce((sum, item) => sum + (item.size || 0), 0);
-    elements.offlineStorageCount.textContent = `${count} ${count === 1 ? 'episode' : 'episodes'} (${formatBytes(totalBytes)})`;
+    const sizeStr = formatBytes(totalBytes);
+    if (typeof t === 'function') {
+      elements.offlineStorageCount.textContent = count === 1
+        ? t('dl.count_singular', { size: sizeStr })
+        : t('dl.count_plural', { n: count, size: sizeStr });
+    } else {
+      elements.offlineStorageCount.textContent = `${count} ${count === 1 ? 'episode' : 'episodes'} (${sizeStr})`;
+    }
   }
   renderOfflineStorageSettings();
 }

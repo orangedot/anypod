@@ -1,8 +1,9 @@
 .episode-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1rem;
   width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
@@ -17,14 +18,16 @@
   flex-direction: column;
   justify-content: space-between;
   background: var(--bg-card);
+  border: 1.5px solid transparent;
   border-radius: 18px;
-  padding: 1.15rem 1.25rem;
+  padding: 0.95rem 1.1rem 0.85rem;
   backdrop-filter: var(--backdrop-blur);
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
   content-visibility: visible;
   position: relative;
-  gap: 0.75rem;
+  gap: 0.5rem;
   min-width: 0;
+  box-sizing: border-box;
   overflow: visible;
 }
 
@@ -46,12 +49,37 @@
   z-index: 40;
 }
 
-.episode-card.playing {
+.episode-list .episode-card.playing,
+.shelf-grid .episode-card.playing,
+body .episode-card.playing {
   background: var(--bg-card-hover);
+  border: 1.5px solid #f97316 !important;
 }
 
-[data-theme="light"] .episode-card.playing {
+[data-theme="light"] .episode-list .episode-card.playing,
+[data-theme="light"] .shelf-grid .episode-card.playing,
+[data-theme="light"] body .episode-card.playing {
   background: #dfe2e8;
+  border: 1.5px solid #f97316;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .episode-list .episode-card.playing,
+  :root:not([data-theme="dark"]) .shelf-grid .episode-card.playing,
+  :root:not([data-theme="dark"]) body .episode-card.playing {
+    background: #dfe2e8;
+    border: 1.5px solid #f97316;
+  }
+}
+
+.episode-list .episode-card.playing .ep-progress-fill,
+.shelf-grid .episode-card.playing .ep-progress-fill,
+body .episode-card.playing .ep-progress-fill,
+[data-theme="light"] .episode-list .episode-card.playing .ep-progress-fill,
+[data-theme="light"] .shelf-grid .episode-card.playing .ep-progress-fill,
+[data-theme="dark"] .episode-list .episode-card.playing .ep-progress-fill,
+[data-theme="dark"] .shelf-grid .episode-card.playing .ep-progress-fill {
+  background: #f97316;
 }
 
 .episode-card.is-played {
@@ -84,8 +112,8 @@
 
 .episode-podcast-name {
   font-size: 0.96rem;
-  font-weight: 100;
-  color: #52525c;
+  font-weight: 400;
+  color: #9e9a95;
   text-transform: none !important;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -93,6 +121,16 @@
   text-overflow: ellipsis;
   margin-bottom: 0.2rem;
   cursor: pointer;
+}
+
+[data-theme="light"] .episode-podcast-name {
+  color: #52525c;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .episode-podcast-name {
+    color: #52525c;
+  }
 }
 
 .episode-podcast-name:hover {
@@ -149,9 +187,9 @@ mark.search-highlight {
 .episode-footer {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.4rem;
   margin-top: auto;
-  padding-top: 0.1rem;
+  padding-top: 0;
   width: 100%;
 }
 
@@ -286,6 +324,43 @@ mark.search-highlight {
   height: 19px;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .episode-card .ep-more-menu-wrap,
+  .episode-card .btn-queue-ep,
+  .episode-card .btn-mark-played {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .episode-card:hover .ep-more-menu-wrap,
+  .episode-card:hover .btn-queue-ep,
+  .episode-card:hover .btn-mark-played,
+  .episode-card:focus-within .ep-more-menu-wrap,
+  .episode-card:focus-within .btn-queue-ep,
+  .episode-card:focus-within .btn-mark-played,
+  .episode-card.menu-open .ep-more-menu-wrap,
+  .episode-card.menu-open .btn-queue-ep,
+  .episode-card.menu-open .btn-mark-played {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .episode-card .btn-play-ep {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .episode-card .ep-more-menu-wrap,
+  .episode-card .btn-mark-played,
+  .episode-card .btn-play-ep,
+  .episode-card .btn-queue-ep {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
 .btn-more-ep:hover,
 .btn-queue-ep:hover,
 .btn-mark-played:hover {
@@ -328,9 +403,9 @@ mark.search-highlight {
     background: #d1d5db;
     color: #18181b;
   }
-  :root:not([data-theme="dark"]) .episode-card.playing .btn-play-ep {
-    background: #e5e7eb;
-    color: #18181b;
+  :root:not([data-theme="dark"]) body .episode-card.playing .btn-play-ep {
+    background: #f97316;
+    color: #ffffff;
   }
 }
 
@@ -342,6 +417,7 @@ mark.search-highlight {
 .btn-play-ep svg {
   width: 18px;
   height: 18px;
+  display: block;
 }
 
 .btn-play-ep:hover {
@@ -355,19 +431,11 @@ mark.search-highlight {
   color: #18181b;
 }
 
-.episode-card.playing .btn-play-ep {
-  background: #4f5156;
+body .episode-card.playing .btn-play-ep,
+[data-theme="light"] body .episode-card.playing .btn-play-ep,
+[data-theme="dark"] body .episode-card.playing .btn-play-ep {
+  background: #f97316;
   color: #ffffff;
-}
-
-[data-theme="light"] .episode-card.playing .btn-play-ep {
-  background: #e5e7eb;
-  color: #18181b;
-}
-
-[data-theme="dark"] .episode-card.playing .btn-play-ep {
-  background: #e4e4e7;
-  color: #18181b;
 }
 
 /* Three-dots More Popover Menu */
@@ -1494,7 +1562,7 @@ mark.search-highlight {
   padding: 0.35rem 0.15rem 2rem 0.15rem;
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 1024px) {
   .player-main-controls-row {
     display: flex;
     flex-direction: column;
@@ -1505,7 +1573,9 @@ mark.search-highlight {
     box-sizing: border-box;
     overflow: hidden;
   }
-  
+}
+
+@media (max-width: 1050px) {
   .search-directory-results.is-enlarged .dir-search-list {
     grid-template-columns: repeat(4, 1fr) !important;
   }
@@ -2331,7 +2401,7 @@ html.is-standalone #card-install-app #btn-settings-install,
 
 .bottom-action-dock {
   position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--player-offset, 0px) + 12px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 105;
@@ -2340,9 +2410,9 @@ html.is-standalone #card-install-app #btn-settings-install,
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(24, 24, 27, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-full);
   padding: 0.35rem 0.65rem;
@@ -2350,11 +2420,55 @@ html.is-standalone #card-install-app #btn-settings-install,
   max-width: min(840px, calc(100vw - 24px));
 }
 
+[data-theme="light"] .bottom-action-dock {
+  background: rgba(243, 244, 246, 0.88);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .bottom-action-dock {
+    background: rgba(243, 244, 246, 0.88);
+  }
+}
+
 body.has-active-episode.has-mini-player .bottom-action-dock {
-  bottom: calc(var(--mini-player-height, 52px) + 10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--player-offset, 52px) + 12px + env(safe-area-inset-bottom, 0px));
 }
 
 body.has-active-episode:not(.has-mini-player) .bottom-action-dock {
-  bottom: calc(var(--player-bar-height, 108px) + 12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--player-offset, 108px) + 12px + env(safe-area-inset-bottom, 0px));
 }
 
+
+.is-subbed .sub-label-hover {
+  display: none;
+}
+
+.is-subbed .sub-label-default {
+  display: inline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-feed-action.is-subbed:hover,
+  .btn-discover-follow.is-subbed:hover,
+  #shared-ep-follow-btn.is-subbed:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #ef4444 !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+  }
+
+  .btn-feed-action.is-subbed:hover .sub-label-default,
+  .btn-discover-follow.is-subbed:hover .sub-label-default,
+  #shared-ep-follow-btn.is-subbed:hover .sub-label-default {
+    display: none;
+  }
+
+  .btn-feed-action.is-subbed:hover .sub-label-hover,
+  .btn-discover-follow.is-subbed:hover .sub-label-hover,
+  #shared-ep-follow-btn.is-subbed:hover .sub-label-hover {
+    display: inline;
+  }
+}
+
+.search-result-card .episode-meta {
+  color: var(--text-secondary);
+}

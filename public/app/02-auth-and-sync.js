@@ -384,11 +384,11 @@ async function handleQuickResync() {
   const ok = await syncFeedsWithD1({ silent: true });
   if (typeof showToast === 'function') {
     if (ok) {
-      showToast('Cloud sync restored');
+      showToast(typeof t === 'function' ? t('toast.cloud_restored') : 'Cloud sync restored');
     } else if (state._syncState === 'expired') {
-      showToast('Session expired — please sign in again');
+      showToast(typeof t === 'function' ? t('toast.session_expired') : 'Session expired — please sign in again');
     } else {
-      showToast('Still unable to reach cloud sync — listening offline');
+      showToast(typeof t === 'function' ? t('toast.cloud_offline') : 'Still unable to reach cloud sync — listening offline');
     }
   }
 }

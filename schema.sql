@@ -20,6 +20,15 @@ CREATE TABLE IF NOT EXISTS auth_tokens (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS pending_auth_tokens (
+  token_hash TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used INTEGER DEFAULT 0,
+  created_at INTEGER DEFAULT (unixepoch())
+);
+CREATE INDEX IF NOT EXISTS idx_pending_auth_email_created ON pending_auth_tokens(email, created_at);
+
 CREATE TABLE IF NOT EXISTS user_sessions (
   session_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,

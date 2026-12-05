@@ -83,8 +83,12 @@ function setupEventListeners() {
             storage.removeItem(STORAGE_KEYS.LAST_EPISODE);
             document.cookie = 'podcast_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             window.history.replaceState({}, document.title, window.location.pathname);
+            const prevEmail = (state.userEmail || '').toLowerCase().trim();
+            if (prevEmail) storage.removeItem(`anypod_onboarding_dismissed_${prevEmail}`);
+            storage.removeItem('anypod_onboarding_dismissed');
             state.sessionToken = '';
             state.userEmail = '';
+            if (typeof renderDiscover === 'function') renderDiscover(true);
             state.feeds = [];
             state.mutedFeeds = [];
             state.playbackPositions = {};
@@ -189,8 +193,12 @@ function setupEventListeners() {
             storage.removeItem(STORAGE_KEYS.USER_EMAIL);
             storage.removeItem('podcast_pulse_session_token');
             storage.removeItem('anypod_session_token');
+            const prevEmail = (state.userEmail || '').toLowerCase().trim();
+            if (prevEmail) storage.removeItem(`anypod_onboarding_dismissed_${prevEmail}`);
+            storage.removeItem('anypod_onboarding_dismissed');
             state.sessionToken = '';
             state.userEmail = '';
+            if (typeof renderDiscover === 'function') renderDiscover(true);
 
             updateSyncStatusUI('logged in as guest / local device storage', '', false);
             showStatus('cloud account and sync data permanently wiped.');
@@ -341,6 +349,7 @@ function setupEventListeners() {
     if (elements.btnClearSearch) elements.btnClearSearch.classList.add('hidden');
     if (elements.searchBarWrap) elements.searchBarWrap.classList.remove('has-text');
     if (previewContainer) previewContainer.classList.add('hidden');
+    if (previewScroll) previewScroll.innerHTML = '';
   }
 
   elements.searchInput?.addEventListener('input', (e) => {
@@ -349,6 +358,7 @@ function setupEventListeners() {
 
     if (q.length < 3) {
       if (previewContainer) previewContainer.classList.add('hidden');
+      if (previewScroll) previewScroll.innerHTML = '';
       return;
     }
 
@@ -370,6 +380,7 @@ function setupEventListeners() {
 
         if (!data || !data.results || data.results.length === 0) {
           if (previewContainer) previewContainer.classList.add('hidden');
+          if (previewScroll) previewScroll.innerHTML = '';
           return;
         }
 
@@ -389,7 +400,7 @@ function setupEventListeners() {
                   <span class="discover-preview-title">${escapeHtml(title)}</span>
                   <span class="discover-preview-artist">${escapeHtml(artist)}</span>
                 </div>
-                <button type="button" class="discover-preview-add-btn ${isSubbed ? 'is-subbed' : ''}" title="${isSubbed ? 'Subscribed' : 'Save podcast'}" ${isSubbed ? 'disabled' : ''}>
+                <button type="button" class="discover-preview-add-btn ${isSubbed ? 'is-subbed' : ''}" title="${isSubbed ? (typeof t === 'function' ? t('card.subscribed') : 'Subscribed') : (typeof t === 'function' ? t('card.subscribe') : 'Save podcast')}" ${isSubbed ? 'disabled' : ''}>
                   ${isSubbed ? '✓' : '+'}
                 </button>
               </div>
@@ -399,7 +410,7 @@ function setupEventListeners() {
           // 2. Trailing 'see all in discover →' card in the same row
           const seeAllHtml = `
             <button type="button" class="discover-preview-see-all-card" id="btn-discover-see-all">
-              <span>see all in discover</span>
+              <span>${typeof t === 'function' ? t('discover.see_all_discover') : 'see all in discover'}</span>
               <span style="font-size: 1.1rem; line-height: 1;">→</span>
             </button>
           `;
@@ -609,9 +620,9 @@ function setupEventListeners() {
 
         updateAutoplayButtonUI();
 
-        showToast(state.autoplayEnabled 
-          ? `Autoplay ON (${state.playbackContext?.title || 'Timeline'})` 
-          : 'Autoplay OFF'
+        showToast(state.autoplayEnabled
+          ? (typeof t === 'function' ? t('toast.autoplay_on', { title: state.playbackContext?.title || 'Timeline' }) : `Autoplay ON (${state.playbackContext?.title || 'Timeline'})`)
+          : (typeof t === 'function' ? t('toast.autoplay_off') : 'Autoplay OFF')
         );
 
         if (elements.queueModal && !elements.queueModal.classList.contains('hidden')) {
@@ -747,12 +758,12 @@ function setupEventListeners() {
       if (added) {
         const meta = state.feedMetadata[val] || {};
         if (meta.error) {
-          showToast(`Could not load feed: ${meta.error}`, 4000);
+          showToast(typeof t === 'function' ? t('toast.feed_load_error', { error: meta.error }) : `Could not load feed: ${meta.error}`, 4000);
           elements.btnSubmitFeed.textContent = 'subscribe';
           elements.btnSubmitFeed.disabled = false;
         } else {
           elements.btnSubmitFeed.textContent = '✓ subscribed!';
-          showToast(`✓ Subscribed to "${meta.title || 'podcast'}"!`);
+          showToast(typeof t === 'function' ? t('toast.followed', { title: meta.title || 'Podcast' }) : `✓ Subscribed to "${meta.title || 'podcast'}"!`);
           closeAddModal();
           setTimeout(() => {
             if (elements.btnSubmitFeed) {
@@ -766,7 +777,7 @@ function setupEventListeners() {
         elements.btnSubmitFeed.disabled = false;
       }
     } catch (err) {
-      showToast(`Error: ${err?.message || 'Failed to add feed'}`);
+      showToast(typeof t === 'function' ? t('toast.add_feed_error', { error: err?.message || 'Failed' }) : `Error: ${err?.message || 'Failed to add feed'}`);
       elements.btnSubmitFeed.textContent = 'subscribe';
       elements.btnSubmitFeed.disabled = false;
     }
@@ -868,7 +879,7 @@ function setupEventListeners() {
   function copyActiveStreamUrl() {
     const streamUrl = window.__ANYPOD_CURRENT_STREAM_URL || (elements.audio ? elements.audio.src : '') || '';
     if (!streamUrl) {
-      showToast('No active audio stream URL');
+      showToast(typeof t === 'function' ? t('toast.no_stream_url') : 'No active audio stream URL');
       return;
     }
 
@@ -886,7 +897,7 @@ function setupEventListeners() {
     }
 
     const onCopied = () => {
-      showToast('Copied active stream URL to clipboard');
+      showToast(typeof t === 'function' ? t('toast.copied_stream_url') : 'Copied active stream URL to clipboard');
       if (elements.btnCopyStreamUrl) {
         elements.btnCopyStreamUrl.classList.add('is-copied');
         setTimeout(() => {
@@ -1017,6 +1028,7 @@ function setupEventListeners() {
 
     if (elements.volumeSlider) {
       elements.volumeSlider.value = isMuted ? 0 : vol;
+      elements.volumeSlider.style.setProperty('--vol-pct', `${pct}%`);
     }
     if (elements.volumePercentLabel) {
       elements.volumePercentLabel.textContent = `${pct}%`;
@@ -1028,6 +1040,7 @@ function setupEventListeners() {
 
     [elements.btnPlayerVolume, elements.btnMiniVolume].forEach(btn => {
       if (!btn) return;
+      btn.classList.toggle('is-muted', isZero);
       const iconHigh = btn.querySelector('.icon-vol-high');
       const iconLow = btn.querySelector('.icon-vol-low');
       const iconMute = btn.querySelector('.icon-vol-mute');
@@ -1038,24 +1051,63 @@ function setupEventListeners() {
     });
   }
 
+  function updateVolumePopoverPosition(targetAnchor) {
+    if (!elements.volumePopover || !targetAnchor || window.innerWidth <= 1024) {
+      if (elements.volumePopover) elements.volumePopover.style.removeProperty('--volume-popover-bottom');
+      return;
+    }
+    const playerShell = targetAnchor.closest('#player-mini, #player-bar');
+    if (!playerShell) return;
+    const waveform = playerShell.id === 'player-bar' ? playerShell.querySelector('.waveform-timeline-wrap') : null;
+    const topEl = waveform && waveform.getBoundingClientRect().height > 0 ? waveform : playerShell;
+    const wrapRect = targetAnchor.getBoundingClientRect();
+    const topRect = topEl.getBoundingClientRect();
+    const bottomOffset = Math.max(0, Math.round(wrapRect.bottom - topRect.top)) + 10;
+    elements.volumePopover.style.setProperty('--volume-popover-bottom', `${bottomOffset}px`);
+  }
+
+  function closeVolumePopover() {
+    if (elements.volumePopover) {
+      elements.volumePopover.classList.add('hidden');
+      elements.volumePopover.style.removeProperty('--volume-popover-bottom');
+    }
+    [elements.btnPlayerVolume, elements.btnMiniVolume].forEach(btn => {
+      if (!btn) return;
+      btn.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
   function toggleVolumePopover(targetAnchor) {
     if (!elements.volumePopover) return;
     const card = elements.volumePopover;
     const isHidden = card.classList.contains('hidden');
 
     if (isHidden) {
-      // Move popover into targetAnchor container if needed for proper positioning
       if (targetAnchor && card.parentElement !== targetAnchor) {
         targetAnchor.appendChild(card);
       }
+      updateVolumePopoverPosition(targetAnchor);
       card.classList.remove('hidden');
+      [elements.btnPlayerVolume, elements.btnMiniVolume].forEach(btn => {
+        if (!btn) return;
+        const isTarget = Boolean(targetAnchor && targetAnchor.contains(btn));
+        btn.classList.toggle('is-open', isTarget);
+        btn.setAttribute('aria-expanded', isTarget ? 'true' : 'false');
+      });
       if (elements.audio) {
         syncVolumeUI(elements.audio.volume, elements.audio.muted);
       }
     } else {
-      card.classList.add('hidden');
+      closeVolumePopover();
     }
   }
+
+  window.addEventListener('resize', () => {
+    if (elements.volumePopover && !elements.volumePopover.classList.contains('hidden')) {
+      updateVolumePopoverPosition(elements.volumePopover.parentElement);
+    }
+  });
 
   if (elements.btnPlayerVolume) {
     elements.btnPlayerVolume.addEventListener('click', (e) => {
@@ -1095,7 +1147,7 @@ function setupEventListeners() {
   document.addEventListener('click', (e) => {
     if (elements.volumePopover && !elements.volumePopover.classList.contains('hidden')) {
       if (!e.target.closest('.volume-popover-wrap') && !e.target.closest('#volume-popover')) {
-        elements.volumePopover.classList.add('hidden');
+        closeVolumePopover();
       }
     }
   });
@@ -1104,7 +1156,6 @@ function setupEventListeners() {
     if (elements.audio) {
       elements.audio.muted = !elements.audio.muted;
       syncVolumeUI(elements.audio.volume, elements.audio.muted);
-      showStatus(elements.audio.muted ? 'Muted' : 'Unmuted');
     }
   }
 

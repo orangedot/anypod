@@ -132,7 +132,7 @@ function isStorageBlocked() {
 }
 
 const CARD_ICONS = {
-  PLAY: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>',
+  PLAY: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="8.5 4.5 20 12 8.5 19.5 8.5 4.5"></polygon></svg>',
   PAUSE: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.5" height="14" rx="1"></rect><rect x="14" y="5" width="3.5" height="14" rx="1"></rect></svg>',
   SPINNER: '<svg class="spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"></circle><path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"></path></svg>',
   MORE: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>',
@@ -2130,14 +2130,22 @@ function _applyView({ tab, feedUrl }) {
     if (elements.btnHeaderBack) {
       elements.btnHeaderBack.classList.remove('hidden');
       const prev = state.navHistory[state.navHistory.length - 1];
-      const prevName = prev?.tab ? (prev.tab.charAt(0).toUpperCase() + prev.tab.slice(1)) : 'Back';
+      let prevName = 'Back';
+      if (prev?.tab) {
+        const navKey = `nav.${prev.tab}`;
+        const translated = typeof t === 'function' ? t(navKey) : null;
+        prevName = (translated && translated !== navKey)
+          ? translated
+          : (prev.tab.charAt(0).toUpperCase() + prev.tab.slice(1));
+      }
       const labelEl = elements.btnHeaderBack.querySelector('#btn-header-back-label');
       if (labelEl) labelEl.textContent = prevName;
     }
     window.scrollTo(0, 0);
     const meta = state.feedMetadata[feedUrl] || {};
     if (elements.searchInput) {
-      elements.searchInput.placeholder = `Search in ${meta.title || 'podcast'}...`;
+      const podTitle = meta.title || 'Podcast';
+      elements.searchInput.placeholder = typeof t === 'function' ? t('search.in_podcast', { title: podTitle }) : `Search in ${podTitle}...`;
     }
     renderFeedDetail(feedUrl);
   } else {
@@ -2176,20 +2184,20 @@ function _applyView({ tab, feedUrl }) {
       elements.btnOpenSettings.classList.add('is-active');
     }
     if (targetTab === 'feeds') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search subscribed podcasts...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.feeds_placeholder') : 'Search subscribed podcasts...';
       renderFeedsGrid();
     } else if (targetTab === 'timeline') {
       if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.loaded_episodes') : 'Search loaded episodes...';
       renderTimeline();
       _restoreTimelineScroll();
     } else if (targetTab === 'favorites') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search favorite episodes...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('fav.search_placeholder') : 'Search favorite episodes...';
       renderFavorites();
     } else if (targetTab === 'downloads') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search downloaded episodes...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.downloaded_episodes') : 'Search downloaded episodes...';
       updateDownloadedCountUI();
     } else if (targetTab === 'discover') {
-      if (elements.searchInput) elements.searchInput.placeholder = 'Search directory or paste URL...';
+      if (elements.searchInput) elements.searchInput.placeholder = typeof t === 'function' ? t('search.directory_placeholder') : 'Search directory or paste URL...';
       if (!isAlreadyActive) window.scrollTo(0, 0);
       renderDiscover();
     } else if (targetTab === 'settings') {

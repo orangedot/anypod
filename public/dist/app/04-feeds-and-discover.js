@@ -419,6 +419,7 @@ async function refreshAllFeeds(options = {}) {
     renderContinueShelf();
     renderTimeline(true);
     renderFeedsGrid();
+    renderDiscover();
     return;
   }
 
@@ -471,10 +472,12 @@ async function refreshAllFeeds(options = {}) {
         pendingUiUpdate = false;
         processAndSortEpisodes();
         renderTimeline(true);
-        renderFeedsGrid();
+        if (elements.tabFeeds && elements.tabFeeds.classList.contains('active')) {
+          renderFeedsGrid();
+        }
         updateFeedCountUI();
       }
-    }, 400);
+    }, 1200);
   };
 
   // Process feeds in bounded concurrent chunks (max 5 in-flight)
@@ -483,7 +486,23 @@ async function refreshAllFeeds(options = {}) {
   const feedPriority = new Map();
   const currentFeedUrl = state.currentEpisode?.feedUrl;
   if (currentFeedUrl) {
-    feedPriority.set(currentFeedUrl, Date.now() + 10000000); // Active playing show gets top priority
+    feedPriority.set(currentFeedUrl, Date.now() + 10000000);
+  }
+
+  if (Array.isArray(state.favorites)) {
+    const favBoostBase = Date.now() + 5000000;
+    const favCounts = new Map();
+    state.favorites.forEach(fav => {
+      if (fav && fav.feedUrl) {
+        favCounts.set(fav.feedUrl, (favCounts.get(fav.feedUrl) || 0) + 1);
+      }
+    });
+    favCounts.forEach((cnt, fUrl) => {
+      const existing = feedPriority.get(fUrl) || 0;
+      if (existing < favBoostBase + cnt) {
+        feedPriority.set(fUrl, favBoostBase + cnt);
+      }
+    });
   }
 
   // Calculate highest lastListenedAt per feed across all episodes
@@ -1867,9 +1886,9 @@ function buildUnifiedSearchResultCard(item) {
   const titleText = item.title || item.collectionName || item.trackName || 'Untitled';
   const authorText = item.author || item.artistName || (isMusic ? 'YouTube Music' : 'YouTube');
   const artworkUrl = item.artwork || item.artworkUrl600 || item.artworkUrl100 || FALLBACK_ARTWORK;
-  const durationText = item.duration || (item.trackCount ? `${item.trackCount} eps` : '');
+  const durationText = item.duration || (item.trackCount ? (typeof t === 'function' ? t('discover.eps_short', { n: item.trackCount }) : `${item.trackCount} eps`) : '');
   const sourceLabel = isMusic ? 'YT Music' : (isYt ? 'YouTube' : 'Podcast');
-  const pubDateText = item.pubDate || (isPodcastShow ? 'Show' : (isMusic ? 'Track' : 'Video'));
+  const pubDateText = item.pubDate || (isPodcastShow ? (typeof t === 'function' ? t('discover.show_label') : 'Show') : (isMusic ? 'Track' : 'Video'));
 
   const isSubbed = isPodcastShow ? (state.feeds && state.feeds.includes(item.feedUrl)) : false;
   const isCurrent = state.currentEpisode && (state.currentEpisode.guid === guid || (isYt && state.currentEpisode.videoId === item.id));
@@ -1926,7 +1945,7 @@ function buildUnifiedSearchResultCard(item) {
   const followBtnHtml = isPodcastShow ? `
     <button type="button" class="ep-more-item btn-sub-dir ${isSubbed ? 'subscribed' : ''}" role="menuitem">
       <span class="ep-more-item-icon">${CARD_ICONS.PODCAST}</span>
-      <span class="ep-more-item-label">${isSubbed ? 'Unfollow show' : 'Follow show'}</span>
+      <span class="ep-more-item-label">${isSubbed ? (typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe') : (typeof t === 'function' ? t('card.subscribe') : 'Subscribe')}</span>
     </button>
   ` : '';
 
@@ -2021,15 +2040,15 @@ function buildUnifiedSearchResultCard(item) {
           removeFromQueue(guid);
           queueBtn.innerHTML = CARD_ICONS.QUEUE;
           queueBtn.classList.remove('is-queued');
-          showToast('Removed from Up Next');
+          showToast(typeof t === 'function' ? t('toast.removed_queue') : 'Removed from Up Next');
         } else {
           addToQueue(epItem);
           queueBtn.innerHTML = CARD_ICONS.QUEUE_ADDED;
           queueBtn.classList.add('is-queued');
-          showToast('Added to Up Next queue');
+          showToast(typeof t === 'function' ? t('toast.added_queue') : 'Added to Up Next queue');
         }
       } else if (isPodcastShow) {
-        showToast(`Explore "${titleText}" to queue episodes`);
+        showToast(typeof t === 'function' ? t('toast.explore_to_queue', { title: titleText }) : `Explore "${titleText}" to queue episodes`);
       }
     });
   }
@@ -2048,7 +2067,7 @@ function buildUnifiedSearchResultCard(item) {
           await addFeed(item.feedUrl, titleText, artworkUrl);
           markBtn.innerHTML = CARD_ICONS.CHECK_FILLED;
           markBtn.classList.add('is-completed');
-          showToast(`Subscribed to ${titleText}!`);
+          showToast(typeof t === 'function' ? t('toast.followed', { title: titleText }) : `Subscribed to ${titleText}!`);
         }
       } else if (isYt && epItem) {
         toggleFavorite(epItem);
@@ -2231,10 +2250,18 @@ async function executeUnifiedSearch(query, source = 'all', targetContainer = nul
     headerEl.style.width = '100%';
     headerEl.style.marginTop = '0.5rem';
     headerEl.style.marginBottom = '0.75rem';
+    const sourcePillMap = {
+      all: typeof t === 'function' ? t('discover.cat_all') : 'All',
+      podcasts: typeof t === 'function' ? t('discover.cat_podcasts') : 'Podcasts',
+      audiobooks: typeof t === 'function' ? t('discover.cat_audiobooks') : 'Audiobooks',
+      youtube: typeof t === 'function' ? t('discover.cat_youtube') : 'YouTube',
+      music: typeof t === 'function' ? t('discover.cat_ytmusic') : 'YT Music'
+    };
+    const sourcePillLabel = sourcePillMap[source] || source.toUpperCase();
     headerEl.innerHTML = `
       <div class="discover-section-title-wrap">
-        <h3 class="discover-section-title" style="font-size: 1.05rem;">Search Results (${totalResults})</h3>
-        <span class="discover-section-pill">${escapeHtml(source.toUpperCase())}</span>
+        <h3 class="discover-section-title" style="font-size: 1.05rem;">${typeof t === 'function' ? t('discover.search_results', { n: totalResults }) : `Search Results (${totalResults})`}</h3>
+        <span class="discover-section-pill">${escapeHtml(sourcePillLabel)}</span>
       </div>
     `;
     container.appendChild(headerEl);
@@ -2284,7 +2311,9 @@ function renderNextDirectoryBatch(container) {
     const title = item.collectionName || item.trackName || 'Untitled Podcast';
     const author = item.artistName || '';
     const genre = item.primaryGenreName ? ` • ${item.primaryGenreName}` : '';
-    const epCount = item.trackCount ? `${item.trackCount} episodes` : 'Podcast';
+    const epCount = item.trackCount
+      ? (typeof t === 'function' ? t('feed.episodes_count', { n: item.trackCount }) : `${item.trackCount} episodes`)
+      : 'Podcast';
 
     // Look up pre-loaded episodes if available in state
     const allForFeed = (state.allEpisodes || []).filter(e => e.feedUrl === item.feedUrl);
@@ -2314,8 +2343,8 @@ function renderNextDirectoryBatch(container) {
               </button>
             </div>
           </div>
-          <button type="button" class="btn ${isSubbed ? 'btn-secondary' : 'btn-primary'} btn-sm btn-sub-dir ${isSubbed ? 'subscribed' : ''}" data-feed="${escapeHtml(item.feedUrl)}" data-title="${escapeHtml(title)}" ${isSubbed ? 'disabled' : ''}>
-            ${isSubbed ? '✓ followed' : '+ follow'}
+          <button type="button" class="btn ${isSubbed ? 'btn-secondary is-subbed' : 'btn-primary'} btn-sm btn-sub-dir btn-discover-follow ${isSubbed ? 'subscribed' : ''}" data-feed="${escapeHtml(item.feedUrl)}" data-title="${escapeHtml(title)}">
+            ${isSubbed ? `<span class="sub-label-default">${typeof t === 'function' ? t('card.subscribed') : 'Subscribed'}</span><span class="sub-label-hover">${typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe'}</span>` : `+ ${typeof t === 'function' ? t('card.subscribe') : 'Subscribe'}`}
           </button>
         </div>
       </div>
@@ -2369,15 +2398,20 @@ function renderNextDirectoryBatch(container) {
 
     // Follow / subscribe button handler
     const subBtn = card.querySelector('.btn-sub-dir');
-    if (subBtn && !isSubbed) {
+    if (subBtn) {
       subBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        subBtn.textContent = 'adding...';
-        await addFeed(item.feedUrl, title, artwork);
-        subBtn.textContent = '✓ followed';
-        subBtn.classList.remove('btn-primary');
-        subBtn.classList.add('btn-secondary');
+        if (state.feeds.includes(item.feedUrl)) {
+          if (typeof promptRemoveFeed === 'function') promptRemoveFeed(item.feedUrl);
+          return;
+        }
+        subBtn.textContent = typeof t === 'function' ? t('discover.adding') : 'adding...';
         subBtn.disabled = true;
+        await addFeed(item.feedUrl, title, artwork);
+        subBtn.disabled = false;
+        subBtn.classList.remove('btn-primary');
+        subBtn.classList.add('btn-secondary', 'is-subbed', 'subscribed');
+        subBtn.innerHTML = `<span class="sub-label-default">${typeof t === 'function' ? t('card.subscribed') : 'Subscribed'}</span><span class="sub-label-hover">${typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe'}</span>`;
       });
     }
 
@@ -2414,12 +2448,43 @@ function renderNextDirectoryBatch(container) {
 // renderContinueShelf — sorts by lastListenedAt, pins current episode first.
 // ─────────────────────────────────────────────────────────────────────────
 
+let _continueGridCols = 0;
+let _continueResizeObserver = null;
+
 function getContinueRowCapacity() {
+  const grid = elements.continueGrid;
+  if (grid && typeof getComputedStyle === 'function') {
+    const colsStr = getComputedStyle(grid).gridTemplateColumns;
+    if (colsStr && colsStr !== 'none') {
+      const tracks = colsStr.trim().split(/\s+/).filter(Boolean);
+      if (tracks.length > 0) return Math.max(1, tracks.length);
+    }
+    const gridW = grid.clientWidth;
+    if (gridW > 0) {
+      return gridW <= 768 ? 2 : Math.max(1, Math.floor((gridW + 16) / 316));
+    }
+  }
   const w = window.innerWidth;
-  if (w >= 1400) return 5;
-  if (w >= 1150) return 4;
-  if (w >= 880) return 3;
-  return 2;
+  if (w <= 768) return 2;
+  return Math.max(1, Math.floor((w - 48 + 16) / 316));
+}
+
+function ensureContinueShelfResizeObserver() {
+  if (_continueResizeObserver || typeof window === 'undefined') return;
+  const checkResize = () => {
+    if (!state.continueCollapsed || !elements.continueShelf || elements.continueShelf.classList.contains('hidden')) return;
+    const nextCols = getContinueRowCapacity();
+    if (nextCols !== _continueGridCols) {
+      renderContinueShelf();
+    }
+  };
+  if (typeof ResizeObserver !== 'undefined' && elements.continueGrid) {
+    _continueResizeObserver = new ResizeObserver(checkResize);
+    _continueResizeObserver.observe(elements.continueGrid);
+  } else {
+    _continueResizeObserver = true;
+  }
+  window.addEventListener('resize', checkResize);
 }
 
 function renderContinueShelf() {
@@ -2463,9 +2528,10 @@ function renderContinueShelf() {
   if (prevGridHeight > 0) elements.continueGrid.style.minHeight = `${prevGridHeight}px`;
 
   elements.continueShelf.classList.remove('hidden');
-  elements.continueGrid.innerHTML = '';
+  ensureContinueShelfResizeObserver();
 
   const capacity = getContinueRowCapacity();
+  _continueGridCols = capacity;
 
   if (elements.btnToggleContinue && elements.continueToggleLabel) {
     if (inProgressEps.length <= capacity) {
@@ -2477,7 +2543,7 @@ function renderContinueShelf() {
         elements.continueToggleLabel.textContent = typeof t === 'function' ? t('ui.show_all', { count: inProgressEps.length }) : `Show all (${inProgressEps.length})`;
         elements.continueShelf.classList.remove('is-expanded');
       } else {
-        elements.continueToggleLabel.textContent = 'Show less';
+        elements.continueToggleLabel.textContent = typeof t === 'function' ? t('ui.show_less') : 'Show less';
         elements.continueShelf.classList.add('is-expanded');
       }
     }
@@ -2489,9 +2555,20 @@ function renderContinueShelf() {
     title: 'Continue Listening',
     items: inProgressEps
   };
-  visibleEps.forEach(ep => {
-    elements.continueGrid.appendChild(createEpisodeCard(ep, continueContext));
-  });
+  if (typeof reconcileKeyedContainer === 'function' && typeof patchEpisodeCard === 'function') {
+    reconcileKeyedContainer(
+      elements.continueGrid,
+      visibleEps,
+      ep => ep.guid,
+      (ep, idx) => createEpisodeCard(ep, continueContext, idx),
+      (card, ep, idx) => patchEpisodeCard(card, ep, continueContext, idx)
+    );
+  } else {
+    elements.continueGrid.innerHTML = '';
+    visibleEps.forEach((ep, idx) => {
+      elements.continueGrid.appendChild(createEpisodeCard(ep, continueContext, idx));
+    });
+  }
 
   requestAnimationFrame(() => {
     elements.continueGrid.style.minHeight = '';
@@ -2540,6 +2617,290 @@ function setDirectoryCountry(code) {
 // ─────────────────────────────────────────────────────────────────────────
 // SECTION 29b · Local AI Taste Profiler & Narrated Discover
 // ─────────────────────────────────────────────────────────────────────────
+
+const CURATED_DE_TEXT = {
+  'Classic literature read aloud, serialized fiction, short stories, and true tales.': 'Klassische Literatur vorgelesen, Fortsetzungsromane, Kurzgeschichten und wahre Erzählungen.',
+  'Public-domain classics, read by volunteers': 'Gemeinfreie Klassiker, gelesen von Freiwilligen',
+  'The complete Conan Doyle canon, read aloud': 'Der vollständige Sherlock-Holmes-Kanon, vorgelesen',
+  'A full novel, chapter by chapter': 'Ein ganzer Roman, Kapitel für Kapitel',
+  'Classic short stories, narrated': 'Klassische Kurzgeschichten, vorgelesen',
+  'Timeless poems, read aloud': 'Zeitlose Gedichte, vorgelesen',
+  'Planetary science, cosmic mysteries, cutting-edge research, and ecology.': 'Planetenforschung, kosmische Rätsel, Spitzenforschung und Ökologie.',
+  'Explore cosmic wonders with NASA scientists': 'Kosmische Wunder mit NASA-Wissenschaftlern entdecken',
+  'Investigative curiosity and scientific wonder': 'Investigative Neugier und wissenschaftliches Staunen',
+  'World-class climate reporting from the BBC': 'Erstklassige Klimaberichterstattung der BBC',
+  'Fads, trends, and what the science really says': 'Mythen, Trends und was die Wissenschaft wirklich sagt',
+  'Frontier physics, mathematics, and cosmology': 'Moderne Physik, Mathematik und Kosmologie',
+  'Investigative journalism, civics, democratic integrity, and global affairs.': 'Investigativer Journalismus, Bürgerrechte, Demokratie und Weltgeschehen.',
+  'Deep investigative reporting on critical issues': 'Tiefgehende investigative Recherchen zu zentralen Themen',
+  'Essential news reporting and analysis from NYT': 'Aktuelle Nachrichten und Analysen der New York Times',
+  'Comprehensive world news coverage from the BBC': 'Umfassende Weltnachrichten der BBC',
+  'How media shapes narrative, politics, and democracy': 'Wie Medien Narrative, Politik und Demokratie prägen',
+  'Culture, human experience, philosophy, psychology, and personal journeys.': 'Kultur, menschliche Erfahrungen, Philosophie, Psychologie und Lebensgeschichten.',
+  'Pioneering journalistic storytelling and human empathy': 'Wegweisendes journalistisches Storytelling und Empathie',
+  'Jonathan Goldstein helps people resolve past regrets': 'Jonathan Goldstein hilft Menschen, alte Konflikte aufzulösen',
+  'Exploring unseen patterns that drive human behavior': 'Verborgene Muster menschlichen Verhaltens erforschen',
+  'Accessible deep-dives into human thought through the ages': 'Zugängliche Streifzüge durch die Philosophiegeschichte',
+  'Unseeable forces controlling human behavior and beliefs': 'Unsichtbare Kräfte, die unser Denken und Handeln lenken',
+  'Cinema, comedy, music, storytelling, and contemporary pop culture.': 'Kino, Comedy, Musik, Storytelling und zeitgenössische Popkultur.',
+  'Musicians break down the creative anatomy of their songs': 'Musiker zerlegen die Entstehung ihrer eigenen Songs',
+  'Hilarious, heartfelt conversations with extraordinary people': 'Witzige, herzliche Gespräche mit außergewöhnlichen Gästen',
+  "The UK's leading cinematic critics and cultural banter": 'Großbritanniens bekannteste Filmkritiker im Kulturgespräch',
+  'Lively, thoughtful examinations of TV, movies, and arts': 'Lebhafte und kluge Analysen zu TV, Film und Kunst',
+  'Surprise guest interviews with Jason, Sean, and Will': 'Überraschungsgäste im Gespräch mit Jason, Sean und Will',
+  'Global football, endurance athletics, performance science, and sports journalism.': 'Weltfußball, Ausdauersport, Trainingswissenschaft und Sportjournalismus.',
+  'Authoritative insider analysis from premier football journalists': 'Fundierte Insider-Analysen führender Fußballjournalisten',
+  'Cinematic, deeply told stories from sports history': 'Packend erzählte Geschichten aus der Sportgeschichte',
+  'Daily debate and reactions from the Premier League & Europe': 'Tägliche Debatten und Reaktionen zur Premier League & Europa',
+  'Ultra-endurance, nutrition, and wellness mastery': 'Ultra-Ausdauer, Ernährung und mentale Stärke',
+  'Expert insight and technical deep-dives into Grand Prix racing': 'Expertenwissen und Technik-Analysen zur Formel 1',
+  'Open source, software craftsmanship, artificial intelligence, security, and digital freedom.': 'Open Source, Softwareentwicklung, künstliche Intelligenz, IT-Sicherheit und digitale Freiheit.',
+  'Conversations with open source creators, hackers, and leaders': 'Gespräche mit Open-Source-Machern, Hackern und Pionieren',
+  'Thrilling true stories from the dark side of the Internet': 'Spannende wahre Geschichten aus den Tiefen des Internets',
+  'Deep dialogues on AI, physics, computing, and intelligence': 'Tiefgehende Dialoge über KI, Physik, Informatik und Intelligenz',
+  'Technical interviews on distributed systems and software design': 'Technische Interviews über verteilte Systeme und Softwarearchitektur',
+  'Fast-moving reporting on AI breakthroughs and tech titans': 'Aktuelle Berichte über KI-Durchbrüche und Tech-Konzerne',
+  'Epic historical journeys, archaeology, pivotal events, and intellectual evolution.': 'Große historische Epochen, Archäologie, Wendepunkte und Ideengeschichte.',
+  "Epic, intense deep-dives into humanity's most dramatic crucibles": 'Epische Tiefenanalysen der dramatischsten Kapitel der Menschheit',
+  'Tom Holland and Dominic Sandbrook explore history with sharp wit': 'Tom Holland und Dominic Sandbrook erkunden Geschichte mit scharfem Witz',
+  'How past events directly created our present dilemmas': 'Wie vergangene Ereignisse unsere heutigen Krisen geformt haben',
+  'Melvyn Bragg and top scholars dissect the history of ideas': 'Melvyn Bragg und führende Gelehrte über die Geschichte der Ideen',
+  'Haunting, beautifully scored stories of societies that collapsed': 'Eindringliche Geschichten über den Untergang großer Zivilisationen'
+};
+
+const CURATED_BADGE_DE = {
+  'Classics': 'Klassiker',
+  'Mystery': 'Krimi',
+  'Novel': 'Roman',
+  'Poetry': 'Lyrik',
+  'Space': 'Weltraum',
+  'Science': 'Wissenschaft',
+  'Climate': 'Klima',
+  'Physics': 'Physik',
+  'Investigative': 'Investigativ',
+  'Journalism': 'Journalismus',
+  'Global': 'Weltweit',
+  'Free Press': 'Pressefreiheit',
+  'Storytelling': 'Erzählkunst',
+  'Life': 'Leben',
+  'Psychology': 'Psychologie',
+  'Philosophy': 'Philosophie',
+  'Ideas': 'Ideen',
+  'Music': 'Musik',
+  'Comedy': 'Comedy',
+  'Cinema': 'Kino',
+  'Culture': 'Kultur',
+  'Football': 'Fußball',
+  'Documentaries': 'Dokus',
+  'Endurance': 'Ausdauer',
+  'Formula 1': 'Formel 1',
+  'Open Source': 'Open Source',
+  'Security': 'Sicherheit',
+  'AI & Tech': 'KI & Tech',
+  'Architecture': 'Architektur',
+  'Future': 'Zukunft',
+  'Epic': 'Epos',
+  'Acclaimed': 'Prämiert',
+  'Perspectives': 'Perspektiven',
+  'Intellectual': 'Geistesgeschichte',
+  'Ancient': 'Antike',
+  'Nature': 'Natur',
+  'Research': 'Forschung',
+  'Ecology': 'Ökologie',
+  'Planet': 'Planet',
+  'Forests': 'Wälder',
+  'Environment': 'Umwelt',
+  'Biology': 'Biologie',
+  'Energy': 'Energie',
+  'Food Sci': 'Ernährung',
+  'Fiction': 'Fiktion',
+  'Audio Drama': 'Hörspiel',
+  'Short Stories': 'Kurzgeschichten',
+  'Fairy Tales': 'Märchen',
+  'Family': 'Familie',
+  'Bedtime': 'Gute Nacht',
+  'Politics': 'Politik',
+  'History': 'Geschichte',
+  'Law': 'Recht',
+  'Justice': 'Justiz',
+  'Europe': 'Europa',
+  'Civics': 'Bürgerrechte',
+  'Policy': 'Politik',
+  'Analysis': 'Analyse',
+  'World': 'Welt',
+  'Media': 'Medien',
+  'Diplomacy': 'Diplomatie',
+  'Foreign Policy': 'Außenpolitik',
+  'Strategy': 'Strategie',
+  'Ethics': 'Ethik',
+  'Debate': 'Debatte',
+  'News': 'Nachrichten',
+  'Culture & Civics': 'Kultur & Gesellschaft',
+  'Public Interest': 'Gemeinwohl',
+  'Pop Culture': 'Popkultur',
+  'Bad Movies': 'Trash-Filme',
+  'Filmography': 'Filmografie',
+  'Cinema & Death': 'Kino & Tod',
+  'Classic Movies': 'Filmklassiker',
+  'Album Analysis': 'Alben-Analyse',
+  'Musicology': 'Musikwissenschaft',
+  'Music Legends': 'Musiklegenden',
+  'Discovery': 'Entdeckung',
+  'Live Sessions': 'Live-Sessions',
+  'Studio Craft': 'Studiokunst',
+  'News Quiz': 'Nachrichten-Quiz',
+  'Advice': 'Ratgeber',
+  'Sci-Fi Drama': 'Sci-Fi-Hörspiel',
+  'Archive': 'Archiv',
+  'Literature': 'Literatur',
+  'Cultural Debate': 'Kulturdebatte',
+  'Artists': 'Künstler',
+  'Freak Culture': 'Subkultur',
+  'Reviews': 'Rezensionen',
+  'Classical': 'Klassik',
+  'Opinions': 'Meinungen',
+  'Writers': 'Autoren',
+  'Perspective': 'Perspektive',
+  'Rome': 'Rom',
+  'Passion': 'Leidenschaft',
+  'Comedy History': 'Geschichte & Humor',
+  'Daily': 'Täglich',
+  'Colonialism': 'Kolonialismus',
+  'Archaeology': 'Archäologie',
+  'Myths': 'Mythen',
+  'Royalty': 'Königshäuser',
+  'Curiosities': 'Kuriositäten',
+  'Antiquity': 'Antike',
+  'Battles': 'Schlachten',
+  'Artefacts': 'Artefakte',
+  'Britain': 'Großbritannien',
+  'Linguistics': 'Sprachwissenschaft',
+  'Byzantium': 'Byzanz',
+  'Greece': 'Griechenland',
+  'Modern War': 'Moderne Kriege',
+  'Chronology': 'Chronologie',
+  'Eye Witness': 'Zeitzeugen',
+  'Profiles': 'Porträts',
+  'Tyranny': 'Tyrannei',
+  'Military Fails': 'Militärgeschichte',
+  'Masterpiece': 'Meisterwerk',
+  'Stories': 'Geschichten',
+  'Mind': 'Geist',
+  'True Stories': 'Wahre Geschichten',
+  'Society': 'Gesellschaft',
+  'Intimacy': 'Intimität',
+  'Relationships': 'Beziehungen',
+  'Identity': 'Identität',
+  'World Culture': 'Weltkultur',
+  'Big Ideas': 'Große Ideen',
+  'Overlooked': 'Übersehen',
+  'Mythbusting': 'Mythencheck',
+  'Human Nature': 'Menschenbild',
+  'Couples Therapy': 'Paartherapie',
+  'Honest Talk': 'Ehrliche Gespräche',
+  'Empathy': 'Empathie',
+  'Soundscape': 'Klangwelt',
+  'Stoicism': 'Stoizismus',
+  'Ancient Wisdom': 'Antike Weisheit',
+  'Thought': 'Denken',
+  'Consciousness': 'Bewusstsein',
+  'Mindfulness': 'Achtsamkeit',
+  'Sound Stories': 'Klanggeschichten',
+  'Community': 'Gemeinschaft',
+  'Wit & Tactics': 'Witz & Taktik',
+  'Tactics': 'Taktik',
+  'Trails': 'Trails',
+  'Longevity': 'Langlebigkeit',
+  'Physiology': 'Physiologie',
+  'Cycling': 'Radsport',
+  'Drivers': 'Fahrer',
+  'Racing': 'Motorsport',
+  'In-Depth': 'Hintergrund',
+  'UK Sport': 'UK-Sport',
+  'F1 Icons': 'F1-Ikonen',
+  'Track & Field': 'Leichtathletik',
+  'Dev': 'Entwicklung',
+  'Tech': 'Technik',
+  'AI in Action': 'KI in der Praxis',
+  'Hardware': 'Hardware',
+  'Deep Learning': 'Deep Learning',
+  'Industry AI': 'Industrie-KI',
+  'Breaches': 'Datenlecks',
+  'Cryptography': 'Kryptografie',
+  'Cyber Warfare': 'Cyberkrieg',
+  'OS History': 'OS-Geschichte',
+  'Fresh Tech': 'Neue Technik',
+  'Digital Rights': 'Digitale Rechte',
+  'Open Web': 'Offenes Web',
+  'AI News': 'KI-News',
+  'Concepts': 'Konzepte',
+  'Hardening': 'Sicherheit'
+};
+
+const SUBTOPIC_DE = {
+  'All Shows': 'Alle Podcasts',
+  'Classic Literature': 'Klassische Literatur',
+  'Fiction & Audio Drama': 'Fiktion & Hörspiel',
+  'True Stories': 'Wahre Geschichten',
+  'Family & Bedtime': 'Familie & Gute Nacht',
+  'Space & Cosmos': 'Weltraum & Kosmos',
+  'Research & Physics': 'Forschung & Physik',
+  'Climate & Energy': 'Klima & Energie',
+  'Earth & Nature': 'Erde & Natur',
+  'Investigative': 'Investigativ',
+  'Global Affairs': 'Weltgeschehen',
+  'Civics & Law': 'Recht & Gesellschaft',
+  'Free Press': 'Pressefreiheit',
+  'Culture & Society': 'Kultur & Gesellschaft',
+  'Mind & Behavior': 'Geist & Verhalten',
+  'Philosophy': 'Philosophie',
+  'Personal Stories': 'Lebensgeschichten',
+  'Film & TV': 'Film & TV',
+  'Comedy & Wit': 'Comedy & Humor',
+  'Music & Sound': 'Musik & Klang',
+  'Pop Culture': 'Popkultur',
+  'Football / Soccer': 'Fußball',
+  'Endurance & Running': 'Ausdauer & Laufen',
+  'Analytics & Tactics': 'Analyse & Taktik',
+  'F1 & Motorsport': 'F1 & Motorsport',
+  'Open Source': 'Open Source',
+  'AI & Machine Learning': 'KI & Machine Learning',
+  'Engineering & Code': 'Software & Code',
+  'Security & Privacy': 'Sicherheit & Datenschutz',
+  'Epic & Military History': 'Epische & Militärgeschichte',
+  'World History': 'Weltgeschichte',
+  'History of Ideas': 'Ideengeschichte',
+  'Ancient & Archaeology': 'Antike & Archäologie'
+};
+
+function localizeSubtopicLabel(label) {
+  if (!label) return '';
+  const lang = typeof AnypodI18n !== 'undefined' ? AnypodI18n.getLanguage() : 'en';
+  if (lang === 'de' && SUBTOPIC_DE[label]) return SUBTOPIC_DE[label];
+  return label;
+}
+
+function localizeCuratedText(text) {
+  if (!text) return '';
+  const lang = typeof AnypodI18n !== 'undefined' ? AnypodI18n.getLanguage() : 'en';
+  if (lang === 'de' && CURATED_DE_TEXT[text]) {
+    return CURATED_DE_TEXT[text];
+  }
+  return text;
+}
+
+function localizeShowBadge(badge) {
+  if (!badge) return '';
+  const lang = typeof AnypodI18n !== 'undefined' ? AnypodI18n.getLanguage() : 'en';
+  if (lang !== 'de') return badge;
+  const parts = String(badge).split('•');
+  if (parts.length === 2) {
+    const prefix = parts[0].trim();
+    const cat = parts[1].trim();
+    return `${prefix} • ${CURATED_BADGE_DE[cat] || cat}`;
+  }
+  return CURATED_BADGE_DE[badge] || badge;
+}
 
 const DISCOVER_AI_TOPICS = {
   science: {
@@ -2656,7 +3017,8 @@ function analyzeTasteProfile(currentState, force = false) {
   const favorites = currentState.favorites || [];
   const queue = currentState.queue || [];
 
-  const fingerprint = `${feeds.join(',')}_${Math.min(allEps.length, 100)}_${favorites.length}_${queue.length}`;
+  const lang = typeof AnypodI18n !== 'undefined' ? AnypodI18n.getLanguage() : 'en';
+  const fingerprint = `${lang}_${feeds.join(',')}_${Math.min(allEps.length, 100)}_${favorites.length}_${queue.length}`;
   if (!force && _cachedTasteProfile && _cachedTasteFingerprint === fingerprint) {
     return _cachedTasteProfile;
   }
@@ -2742,85 +3104,91 @@ function analyzeTasteProfile(currentState, force = false) {
   const top1 = sortedTopics[0] && sortedTopics[0].score > 0 ? sortedTopics[0] : null;
   const top2 = sortedTopics[1] && sortedTopics[1].score > 0 ? sortedTopics[1] : null;
 
-  // Determine listening duration style
+  const _tr = (k, vars, fb) => (typeof t === 'function' ? t(k, vars) : (fb || k));
+  const topicLabelFor = (topicKey, fb) => _tr(`taste.vibe.${topicKey}`, null, fb);
+
   const avgSec = durationSamples > 0 ? (totalDurationSec / durationSamples) : 2100;
   let durationStyle = 'Balanced Flow (25-45m)';
-  let durationVibe = 'Deep Dives (40m+)';
+  let durationVibe = _tr('taste.vibe.deep', null, 'Deep Dives (40m+)');
   if (avgSec < 1500) {
     durationStyle = 'Snackable Listens (<25m)';
-    durationVibe = 'Snackable (<25m)';
+    durationVibe = _tr('taste.vibe.snackable', null, 'Snackable (<25m)');
   } else if (avgSec > 2700) {
     durationStyle = 'Expansive Masterclasses (45m+)';
-    durationVibe = 'Expansive (45m+)';
+    durationVibe = _tr('taste.vibe.expansive', null, 'Expansive (45m+)');
   }
 
-  // Derive Persona
-  let personaTitle = 'Inquisitive Polymath';
-  let personaNarrative = 'Your library embraces a broad spectrum of ideas, science, and storytelling with a keen eye for thoughtful, high-signal conversations.';
+  let personaTitle = _tr('taste.persona.polymath.title');
+  let personaNarrative = _tr('taste.persona.polymath.desc');
   const vibes = [];
 
   if (feeds.length === 0) {
-    personaTitle = 'Curious Explorer';
-    personaNarrative = 'Welcome to Anypod! We have prepared curated discovery shelves spanning planetary science, democracy & free press, technology, history, and human stories.';
+    personaTitle = _tr('taste.persona.explorer.title');
+    personaNarrative = _tr('taste.persona.explorer.desc');
     vibes.push(
-      { label: 'Science & Cosmos', target: 'shelf-science' },
-      { label: 'Democracy & Press', target: 'shelf-democracy' },
-      { label: 'Tech & AI', target: 'shelf-technology' },
-      { label: 'History & Ideas', target: 'shelf-history' }
+      { label: _tr('taste.vibe.science'), target: 'shelf-science' },
+      { label: _tr('taste.vibe.democracy'), target: 'shelf-democracy' },
+      { label: _tr('taste.vibe.tech_ai'), target: 'shelf-technology' },
+      { label: _tr('taste.vibe.history'), target: 'shelf-history' }
     );
   } else if (top1 && top1.key === 'technology') {
-    personaTitle = top2 && top2.key === 'democracy' ? 'Tech & Democracy Analyst' : 'Technological Futurist & Systems Strategist';
-    personaNarrative = 'Your feeds trace the cutting edge of artificial intelligence, computing architectures, and digital evolution.';
-    vibes.push({ label: 'Tech & Future', target: 'shelf-technology' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = top2 && top2.key === 'democracy' ? _tr('taste.persona.tech_dem.title') : _tr('taste.persona.tech.title');
+    personaNarrative = _tr('taste.persona.tech.desc');
+    vibes.push({ label: _tr('taste.vibe.technology'), target: 'shelf-technology' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'democracy') {
-    personaTitle = top2 && top2.key === 'technology' ? 'Tech & Democracy Analyst' : 'Global Inquirer & Investigative Mind';
-    personaNarrative = 'Your library seeks deep journalistic rigor, civics, democratic integrity, and global investigative reporting.';
-    vibes.push({ label: 'Democracy & Press', target: 'shelf-democracy' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = top2 && top2.key === 'technology' ? _tr('taste.persona.tech_dem.title') : _tr('taste.persona.dem.title');
+    personaNarrative = _tr('taste.persona.dem.desc');
+    vibes.push({ label: _tr('taste.vibe.democracy'), target: 'shelf-democracy' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'science') {
-    personaTitle = 'Cosmic Explorer & Empirical Inquirer';
-    personaNarrative = 'Your library reveals an insatiable appetite for science, astrophysics, and fundamental research.';
-    vibes.push({ label: 'Science & Cosmos', target: 'shelf-science' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = _tr('taste.persona.science.title');
+    personaNarrative = _tr('taste.persona.science.desc');
+    vibes.push({ label: _tr('taste.vibe.science'), target: 'shelf-science' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'history') {
-    personaTitle = 'Historical Scholar & Deep Systems Thinker';
-    personaNarrative = 'Your listening journeys across civilizational turning points, ancient empires, and timeless ideas.';
-    vibes.push({ label: 'History & Ideas', target: 'shelf-history' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = _tr('taste.persona.history.title');
+    personaNarrative = _tr('taste.persona.history.desc');
+    vibes.push({ label: _tr('taste.vibe.history'), target: 'shelf-history' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'social') {
-    personaTitle = 'Humanist & Cultural Inquirer';
-    personaNarrative = 'You explore human psychology, empathy, and rich narrative storytelling across cultures.';
-    vibes.push({ label: 'Human Stories', target: 'shelf-social' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = _tr('taste.persona.social.title');
+    personaNarrative = _tr('taste.persona.social.desc');
+    vibes.push({ label: _tr('taste.vibe.social'), target: 'shelf-social' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'entertainment') {
-    personaTitle = 'Cultural Connoisseur & Arts Explorer';
-    personaNarrative = 'Your collection embraces great cinema, music, comedy, and artistic discussions.';
-    vibes.push({ label: 'Arts & Culture', target: 'shelf-entertainment' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = _tr('taste.persona.arts.title');
+    personaNarrative = _tr('taste.persona.arts.desc');
+    vibes.push({ label: _tr('taste.vibe.entertainment'), target: 'shelf-entertainment' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else if (top1 && top1.key === 'sports') {
-    personaTitle = 'Athletic Strategist & Sports Enthusiast';
-    personaNarrative = 'Your feeds focus on high performance, analytics, football tactics, and athletic endurance.';
-    vibes.push({ label: 'Sports & Athletics', target: 'shelf-sports' });
-    if (top2) vibes.push({ label: `${top2.def.icon} ${top2.def.shortLabel}`, target: `shelf-${top2.def.shelfId || top2.key}` });
+    personaTitle = _tr('taste.persona.sports.title');
+    personaNarrative = _tr('taste.persona.sports.desc');
+    vibes.push({ label: _tr('taste.vibe.sports'), target: 'shelf-sports' });
+    if (top2) vibes.push({ label: topicLabelFor(top2.key, top2.def.shortLabel), target: `shelf-${top2.def.shelfId || top2.key}` });
     vibes.push({ label: durationVibe, target: null });
   } else {
-    personaTitle = 'Scientific Polymath & Inquisitive Mind';
-    personaNarrative = 'Your listening spans fundamental science, exploratory reporting, and thoughtful audio.';
-    vibes.push({ label: 'Science & Cosmos', target: 'shelf-science' });
-    if (top1) vibes.push({ label: `${top1.def.icon} ${top1.def.shortLabel}`, target: `shelf-${top1.def.shelfId || top1.key}` });
+    personaTitle = _tr('taste.persona.polymath.title');
+    personaNarrative = _tr('taste.persona.polymath.desc');
+    vibes.push({ label: _tr('taste.vibe.science'), target: 'shelf-science' });
+    if (top1) vibes.push({ label: topicLabelFor(top1.key, top1.def.shortLabel), target: `shelf-${top1.def.shelfId || top1.key}` });
     vibes.push({ label: durationVibe, target: null });
   }
 
-  const statText = feeds.length > 0 
-    ? `Based on ${feeds.length} subscribed ${feeds.length === 1 ? 'show' : 'shows'}${totalEngagedEps > 0 ? `, ${totalEngagedEps} listened episodes` : ''}`
-    : 'Starter Profile • Calibrates with your listening';
+  let statText = _tr('taste.stats.starter');
+  if (feeds.length > 0) {
+    const baseStats = feeds.length === 1
+      ? _tr('taste.stats.subscribed_one', { feeds: feeds.length })
+      : _tr('taste.stats.subscribed_many', { feeds: feeds.length });
+    const epSuffix = totalEngagedEps > 0 ? _tr('taste.stats.episodes_suffix', { episodes: totalEngagedEps }) : '';
+    statText = `${baseStats}${epSuffix}`;
+  }
 
   const profile = {
     title: personaTitle,
@@ -2869,23 +3237,32 @@ function buildDiscoverEpisodeCard(ep, whyNote, isExternal = false) {
   if (isExternal && ep.feedUrl && !state.feeds.includes(ep.feedUrl)) {
     const actionsEl = card.querySelector('.episode-card-actions');
     if (actionsEl) {
+      const subLabel = typeof t === 'function' ? t('card.subscribe') : 'Subscribe';
+      const subbedLabel = typeof t === 'function' ? t('card.subscribed') : 'Subscribed';
+      const unsubLabel = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
+      const addingLabel = typeof t === 'function' ? t('discover.adding') : 'Adding...';
       const followBtn = document.createElement('button');
       followBtn.type = 'button';
       followBtn.className = 'btn btn-primary btn-sm btn-discover-follow';
-      followBtn.innerHTML = '+ Follow';
-      followBtn.title = `Subscribe to ${ep.podcastTitle || 'Show'}`;
+      followBtn.innerHTML = `+ ${subLabel}`;
+      followBtn.title = `${subLabel}: ${ep.podcastTitle || 'Show'}`;
       followBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        followBtn.textContent = 'Adding...';
+        if (state.feeds.includes(ep.feedUrl)) {
+          if (typeof promptRemoveFeed === 'function') promptRemoveFeed(ep.feedUrl);
+          return;
+        }
+        followBtn.textContent = addingLabel;
         followBtn.disabled = true;
         try {
           await addFeed(ep.feedUrl, ep.podcastTitle, ep.artwork);
-          followBtn.textContent = '✓ Followed';
+          followBtn.disabled = false;
           followBtn.classList.remove('btn-primary');
-          followBtn.classList.add('btn-secondary');
-          showToast(`Subscribed to ${ep.podcastTitle}!`);
+          followBtn.classList.add('btn-secondary', 'is-subbed');
+          followBtn.innerHTML = `<span class="sub-label-default">${subbedLabel}</span><span class="sub-label-hover">${unsubLabel}</span>`;
+          showToast(`${subbedLabel}: ${ep.podcastTitle}`);
         } catch (err) {
-          followBtn.textContent = '+ Follow';
+          followBtn.textContent = `+ ${subLabel}`;
           followBtn.disabled = false;
         }
       });
@@ -2918,46 +3295,60 @@ function buildDiscoverShowCard(show, whyNote, idx = 0) {
 
   const loadingAttr = idx < 2 ? 'decoding="async"' : 'loading="lazy" decoding="async"';
 
+  const subLabel = typeof t === 'function' ? t('card.subscribe') : 'Subscribe';
+  const subbedLabel = typeof t === 'function' ? t('card.subscribed') : 'Subscribed';
+  const unsubLabel = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
+  const addingLabel = typeof t === 'function' ? t('discover.adding') : 'Adding...';
+  const recLabel = typeof t === 'function' ? t('discover.recommended_show') : 'Recommended Show';
+  const epArrowLabel = typeof t === 'function' ? t('discover.episodes_arrow') : 'Episodes →';
+  const badgeText = localizeShowBadge(show.badge) || recLabel;
+  const whyText = localizeCuratedText(text);
+
   card.innerHTML = `
     <div class="discover-why-badge">
       <span class="why-icon">${escapeHtml(icon)}</span>
-      <span class="why-text">${escapeHtml(text)}</span>
+      <span class="why-text">${escapeHtml(whyText)}</span>
     </div>
     <div class="episode-card-top">
       <img class="episode-artwork feed-art" src="${escapeHtml(art)}" alt="" ${loadingAttr} width="76" height="76" onerror="this.onerror=null;this.src='${FALLBACK_ARTWORK}';">
       <div class="episode-header-info">
-        <div class="episode-podcast-name">${escapeHtml(show.badge || 'Recommended Show')}</div>
+        <div class="episode-podcast-name">${escapeHtml(badgeText)}</div>
         <div class="episode-title">${escapeHtml(show.title)}</div>
       </div>
     </div>
     <div class="episode-footer" style="margin-top:auto;">
       <div class="episode-footer-left">
         <div class="episode-meta">
-          <span class="time-line"><span class="btn-preview-link">Episodes →</span></span>
+          <span class="time-line"><span class="btn-preview-link">${escapeHtml(epArrowLabel)}</span></span>
         </div>
       </div>
       <div class="episode-card-actions" style="display:flex; gap:6px;">
-        <button type="button" class="btn ${isSubbed ? 'btn-secondary' : 'btn-primary'} btn-sm btn-discover-follow" ${isSubbed ? 'disabled' : ''}>
-          ${isSubbed ? '✓ Followed' : '+ Follow Show'}
+        <button type="button" class="btn ${isSubbed ? 'btn-secondary is-subbed' : 'btn-primary'} btn-sm btn-discover-follow">
+          ${isSubbed ? `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>` : `+ ${escapeHtml(subLabel)}`}
         </button>
       </div>
     </div>
   `;
 
   const followBtn = card.querySelector('.btn-discover-follow');
-  if (followBtn && !isSubbed) {
+  if (followBtn) {
     followBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      followBtn.textContent = 'Adding...';
+      if (state.feeds.includes(show.feed)) {
+        if (typeof promptRemoveFeed === 'function') promptRemoveFeed(show.feed);
+        return;
+      }
+      followBtn.textContent = addingLabel;
       followBtn.disabled = true;
       try {
         await addFeed(show.feed, show.title, art);
-        followBtn.textContent = '✓ Followed';
+        followBtn.disabled = false;
         followBtn.classList.remove('btn-primary');
-        followBtn.classList.add('btn-secondary');
-        showToast(`Subscribed to ${show.title}!`);
+        followBtn.classList.add('btn-secondary', 'is-subbed');
+        followBtn.innerHTML = `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>`;
+        showToast(`${subbedLabel}: ${show.title}`);
       } catch (err) {
-        followBtn.textContent = '+ Follow Show';
+        followBtn.textContent = `+ ${subLabel}`;
         followBtn.disabled = false;
       }
     });
@@ -2977,6 +3368,35 @@ function buildDiscoverShowCard(show, whyNote, idx = 0) {
  * Resolves up to 10 recommended / hot podcast feeds that the user does NOT have subscribed already.
  * Prioritizes any unsubscribed feeds with playback activity, followed by top-matched curated shows.
  */
+let _trendingCommunityShows = [];
+let _trendingCommunitySet = new Set();
+let _trendingFetchPromise = null;
+
+function fetchTrendingCommunityShows() {
+  if (_trendingFetchPromise) return _trendingFetchPromise;
+  _trendingFetchPromise = fetch('/api/trending')
+    .then(r => (r.ok ? r.json() : { shows: [] }))
+    .then(data => {
+      const list = Array.isArray(data?.shows) ? data.shows : [];
+      _trendingCommunityShows = list.filter(s => s && s.feedUrl);
+      _trendingCommunitySet = new Set(_trendingCommunityShows.map(s => s.feedUrl));
+      _trendingCommunityShows.forEach(s => {
+        if (!state.feedMetadata[s.feedUrl]) {
+          state.feedMetadata[s.feedUrl] = {
+            title: s.title || '',
+            artwork: s.artworkUrl || ''
+          };
+        } else {
+          if (!state.feedMetadata[s.feedUrl].title && s.title) state.feedMetadata[s.feedUrl].title = s.title;
+          if (!state.feedMetadata[s.feedUrl].artwork && s.artworkUrl) state.feedMetadata[s.feedUrl].artwork = s.artworkUrl;
+        }
+      });
+      return _trendingCommunityShows;
+    })
+    .catch(() => []);
+  return _trendingFetchPromise;
+}
+
 function getHotUnsubscribedFeeds(limit = 10, profile = null) {
   const result = [];
   const seenUrls = new Set();
@@ -3027,6 +3447,14 @@ function getHotUnsubscribedFeeds(limit = 10, profile = null) {
     if (!seenUrls.has(url)) {
       seenUrls.add(url);
       result.push(url);
+    }
+  }
+
+  for (const show of _trendingCommunityShows) {
+    if (result.length >= limit) break;
+    if (show && show.feedUrl && !subbedSet.has(show.feedUrl) && !seenUrls.has(show.feedUrl)) {
+      seenUrls.add(show.feedUrl);
+      result.push(show.feedUrl);
     }
   }
 
@@ -3147,23 +3575,29 @@ function buildDiscoverRecentFeedCard(url) {
       <div class="feed-recent-widget feed-recent-preview-empty" data-feed="${escapeHtml(url)}">
         <div class="feed-recent-list">
           <div class="recent-ep-row recent-ep-placeholder" style="color: var(--text-muted); font-size: 0.78rem; padding: 0.35rem 0.5rem;">
-            <span>Click card to explore episodes</span>
+            <span>${typeof t === 'function' ? t('discover.click_explore') : 'Click card to explore episodes'}</span>
           </div>
         </div>
       </div>
     `;
   }
 
-  const epCountLabel = allForFeed.length > 0 
-    ? `${allForFeed.length} episodes` 
-    : (meta.episodesCount ? `${meta.episodesCount} episodes` : (curatedItem?.badge || 'New Show'));
+  const rawCount = allForFeed.length > 0 ? allForFeed.length : (meta.episodesCount || 0);
+  const epCountLabel = rawCount > 0
+    ? (typeof t === 'function' ? t('feed.episodes_count', { n: rawCount }) : `${rawCount} episodes`)
+    : (localizeShowBadge(curatedItem?.badge) || (typeof t === 'function' ? t('discover.new_show') : 'New Show'));
+
+  const isCommunityPick = _trendingCommunitySet.has(url);
+  const chipLabel = isCommunityPick
+    ? (typeof t === 'function' ? t('discover.community_pick') : 'Community Pick')
+    : (typeof t === 'function' ? t('discover.hot_chip') : 'Hot');
 
   card.innerHTML = `
     <div class="feed-header">
       <img class="feed-art" loading="lazy" decoding="async" width="64" height="64" src="${escapeHtml(art)}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_ARTWORK}';">
       <div class="feed-info">
         <h4>${escapeHtml(title)}</h4>
-        <p><span class="hot-feed-chip">Hot</span> • ${escapeHtml(epCountLabel)}</p>
+        <p><span class="hot-feed-chip">${escapeHtml(chipLabel)}</span> • ${escapeHtml(epCountLabel)}</p>
       </div>
       <div class="feed-header-actions">
         <div class="ep-more-menu-wrap">
@@ -3178,7 +3612,7 @@ function buildDiscoverRecentFeedCard(url) {
           </div>
         </div>
         ${!isSubbed ? `
-          <button type="button" class="btn btn-primary btn-sm starter-chip-add" data-feed="${escapeHtml(url)}" data-title="${escapeHtml(title)}">+ follow</button>
+          <button type="button" class="btn btn-primary btn-sm starter-chip-add" data-feed="${escapeHtml(url)}" data-title="${escapeHtml(title)}">+ ${typeof t === 'function' ? t('card.subscribe') : 'Subscribe'}</button>
         ` : ''}
       </div>
     </div>
@@ -3278,13 +3712,14 @@ async function openCategoryCatalogModal(categoryKey) {
     ? CURATED_CATEGORIES.find(c => c.id === categoryKey)
     : null;
 
-  const title = catMeta ? `${catMeta.emoji} ${catMeta.title}` : 'Curated Catalog';
+  const catTitleKey = `discover.cat_title_${categoryKey}`;
+  const catTitle = (catMeta && typeof t === 'function' && t(catTitleKey) !== catTitleKey) ? t(catTitleKey) : (catMeta?.title || 'Curated Catalog');
+  const title = catMeta ? `${catMeta.emoji} ${catTitle}` : catTitle;
   if (elements.catalogModalTitle) elements.catalogModalTitle.innerHTML = title;
-  if (elements.catalogModalCount) elements.catalogModalCount.textContent = 'Loading...';
+  if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.loading') : 'Loading...';
   if (elements.catalogSearchInput) elements.catalogSearchInput.value = '';
   if (elements.btnClearCatalogSearch) elements.btnClearCatalogSearch.classList.add('hidden');
 
-  // Render subtopic filter pills
   if (elements.catalogSubtopicsRow) {
     elements.catalogSubtopicsRow.innerHTML = '';
     const subtopics = catMeta?.subtopics || [{ id: 'all', label: 'All Shows' }];
@@ -3293,7 +3728,7 @@ async function openCategoryCatalogModal(categoryKey) {
       pill.type = 'button';
       pill.className = `catalog-topic-pill ${idx === 0 ? 'active' : ''}`;
       pill.dataset.topic = st.id;
-      pill.textContent = st.label;
+      pill.textContent = localizeSubtopicLabel(st.label);
       pill.addEventListener('click', () => {
         elements.catalogSubtopicsRow.querySelectorAll('.catalog-topic-pill').forEach(p => p.classList.remove('active'));
         pill.classList.add('active');
@@ -3329,16 +3764,15 @@ async function openCategoryCatalogModal(categoryKey) {
   // Check in-memory cache
   if (_catalogCache[categoryKey]) {
     _currentCatalogData = _catalogCache[categoryKey];
-    if (elements.catalogModalCount) elements.catalogModalCount.textContent = `${_currentCatalogData.shows.length} shows`;
+    if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.shows_count', { n: _currentCatalogData.shows.length }) : `${_currentCatalogData.shows.length} shows`;
     filterAndRenderCatalogShows();
     return;
   }
 
-  // Loading indicator
   if (elements.catalogGrid) {
     elements.catalogGrid.innerHTML = `
       <div class="catalog-empty-msg" style="padding: 2.5rem 0;">
-        <p style="color: var(--text-muted);">Loading ${catMeta?.title || 'catalog'} shows...</p>
+        <p style="color: var(--text-muted);">${typeof t === 'function' ? t('catalog.loading_shows', { title: catTitle }) : `Loading ${catTitle} shows...`}</p>
       </div>
     `;
   }
@@ -3349,14 +3783,14 @@ async function openCategoryCatalogModal(categoryKey) {
     const data = await res.json();
     _catalogCache[categoryKey] = data;
     _currentCatalogData = data;
-    if (elements.catalogModalCount) elements.catalogModalCount.textContent = `${data.shows.length} shows`;
+    if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.shows_count', { n: data.shows.length }) : `${data.shows.length} shows`;
     filterAndRenderCatalogShows();
   } catch (err) {
     console.error('Failed to load catalog:', err);
     if (elements.catalogGrid) {
       elements.catalogGrid.innerHTML = `
         <div class="catalog-empty-msg">
-          <p>Unable to load catalog shows.</p>
+          <p>${typeof t === 'function' ? t('catalog.load_error') : 'Unable to load catalog shows.'}</p>
         </div>
       `;
     }
@@ -3384,7 +3818,7 @@ function filterAndRenderCatalogShows() {
   if (filtered.length === 0) {
     elements.catalogGrid.innerHTML = `
       <div class="catalog-empty-msg">
-        <p>No shows found matching your filter.</p>
+        <p>${typeof t === 'function' ? t('catalog.empty_filter') : 'No shows found matching your filter.'}</p>
       </div>
     `;
     return;
@@ -3395,6 +3829,9 @@ function filterAndRenderCatalogShows() {
     const card = renderCatalogShowCard(show);
     elements.catalogGrid.appendChild(card);
   });
+  if (typeof loadCuratedArtworks === 'function') {
+    loadCuratedArtworks(elements.catalogGrid);
+  }
 }
 
 function renderCatalogShowCard(show) {
@@ -3409,30 +3846,38 @@ function renderCatalogShowCard(show) {
       <img class="catalog-card-art feed-art" src="${escapeHtml(art)}" alt="" loading="lazy" decoding="async" width="64" height="64" onerror="this.onerror=null;this.src='${FALLBACK_ARTWORK}';">
       <div class="catalog-card-info">
         <h4 class="catalog-card-title">${escapeHtml(show.title)}</h4>
-        <span class="catalog-card-badge">${escapeHtml(show.badge || show.lang?.toUpperCase() || 'PODCAST')}</span>
+        <span class="catalog-card-badge">${escapeHtml(localizeShowBadge(show.badge) || show.lang?.toUpperCase() || 'PODCAST')}</span>
       </div>
     </div>
     <div class="catalog-card-actions">
-      <button type="button" class="btn ${isSubbed ? 'btn-secondary' : 'btn-primary'} btn-sm btn-catalog-follow" ${isSubbed ? 'disabled' : ''}>
-        ${isSubbed ? '✓ Followed' : '+ Follow'}
+      <button type="button" class="btn ${isSubbed ? 'btn-secondary is-subbed' : 'btn-primary'} btn-sm btn-catalog-follow btn-discover-follow">
+        ${isSubbed ? `<span class="sub-label-default">${escapeHtml(typeof t === 'function' ? t('card.subscribed') : 'Subscribed')}</span><span class="sub-label-hover">${escapeHtml(typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe')}</span>` : `+ ${escapeHtml(typeof t === 'function' ? t('card.subscribe') : 'Subscribe')}`}
       </button>
     </div>
   `;
 
   const followBtn = card.querySelector('.btn-catalog-follow');
-  if (followBtn && !isSubbed) {
+  if (followBtn) {
     followBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      followBtn.textContent = 'Adding...';
+      if (state.feeds.includes(show.feed)) {
+        if (typeof promptRemoveFeed === 'function') promptRemoveFeed(show.feed);
+        return;
+      }
+      const subLabel = typeof t === 'function' ? t('card.subscribe') : 'Subscribe';
+      const subbedLabel = typeof t === 'function' ? t('card.subscribed') : 'Subscribed';
+      const unsubLabel = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
+      followBtn.textContent = typeof t === 'function' ? t('discover.adding') : 'Adding...';
       followBtn.disabled = true;
       try {
         await addFeed(show.feed, show.title, art);
-        followBtn.textContent = '✓ Followed';
+        followBtn.disabled = false;
         followBtn.classList.remove('btn-primary');
-        followBtn.classList.add('btn-secondary');
-        showToast(`Subscribed to ${show.title}!`);
+        followBtn.classList.add('btn-secondary', 'is-subbed');
+        followBtn.innerHTML = `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>`;
+        showToast(typeof t === 'function' ? t('toast.followed', { title: show.title }) : `Subscribed to ${show.title}!`);
       } catch (err) {
-        followBtn.textContent = '+ Follow';
+        followBtn.textContent = `+ ${subLabel}`;
         followBtn.disabled = false;
       }
     });
@@ -3440,7 +3885,14 @@ function renderCatalogShowCard(show) {
 
   card.addEventListener('click', (e) => {
     if (e.target.closest('.btn-catalog-follow')) return;
-    closeCatalogModal();
+    closeCatalogModal(true);
+    if (!state.feedMetadata[show.feed]) {
+      const currentArt = card.querySelector('.feed-art')?.src || art;
+      state.feedMetadata[show.feed] = {
+        title: show.title || '',
+        artwork: currentArt && !currentArt.startsWith('data:image/svg+xml') ? currentArt : ''
+      };
+    }
     if (typeof openFeedDetail === 'function') {
       openFeedDetail(show.feed);
     }
@@ -3449,11 +3901,11 @@ function renderCatalogShowCard(show) {
   return card;
 }
 
-function closeCatalogModal() {
+function closeCatalogModal(skipHistoryBack = false) {
   if (elements.catalogModal) {
     elements.catalogModal.classList.add('hidden');
   }
-  if (window.history.state && window.history.state.modal === 'catalog') {
+  if (!skipHistoryBack && window.history.state && window.history.state.modal === 'catalog') {
     window.history.back();
   }
 }
@@ -3509,7 +3961,9 @@ function updateDiscoverLibrarySection(wrap, selectedLibraryEps, hasFeeds) {
     return;
   }
 
-  const narrative = `Curated unplayed gems and in-progress deep cuts from your ${state.feeds.length} subscribed shows, aligned with your current listening persona.`;
+  const narrative = typeof t === 'function'
+    ? t('discover.library_narrative', { n: state.feeds.length })
+    : `Curated unplayed gems and in-progress deep cuts from your ${state.feeds.length} subscribed shows, aligned with your current listening persona.`;
 
   if (!libSection) {
     libSection = document.createElement('div');
@@ -3545,20 +3999,23 @@ function updateDiscoverLibrarySection(wrap, selectedLibraryEps, hasFeeds) {
 function updateDiscoverFollowButtons(wrap) {
   if (!wrap) return;
   const subbed = new Set(state.feeds || []);
+  const subLabel = typeof t === 'function' ? t('card.subscribe') : 'Subscribe';
+  const subbedLabel = typeof t === 'function' ? t('card.subscribed') : 'Subscribed';
+  const unsubLabel = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
   wrap.querySelectorAll('.btn-discover-follow').forEach(btn => {
     const card = btn.closest('[data-feed]');
     const feedUrl = card?.dataset.feed;
     if (!feedUrl) return;
     if (subbed.has(feedUrl)) {
-      btn.textContent = '✓ Followed';
       btn.classList.remove('btn-primary');
-      btn.classList.add('btn-secondary');
-      btn.disabled = true;
+      btn.classList.add('btn-secondary', 'is-subbed');
+      btn.disabled = false;
+      btn.innerHTML = `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>`;
     } else {
-      btn.textContent = '+ Follow Show';
-      btn.classList.remove('btn-secondary');
+      btn.classList.remove('btn-secondary', 'is-subbed');
       btn.classList.add('btn-primary');
       btn.disabled = false;
+      btn.textContent = `+ ${subLabel}`;
     }
   });
 }
@@ -3575,14 +4032,18 @@ function renderDiscoverShelves() {
     shelf.id = `shelf-${cat.id}`;
     shelf.dataset.category = cat.id;
 
+    const catTitleKey = `discover.cat_title_${cat.id}`;
+    const catTitle = (typeof t === 'function' && t(catTitleKey) !== catTitleKey) ? t(catTitleKey) : cat.title;
+    const seeAllLabel = typeof t === 'function' ? t('discover.see_all_n', { n: cat.totalShows || 50 }) : `See all ${cat.totalShows || 50}`;
+
     shelf.innerHTML = `
       <div class="discover-shelf-header">
         <div class="discover-shelf-title-wrap">
           <h3 class="discover-shelf-title">
             <span>${cat.emoji}</span>
-            <span>${escapeHtml(cat.title)}</span>
+            <span>${escapeHtml(catTitle)}</span>
           </h3>
-          <p class="discover-shelf-sub">${escapeHtml(cat.description)}</p>
+          <p class="discover-shelf-sub">${escapeHtml(localizeCuratedText(cat.description))}</p>
         </div>
         <div class="discover-shelf-actions">
           <div class="discover-shelf-scroll-controls">
@@ -3594,7 +4055,7 @@ function renderDiscoverShelves() {
             </button>
           </div>
           <button type="button" class="btn-shelf-see-all" data-category="${cat.id}">
-            <span>See all ${cat.totalShows || 50}</span>
+            <span>${escapeHtml(seeAllLabel)}</span>
             <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -3616,6 +4077,15 @@ function renderDiscoverShelves() {
   return container;
 }
 
+function getOnboardingDismissedKey() {
+  const emailKey = (state.userEmail || '').toLowerCase().trim();
+  return emailKey ? `anypod_onboarding_dismissed_${emailKey}` : 'anypod_onboarding_dismissed';
+}
+
+function isOnboardingDismissed() {
+  return storage.getItem(getOnboardingDismissedKey()) === '1';
+}
+
 function renderDiscover(forceRebuild = false) {
   const container = document.getElementById('discover-content-container');
   if (!container) return;
@@ -3623,21 +4093,22 @@ function renderDiscover(forceRebuild = false) {
   const hasFeeds = state.feeds && state.feeds.length > 0;
   const existingWrap = container.querySelector('.discover-view-wrap');
   const isProViewer = typeof isUserListenerPro === 'function' && isUserListenerPro();
-  const currentFeedsKey = (hasFeeds ? state.feeds.join(',') : 'empty') + (isProViewer ? ':pro' : '');
+  const isAuthenticatedUser = Boolean(state.userEmail || (state.sessionToken && state._syncState === 'synced'));
+  const showPostLoginOnboarding = !hasFeeds && isAuthenticatedUser && !isOnboardingDismissed();
+  const hasOnboardingCard = Boolean(existingWrap && existingWrap.querySelector('#discover-post-login-onboarding'));
+  const currentLang = typeof AnypodI18n !== 'undefined' ? AnypodI18n.getLanguage() : 'en';
+  const currentFeedsKey = (hasFeeds ? state.feeds.join(',') : 'empty') + (isProViewer ? ':pro' : '') + (showPostLoginOnboarding ? ':onboard' : '') + ':' + currentLang;
 
-  // 1. If already hydrated and state hasn't changed, instant 0ms tab return!
   if (!forceRebuild && existingWrap && existingWrap.dataset.prerendered === 'hydrated') {
-    if (existingWrap.dataset.feedsKey === currentFeedsKey) {
+    if (existingWrap.dataset.feedsKey === currentFeedsKey && showPostLoginOnboarding === hasOnboardingCard) {
       updateDiscoverFollowButtons(existingWrap);
       return;
     }
   }
 
-  // 2. If new visitor with no custom feeds and pre-rendered shell is already present in DOM
-  //    (the static shell is the non-Pro layout, so Pro viewers rebuild to get video tabs):
-  if (!hasFeeds && !isProViewer && existingWrap && (existingWrap.dataset.prerendered === 'true' || existingWrap.dataset.prerendered === 'hydrated')) {
+  if (!hasFeeds && !isProViewer && !showPostLoginOnboarding && !hasOnboardingCard && existingWrap && (existingWrap.dataset.prerendered === 'true' || existingWrap.dataset.prerendered === 'hydrated')) {
     existingWrap.dataset.prerendered = 'hydrated';
-    existingWrap.dataset.feedsKey = 'empty';
+    existingWrap.dataset.feedsKey = currentFeedsKey;
     wireEmptyStateEvents(container);
     return;
   }
@@ -3666,14 +4137,14 @@ function renderDiscover(forceRebuild = false) {
     const isFav = favGuids.has(ep.guid);
 
     let score = 1.0;
-    let whyNote = '✦ From your subscribed library backlog';
+    let whyNote = typeof t === 'function' ? t('discover.from_backlog') : '✦ From your subscribed library backlog';
 
     if (isResuming) {
       score += 5.0;
       whyNote = typeof t === 'function' ? t('discover.pick_up', { time: formatTime(pos.position) }) : `⏳ Pick up where you left off • Resumes at ${formatTime(pos.position)}`;
     } else if (isFav) {
       score += 4.0;
-      whyNote = `Favorite show cut • High engagement`;
+      whyNote = typeof t === 'function' ? t('discover.fav_cut') : 'Favorite show cut • High engagement';
     }
 
     const text = `${ep.title || ''} ${ep.description || ''}`.toLowerCase();
@@ -3684,7 +4155,8 @@ function renderDiscover(forceRebuild = false) {
           if (text.includes(kw)) {
             score += 2.5;
             if (!isResuming) {
-              whyNote = `✦ Matches your ${topic.shortLabel} focus`;
+              const focusLabel = typeof t === 'function' ? t(`taste.vibe.${tKey}`) : topic.shortLabel;
+              whyNote = typeof t === 'function' ? `✦ ${t('discover.matches_focus', { focus: focusLabel })}` : `✦ Matches your ${topic.shortLabel} focus`;
             }
             break;
           }
@@ -3701,7 +4173,7 @@ function renderDiscover(forceRebuild = false) {
   // 2. Fast In-Place DOM Update if shelves are already mounted and hero mode matches!
   const existingShelves = existingWrap ? existingWrap.querySelector('.discover-shelves-container') : null;
   const hasPersonaBanner = Boolean(existingWrap && existingWrap.querySelector('.discover-persona-banner'));
-  if (!forceRebuild && existingWrap && existingShelves && (hasFeeds === hasPersonaBanner)) {
+  if (!forceRebuild && existingWrap && existingShelves && (hasFeeds === hasPersonaBanner) && (showPostLoginOnboarding === hasOnboardingCard)) {
     updateDiscoverPersonaBanner(existingWrap, profile);
     updateDiscoverLibrarySection(existingWrap, selectedLibraryEps, hasFeeds);
     updateDiscoverFollowButtons(existingWrap);
@@ -3739,7 +4211,9 @@ function renderDiscover(forceRebuild = false) {
 
   // Narrative descriptions for sections
   const librarySectionNarrative = hasFeeds
-    ? `Curated unplayed gems and in-progress deep cuts from your ${state.feeds.length} subscribed shows, aligned with your current listening persona.`
+    ? (typeof t === 'function'
+        ? t('discover.library_narrative', { n: state.feeds.length })
+        : `Curated unplayed gems and in-progress deep cuts from your ${state.feeds.length} subscribed shows, aligned with your current listening persona.`)
     : `Once you subscribe to shows, your personal unplayed deep cuts and backlog highlights will narrate here.`;
 
   const externalSectionNarrative = hasFeeds
@@ -3755,12 +4229,28 @@ function renderDiscover(forceRebuild = false) {
 
   container.innerHTML = `
     <div class="discover-view-wrap" data-prerendered="hydrated" data-feeds-key="${escapeHtml(currentFeedsKey)}">
+      ${showPostLoginOnboarding ? `
+      <div class="discover-onboarding-card" id="discover-post-login-onboarding">
+        <div class="discover-onboarding-header">
+          <div>
+            <span class="discover-onboarding-eyebrow">${typeof t === 'function' ? t('discover.onboard_eyebrow') : 'cloud library connected'}</span>
+            <h2 class="discover-onboarding-title">${typeof t === 'function' ? t('discover.onboard_title', { email: state.userEmail ? `, ${escapeHtml(state.userEmail)}` : '' }) : `Welcome${state.userEmail ? `, ${escapeHtml(state.userEmail)}` : ''} — pick how you want to start`}</h2>
+          </div>
+          <button type="button" class="discover-onboarding-dismiss" id="btn-dismiss-onboarding" title="dismiss" aria-label="dismiss">&times;</button>
+        </div>
+        <p class="discover-onboarding-body">${typeof t === 'function' ? t('discover.onboard_body') : 'Your cloud sync is active, and your library is currently empty. Add a few starter shows, import an OPML file from another app, or explore trending podcasts below.'}</p>
+        <div class="discover-onboarding-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-onboarding-starter-pack">${typeof t === 'function' ? t('discover.onboard_starter') : 'Add 3 Starter Podcasts'}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-onboarding-import-opml">${typeof t === 'function' ? t('discover.onboard_opml') : 'Import OPML'}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-onboarding-browse-trending">${typeof t === 'function' ? t('discover.onboard_trending') : 'Browse Trending'}</button>
+        </div>
+      </div>` : ''}
       ${!hasFeeds ? `
       <!-- Unified First-Time Visitor Hero (shown while library is empty) -->
       <div class="discover-welcome-manifesto" id="discover-welcome-manifesto">
         <div class="welcome-manifesto-main">
-          <h2 class="welcome-manifesto-title">Your podcasts. No algorithm. No ads. No account required.</h2>
-          <p class="welcome-manifesto-body">Anypod is a free, open-source podcast player that respects you. Open it, search any podcast, and start listening — no sign-up wall, no tracking, no data sold. Cloud sync is optional and the data you give us has an expiry date.</p>
+          <h2 class="welcome-manifesto-title">${typeof t === 'function' ? t('discover.welcome_title') : 'Your podcasts. No algorithm. No ads. No account required.'}</h2>
+          <p class="welcome-manifesto-body">${typeof t === 'function' ? t('discover.welcome_body') : 'Anypod is a free, open-source podcast player that respects you. Open it, search any podcast, and start listening — no sign-up wall, no tracking, no data sold. Cloud sync is optional and the data you give us has an expiry date.'}</p>
         </div>
         <div class="welcome-manifesto-footer">
           <div class="persona-vibes">
@@ -3814,12 +4304,12 @@ function renderDiscover(forceRebuild = false) {
       <div class="discover-search-box">
         <div class="discover-search-controls">
           <div class="search-source-tabs" role="tablist" aria-label="Search source" aria-orientation="horizontal">
-            <button type="button" role="tab" id="source-tab-all" class="source-tab ${state.searchSource === 'all' || !state.searchSource ? 'active' : ''}" data-source="all" aria-selected="${state.searchSource === 'all' || !state.searchSource ? 'true' : 'false'}" tabindex="${state.searchSource === 'all' || !state.searchSource ? '0' : '-1'}" aria-controls="empty-quick-results">All</button>
-            <button type="button" role="tab" id="source-tab-podcasts" class="source-tab ${state.searchSource === 'podcasts' ? 'active' : ''}" data-source="podcasts" aria-selected="${state.searchSource === 'podcasts' ? 'true' : 'false'}" tabindex="${state.searchSource === 'podcasts' ? '0' : '-1'}" aria-controls="empty-quick-results">Podcasts</button>
-            <button type="button" role="tab" id="source-tab-audiobooks" class="source-tab ${activeSource === 'audiobooks' ? 'active' : ''}" data-source="audiobooks" aria-selected="${activeSource === 'audiobooks' ? 'true' : 'false'}" tabindex="${activeSource === 'audiobooks' ? '0' : '-1'}" aria-controls="empty-quick-results">Audiobooks</button>
+            <button type="button" role="tab" id="source-tab-all" class="source-tab ${state.searchSource === 'all' || !state.searchSource ? 'active' : ''}" data-source="all" aria-selected="${state.searchSource === 'all' || !state.searchSource ? 'true' : 'false'}" tabindex="${state.searchSource === 'all' || !state.searchSource ? '0' : '-1'}" aria-controls="empty-quick-results">${typeof t === 'function' ? t('discover.cat_all') : 'All'}</button>
+            <button type="button" role="tab" id="source-tab-podcasts" class="source-tab ${state.searchSource === 'podcasts' ? 'active' : ''}" data-source="podcasts" aria-selected="${state.searchSource === 'podcasts' ? 'true' : 'false'}" tabindex="${state.searchSource === 'podcasts' ? '0' : '-1'}" aria-controls="empty-quick-results">${typeof t === 'function' ? t('discover.cat_podcasts') : 'Podcasts'}</button>
+            <button type="button" role="tab" id="source-tab-audiobooks" class="source-tab ${activeSource === 'audiobooks' ? 'active' : ''}" data-source="audiobooks" aria-selected="${activeSource === 'audiobooks' ? 'true' : 'false'}" tabindex="${activeSource === 'audiobooks' ? '0' : '-1'}" aria-controls="empty-quick-results">${typeof t === 'function' ? t('discover.cat_audiobooks') : 'Audiobooks'}</button>
             ${showVideoSources ? `
-            <button type="button" role="tab" id="source-tab-youtube" class="source-tab ${activeSource === 'youtube' ? 'active' : ''}" data-source="youtube" aria-selected="${activeSource === 'youtube' ? 'true' : 'false'}" tabindex="${activeSource === 'youtube' ? '0' : '-1'}" aria-controls="empty-quick-results">YouTube</button>
-            <button type="button" role="tab" id="source-tab-music" class="source-tab ${activeSource === 'music' ? 'active' : ''}" data-source="music" aria-selected="${activeSource === 'music' ? 'true' : 'false'}" tabindex="${activeSource === 'music' ? '0' : '-1'}" aria-controls="empty-quick-results">YT Music</button>` : ''}
+            <button type="button" role="tab" id="source-tab-youtube" class="source-tab ${activeSource === 'youtube' ? 'active' : ''}" data-source="youtube" aria-selected="${activeSource === 'youtube' ? 'true' : 'false'}" tabindex="${activeSource === 'youtube' ? '0' : '-1'}" aria-controls="empty-quick-results">${typeof t === 'function' ? t('discover.cat_youtube') : 'YouTube'}</button>
+            <button type="button" role="tab" id="source-tab-music" class="source-tab ${activeSource === 'music' ? 'active' : ''}" data-source="music" aria-selected="${activeSource === 'music' ? 'true' : 'false'}" tabindex="${activeSource === 'music' ? '0' : '-1'}" aria-controls="empty-quick-results">${typeof t === 'function' ? t('discover.cat_ytmusic') : 'YT Music'}</button>` : ''}
           </div>
           <form id="empty-quick-form" class="quick-add-form" action="javascript:void(0);">
             <div class="quick-add-input-wrap">
@@ -3834,16 +4324,24 @@ function renderDiscover(forceRebuild = false) {
           </form>
         </div>
         <div class="empty-category-chips" id="empty-category-chips">
-          <button type="button" class="category-chip" data-category="Audiobooks">audiobooks</button>
-          <button type="button" class="category-chip" data-category="Science">science</button>
-          <button type="button" class="category-chip" data-category="Music">music</button>
-          <button type="button" class="category-chip" data-category="Climate">climate &amp; planet</button>
-          <button type="button" class="category-chip" data-category="Tech">tech &amp; ai</button>
-          <button type="button" class="category-chip" data-category="History">history</button>
-          <button type="button" class="category-chip" data-category="News">news</button>
-          <button type="button" class="category-chip" data-category="Wissen DE">wissen (de)</button>
+          <button type="button" class="category-chip" data-category="Audiobooks">${typeof t === 'function' ? t('discover.chip_audiobooks') : 'audiobooks'}</button>
+          <button type="button" class="category-chip" data-category="Science">${typeof t === 'function' ? t('discover.chip_science') : 'science'}</button>
+          <button type="button" class="category-chip" data-category="Music">${typeof t === 'function' ? t('discover.chip_music') : 'music'}</button>
+          <button type="button" class="category-chip" data-category="Climate">${typeof t === 'function' ? t('discover.chip_climate') : 'climate &amp; planet'}</button>
+          <button type="button" class="category-chip" data-category="Tech">${typeof t === 'function' ? t('discover.chip_tech') : 'tech &amp; ai'}</button>
+          <button type="button" class="category-chip" data-category="History">${typeof t === 'function' ? t('discover.chip_history') : 'history'}</button>
+          <button type="button" class="category-chip" data-category="News">${typeof t === 'function' ? t('discover.chip_news') : 'news'}</button>
+          <button type="button" class="category-chip" data-category="Wissen DE">${typeof t === 'function' ? t('discover.chip_wissen') : 'wissen (de)'}</button>
         </div>
         <div id="empty-quick-results" class="quick-results-container"></div>
+      </div>
+
+      <div class="discover-opml-box">
+        <div class="discover-opml-box-text">
+          <span class="discover-opml-box-title">${typeof t === 'function' ? t('discover.opml_title') : 'Import OPML File'}</span>
+          <span class="discover-opml-box-sub">${typeof t === 'function' ? t('discover.opml_subtitle') : 'Bring your subscriptions from Apple Podcasts, Pocket Casts, or AntennaPod'}</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-empty-opml-trigger">${typeof t === 'function' ? t('discover.import_opml') : 'Import OPML File'}</button>
       </div>
 
       <!-- Section 1: From Your Library -->
@@ -3852,7 +4350,7 @@ function renderDiscover(forceRebuild = false) {
           <div class="discover-section-header">
             <div class="discover-section-title-wrap">
               <h3 class="discover-section-title">${typeof t === 'function' ? t('discover.rediscover') : 'Rediscover Your Library'}</h3>
-              <span class="discover-section-pill">From Your Shows</span>
+              <span class="discover-section-pill">${typeof t === 'function' ? t('discover.from_shows_pill') : 'From Your Shows'}</span>
             </div>
             <p class="discover-section-narrative">${escapeHtml(librarySectionNarrative)}</p>
           </div>
@@ -3865,10 +4363,10 @@ function renderDiscover(forceRebuild = false) {
         <div class="discover-section discover-recent-feeds-section">
           <div class="discover-section-header">
             <div class="discover-section-title-wrap">
-              <h3 class="discover-section-title">Hot Shows To Discover</h3>
-              <span class="discover-section-pill">New To You (${lastPlayedFeeds.length})</span>
+              <h3 class="discover-section-title">${typeof t === 'function' ? t('discover.hot_shows') : 'Hot Shows To Discover'}</h3>
+              <span class="discover-section-pill">${typeof t === 'function' ? t('discover.new_to_you', { n: lastPlayedFeeds.length }) : `New To You (${lastPlayedFeeds.length})`}</span>
             </div>
-            <p class="discover-section-narrative">Top recommended shows not yet in your library with 3-episode previews — tap to preview, subscribe (+ follow), or share with friends.</p>
+            <p class="discover-section-narrative">${typeof t === 'function' ? t('discover.hot_shows_desc') : 'Top recommended shows not yet in your library with 3-episode previews — tap to preview, subscribe (+ follow), or share with friends.'}</p>
           </div>
           <div class="feeds-grid discover-recent-feeds-grid" id="discover-recent-feeds-grid"></div>
         </div>
@@ -3876,11 +4374,6 @@ function renderDiscover(forceRebuild = false) {
 
       <!-- Multi-Category Curated Shelves (7 Categories x 5 Featured Shows) -->
       <div id="discover-shelves-mount"></div>
-
-      <!-- OPML import helper footer -->
-      <div class="discover-opml-footer">
-        <button class="btn btn-secondary btn-sm" id="btn-empty-opml-trigger">import opml file</button>
-      </div>
     </div>
   `;
 
@@ -3910,6 +4403,23 @@ function renderDiscover(forceRebuild = false) {
     }
   }
 
+  if (_trendingCommunityShows.length === 0) {
+    fetchTrendingCommunityShows().then(shows => {
+      if (!shows || shows.length === 0) return;
+      const grid = document.getElementById('discover-recent-feeds-grid');
+      if (!grid) return;
+      const updated = getHotUnsubscribedFeeds(10, profile);
+      grid.innerHTML = '';
+      updated.forEach(url => {
+        const card = buildDiscoverRecentFeedCard(url);
+        if (card) grid.appendChild(card);
+      });
+      if (typeof loadCuratedFeedEpisodes === 'function') {
+        loadCuratedFeedEpisodes(grid);
+      }
+    });
+  }
+
   // Wire events
   wireEmptyStateEvents(container);
 
@@ -3918,7 +4428,7 @@ function renderDiscover(forceRebuild = false) {
     recalibrateBtn.addEventListener('click', (e) => {
       e.preventDefault();
       recalibrateBtn.style.opacity = '0.5';
-      showToast('AI taste profile recalibrated against your library!');
+      showToast(typeof t === 'function' ? t('toast.taste_recalibrated') : 'AI taste profile recalibrated against your library!');
       setTimeout(() => {
         _cachedTasteProfile = null;
         renderDiscover(true);
@@ -4008,7 +4518,9 @@ function wireEmptyStateEvents(targetRoot = document) {
         clearSearchBtn.classList.toggle('hidden', !raw);
       }
       if (quickSubmit) {
-        quickSubmit.textContent = isDirectUrl(raw) ? 'Add Feed' : 'Search';
+        quickSubmit.textContent = isDirectUrl(raw)
+          ? (typeof t === 'function' ? t('discover.add_feed_btn') : 'Add Feed')
+          : (typeof t === 'function' ? t('discover.search_only_btn') : 'Search');
       }
       if (emptySearchDebounceTimer) clearTimeout(emptySearchDebounceTimer);
       if (!raw || raw.length < 2 || isDirectUrl(raw)) {
@@ -4031,12 +4543,12 @@ function wireEmptyStateEvents(targetRoot = document) {
         const userHasPro = typeof isUserListenerPro === 'function' ? isUserListenerPro() : Boolean(state.isListenerPro);
 
         if (isYtUrl && !userHasPro) {
-          showToast('That link type is not supported. Paste a podcast RSS feed link instead.', 4000);
+          showToast(typeof t === 'function' ? t('toast.unsupported_link') : 'That link type is not supported. Paste a podcast RSS feed link instead.', 4000);
           return;
         }
 
         if (quickSubmit) {
-          quickSubmit.textContent = 'adding...';
+          quickSubmit.textContent = typeof t === 'function' ? t('discover.adding') : 'adding...';
           quickSubmit.disabled = true;
         }
         try {
@@ -4044,9 +4556,9 @@ function wireEmptyStateEvents(targetRoot = document) {
           if (added) {
             const meta = state.feedMetadata[val] || {};
             if (meta.error) {
-              showToast(`Could not load feed: ${meta.error}`, 4000);
+              showToast(typeof t === 'function' ? t('toast.feed_load_error', { error: meta.error }) : `Could not load feed: ${meta.error}`, 4000);
               if (quickSubmit) {
-                quickSubmit.textContent = 'Add Feed';
+                quickSubmit.textContent = typeof t === 'function' ? t('discover.add_feed_btn') : 'Add Feed';
                 quickSubmit.disabled = false;
               }
             } else {
@@ -4054,9 +4566,9 @@ function wireEmptyStateEvents(targetRoot = document) {
               if (quickResults) quickResults.innerHTML = '';
               const feedTitle = meta.title || 'podcast';
               const count = meta.episodesCount || (state.allEpisodes ? state.allEpisodes.filter(ep => ep.feedUrl === val).length : 0);
-              showToast(`✓ Subscribed to "${feedTitle}" (${count} episodes)!`, 3500);
+              showToast(typeof t === 'function' ? t('toast.subscribed_episodes', { title: feedTitle, n: count }) : `✓ Subscribed to "${feedTitle}" (${count} episodes)!`, 3500);
               if (quickSubmit) {
-                quickSubmit.textContent = '✓ added';
+                quickSubmit.textContent = typeof t === 'function' ? t('discover.added_btn') : '✓ added';
                 setTimeout(() => {
                   if (quickSubmit) {
                     quickSubmit.textContent = typeof t === 'function' ? t('discover.search_btn') : 'search / add';
@@ -4072,14 +4584,14 @@ function wireEmptyStateEvents(targetRoot = document) {
             }
           } else {
             if (quickSubmit) {
-              quickSubmit.textContent = 'Add Feed';
+              quickSubmit.textContent = typeof t === 'function' ? t('discover.add_feed_btn') : 'Add Feed';
               quickSubmit.disabled = false;
             }
           }
         } catch (err) {
-          showToast(`Error adding feed: ${err?.message || 'Network error'}`, 4000);
+          showToast(typeof t === 'function' ? t('toast.add_feed_error', { error: err?.message || 'Network error' }) : `Error adding feed: ${err?.message || 'Network error'}`, 4000);
           if (quickSubmit) {
-            quickSubmit.textContent = 'Add Feed';
+            quickSubmit.textContent = typeof t === 'function' ? t('discover.add_feed_btn') : 'Add Feed';
             quickSubmit.disabled = false;
           }
         }
@@ -4093,6 +4605,39 @@ function wireEmptyStateEvents(targetRoot = document) {
   targetRoot.querySelector('#btn-empty-open-add')?.addEventListener('click', openAddModal);
   targetRoot.querySelector('#btn-empty-opml-trigger')?.addEventListener('click', () => elements.opmlFileInput?.click());
 
+  const onboardingCard = targetRoot.querySelector('#discover-post-login-onboarding');
+  if (onboardingCard) {
+    const dismissOnboarding = () => {
+      storage.setItem(getOnboardingDismissedKey(), '1');
+      onboardingCard.remove();
+      const wrap = targetRoot.querySelector('.discover-view-wrap');
+      if (wrap) {
+        wrap.dataset.feedsKey = (state.feeds && state.feeds.length > 0 ? state.feeds.join(',') : 'empty') + (typeof isUserListenerPro === 'function' && isUserListenerPro() ? ':pro' : '');
+      }
+    };
+    onboardingCard.querySelector('#btn-dismiss-onboarding')?.addEventListener('click', dismissOnboarding);
+    onboardingCard.querySelector('#btn-onboarding-import-opml')?.addEventListener('click', () => elements.opmlFileInput?.click());
+    onboardingCard.querySelector('#btn-onboarding-browse-trending')?.addEventListener('click', () => {
+      const shelvesEl = targetRoot.querySelector('.discover-shelves-container') || targetRoot.querySelector('#empty-quick-results');
+      if (shelvesEl) shelvesEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    const starterBtn = onboardingCard.querySelector('#btn-onboarding-starter-pack');
+    if (starterBtn) {
+      starterBtn.addEventListener('click', async () => {
+        const starters = (typeof CURATED_SCIENCE_FEEDS !== 'undefined' ? CURATED_SCIENCE_FEEDS : []).slice(0, 3);
+        if (starters.length === 0 || typeof addFeed !== 'function') return;
+        starterBtn.disabled = true;
+        starterBtn.textContent = 'Adding…';
+        for (const item of starters) {
+          await addFeed(item.feed, item.title || '', item.artwork || '');
+        }
+        storage.setItem(getOnboardingDismissedKey(), '1');
+        if (typeof showToast === 'function') showToast(typeof t === 'function' ? t('toast.starters_added', { n: starters.length }) : `Added ${starters.length} starter podcasts`);
+        renderDiscover(true);
+      });
+    }
+  }
+
   const emptyCatChips = targetRoot.querySelectorAll('#empty-category-chips .category-chip');
   if (emptyCatChips && quickInput && quickResults) {
     emptyCatChips.forEach(chip => {
@@ -4100,7 +4645,7 @@ function wireEmptyStateEvents(targetRoot = document) {
         const cat = chip.dataset.category;
         quickInput.value = cat;
         if (clearSearchBtn) clearSearchBtn.classList.remove('hidden');
-        if (quickSubmit) quickSubmit.textContent = 'search';
+        if (quickSubmit) quickSubmit.textContent = typeof t === 'function' ? t('discover.search_only_btn') : 'search';
         executeUnifiedSearch(cat, state.searchSource || 'all', quickResults);
       });
     });
@@ -4129,28 +4674,36 @@ function wireEmptyStateEvents(targetRoot = document) {
       const card = btn.closest('[data-feed]');
       const feedUrl = card?.dataset.feed;
       if (!feedUrl) return;
+      const subLabel = typeof t === 'function' ? t('card.subscribe') : 'Subscribe';
+      const subbedLabel = typeof t === 'function' ? t('card.subscribed') : 'Subscribed';
+      const unsubLabel = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
+      const addingLabel = typeof t === 'function' ? t('discover.adding') : 'Adding...';
       if (state.feeds && state.feeds.includes(feedUrl)) {
-        btn.textContent = '✓ Followed';
         btn.classList.remove('btn-primary');
-        btn.classList.add('btn-secondary');
-        btn.disabled = true;
-        return;
+        btn.classList.add('btn-secondary', 'is-subbed');
+        btn.disabled = false;
+        btn.innerHTML = `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>`;
       }
       btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         e.preventDefault();
-        btn.textContent = 'Adding...';
+        if (state.feeds && state.feeds.includes(feedUrl)) {
+          if (typeof promptRemoveFeed === 'function') promptRemoveFeed(feedUrl);
+          return;
+        }
+        btn.textContent = addingLabel;
         btn.disabled = true;
         try {
           const title = card.querySelector('.episode-title, h4')?.textContent || 'Podcast';
           const art = card.querySelector('.episode-artwork, .feed-art')?.src || '';
           await addFeed(feedUrl, title, art);
-          btn.textContent = '✓ Followed';
+          btn.disabled = false;
           btn.classList.remove('btn-primary');
-          btn.classList.add('btn-secondary');
-          showToast(`Subscribed to ${title}!`);
+          btn.classList.add('btn-secondary', 'is-subbed');
+          btn.innerHTML = `<span class="sub-label-default">${escapeHtml(subbedLabel)}</span><span class="sub-label-hover">${escapeHtml(unsubLabel)}</span>`;
+          showToast(typeof t === 'function' ? t('toast.followed', { title }) : `Subscribed to ${title}!`);
         } catch (err) {
-          btn.textContent = '+ Follow Show';
+          btn.textContent = `+ ${subLabel}`;
           btn.disabled = false;
         }
       });

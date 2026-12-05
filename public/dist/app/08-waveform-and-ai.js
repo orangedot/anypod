@@ -196,7 +196,9 @@ function setupExperimentalSettings() {
     elements.toggleVerboseDiag.addEventListener('change', () => {
       state.experimentalSettings.enableVerboseDiagnostics = elements.toggleVerboseDiag.checked;
       saveExperimentalSettings();
-      showToast(state.experimentalSettings.enableVerboseDiagnostics ? 'Verbose diagnostic logs ON' : 'Verbose diagnostic logs OFF');
+      showToast(state.experimentalSettings.enableVerboseDiagnostics
+        ? (typeof t === 'function' ? t('toast.verbose_on') : 'Verbose diagnostic logs ON')
+        : (typeof t === 'function' ? t('toast.verbose_off') : 'Verbose diagnostic logs OFF'));
     });
   }
   if (elements.toggleVoiceBoost) {
@@ -2269,7 +2271,9 @@ function setupWaveformInteractivity() {
         syncExperimentalUI();
 
         const active = state.experimentalSettings.autoSkipSpeech;
-        showToast(active ? 'auto-skip talk enabled' : 'auto-skip talk disabled');
+        showToast(active
+          ? (typeof t === 'function' ? t('toast.autoskip_on') : 'auto-skip talk enabled')
+          : (typeof t === 'function' ? t('toast.autoskip_off') : 'auto-skip talk disabled'));
         return;
       }
 

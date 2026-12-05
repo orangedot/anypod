@@ -258,10 +258,20 @@ export async function onRequest(context) {
 
   // If dry-run, return planned actions without mutating DB or sending emails
   if (isDryRun) {
+    let pendingTokensToPurgeCount = 0;
+    try {
+      pendingTokensToPurgeCount = Number(
+        await db.prepare(
+          'SELECT COUNT(*) as count FROM pending_auth_tokens WHERE (used = 1 OR expires_at < ?) AND created_at < ?'
+        ).bind(now, now - 86400).first('count')
+      ) || 0;
+    } catch (_) {}
+
     return new Response(JSON.stringify({
       mode: 'dryRun',
       examinedCount: users.length,
       activeCount: activeUsers.length,
+      pendingTokensToPurgeCount,
       toWarn60dCount: toWarn60d.length,
       toWarn60d,
       toWarn80dCount: toWarn80d.length,
@@ -278,10 +288,20 @@ export async function onRequest(context) {
   // EXECUTE ACTIONS (run=true)
   const results = {
     deleted: [],
+    purgedPendingTokens: 0,
     warned80d: [],
     warned60d: [],
     errors: []
   };
+
+  try {
+    const purgeRes = await db.prepare(
+      'DELETE FROM pending_auth_tokens WHERE (used = 1 OR expires_at < ?) AND created_at < ?'
+    ).bind(now, now - 86400).run();
+    results.purgedPendingTokens = purgeRes?.meta?.changes || 0;
+  } catch (e) {
+    results.errors.push({ action: 'purgePendingTokens', error: e.message });
+  }
 
   // 1. Wipe accounts inactive >= 90 days
   for (const target of toDelete90d) {

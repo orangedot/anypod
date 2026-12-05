@@ -763,6 +763,7 @@ function setupAudioEngines() {
 
   _bindAudioListeners = attachAudioElementListeners;
   attachAudioElementListeners(elements.audio);
+  initPlayerOffsetObserver();
 
   let seekBarDebounce = null;
   const updateSeekBarVisual = (pct) => {
@@ -1328,6 +1329,7 @@ function playEpisode(episode, overrideStartTime, context = null) {
     elements.playerBar.classList.add('active-episode');
   }
   document.body.classList.add('has-active-episode');
+  updatePlayerOffset();
   updatePlayerFavButton();
   syncPlaybackButtons();
   updateAutoplayButtonUI();
@@ -1484,7 +1486,7 @@ function updatePlaylistCountBadges(feedUrl, loadedCount, expectedTotal) {
       badge.textContent = `${loadedCount} / ${expectedTotal} ep (syncing...)`;
       badge.classList.add('is-syncing');
     } else {
-      badge.textContent = `${loadedCount} episodes`;
+      badge.textContent = typeof t === 'function' ? t('feed.episodes_count', { n: loadedCount }) : `${loadedCount} episodes`;
       badge.classList.remove('is-syncing');
     }
   });
@@ -1593,7 +1595,7 @@ function updateProgress() {
           }
         }
         if (resumeBadge) {
-          resumeBadge.textContent = `• resumes at ${formatTime(current)}`;
+          resumeBadge.textContent = `• ${typeof t === 'function' ? t('ui.resumes_at', { time: formatTime(current) }) : `resumes at ${formatTime(current)}`}`;
         }
       });
     }
@@ -1638,7 +1640,7 @@ function updateProgress() {
           state._autoSkipTimer = setTimeout(() => {
             if (state.experimentalSettings.autoSkipSpeech && isEnginePlaying()) {
               jumpToNextSegment('music');
-              showToast('skipped talk section');
+              showToast(typeof t === 'function' ? t('toast.skipped_talk') : 'skipped talk section');
             }
             state._autoSkipTimer = null;
           }, 1500);
@@ -1866,7 +1868,9 @@ function toggleShuffle() {
   state.isShuffle = !state.isShuffle;
   storage.setItem(STORAGE_KEYS.SHUFFLE, String(state.isShuffle));
   updateShuffleButtonUI();
-  showToast(state.isShuffle ? 'Shuffle mode ON' : 'Shuffle mode OFF');
+  showToast(state.isShuffle
+    ? (typeof t === 'function' ? t('toast.shuffle_on') : 'Shuffle mode ON')
+    : (typeof t === 'function' ? t('toast.shuffle_off') : 'Shuffle mode OFF'));
   if (elements.queueModal && !elements.queueModal.classList.contains('hidden')) {
     renderQueueModalContent();
   }
@@ -2052,7 +2056,7 @@ function syncPlaybackButtons() {
     const btn = card.querySelector('.btn-play-ep');
     if (!btn) return;
 
-    const isThisActive = state.currentEpisode && state.currentEpisode.guid === guid && state.playbackStatus !== 'idle';
+    const isThisActive = Boolean(state.currentEpisode && state.currentEpisode.guid === guid);
     
     if (isThisActive) {
       card.classList.add('playing');
@@ -2104,6 +2108,44 @@ function updatePlayerUI(isPlaying) {
   updatePlayerFavButton();
   updateQueueUI();
 }
+function updatePlayerOffset() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  let offset = 0;
+  if (document.body.classList.contains('has-active-episode')) {
+    if (document.body.classList.contains('has-mini-player')) {
+      const miniEl = document.getElementById('player-mini');
+      const rect = miniEl ? miniEl.getBoundingClientRect() : null;
+      offset = (miniEl && miniEl.offsetHeight > 0) ? miniEl.offsetHeight : (rect && rect.height > 0 ? rect.height : 52);
+    } else {
+      const barEl = document.getElementById('player-bar');
+      const wrapEl = document.getElementById('waveform-timeline-wrap');
+      const controlsEl = barEl ? barEl.querySelector('.player-main-controls-row') : null;
+      const barH = barEl ? (barEl.offsetHeight || barEl.getBoundingClientRect().height || 0) : 0;
+      const wrapH = (wrapEl && getComputedStyle(wrapEl).display !== 'none') ? (wrapEl.offsetHeight || wrapEl.getBoundingClientRect().height || 0) : 0;
+      const controlsH = controlsEl ? (controlsEl.offsetHeight || controlsEl.getBoundingClientRect().height || 0) : 0;
+      offset = Math.max(barH, wrapH + controlsH) || 108;
+    }
+  }
+  document.documentElement.style.setProperty('--player-offset', `${Math.round(offset)}px`);
+}
+window.updatePlayerOffset = updatePlayerOffset;
+
+let _playerResizeObserver = null;
+function initPlayerOffsetObserver() {
+  updatePlayerOffset();
+  if (_playerResizeObserver || typeof ResizeObserver === 'undefined') return;
+  _playerResizeObserver = new ResizeObserver(() => {
+    updatePlayerOffset();
+  });
+  const barEl = document.getElementById('player-bar');
+  const miniEl = document.getElementById('player-mini');
+  const wrapEl = document.getElementById('waveform-timeline-wrap');
+  if (barEl) _playerResizeObserver.observe(barEl);
+  if (miniEl) _playerResizeObserver.observe(miniEl);
+  if (wrapEl) _playerResizeObserver.observe(wrapEl);
+  window.addEventListener('resize', updatePlayerOffset);
+}
+
 function setPlayerCollapsed(collapsed, save = true) {
   if (collapsed) {
     // console.log('[Anypod Debug] Player MINIMIZED (collapsed = true). Triggered by:', new Error().stack);
@@ -2122,6 +2164,8 @@ function setPlayerCollapsed(collapsed, save = true) {
     requestAnimationFrame(() => renderWaveformChart());
     setTimeout(() => renderWaveformChart(), 350);
   }
+  requestAnimationFrame(updatePlayerOffset);
+  setTimeout(updatePlayerOffset, 320);
   if (save) {
     try {
       storage.setItem('anypod_player_collapsed', collapsed ? 'true' : 'false');
@@ -2333,7 +2377,9 @@ function toggleVoiceBoost() {
   updateVoiceBoostUI();
 
   if (typeof showToast === 'function') {
-    showToast(state.voiceBoost ? 'Voice Boost ON (speech normalization)' : 'Voice Boost OFF');
+    showToast(state.voiceBoost
+      ? (typeof t === 'function' ? t('toast.voice_boost_on') : 'Voice Boost ON (speech normalization)')
+      : (typeof t === 'function' ? t('toast.voice_boost_off') : 'Voice Boost OFF'));
   }
   logPlayerDiagnostic('audio.voice_boost', `Voice Boost set to ${state.voiceBoost ? 'enabled' : 'disabled'}`);
 }
@@ -2505,11 +2551,11 @@ function promptRemoveFeed(url) {
   state.feedToDelete = url;
   state.confirmModalAction = null;
   const meta = state.feedMetadata[url] || {};
-  const title = meta.title || 'this podcast';
+  const title = meta.title || 'Podcast';
   openConfirmDialog({
-    title: 'Remove from Library',
-    message: `Do you want to unsubscribe from "${title}"?`,
-    actionLabel: 'Remove',
+    title: typeof t === 'function' ? t('confirm.title') : 'Remove from Library',
+    message: typeof t === 'function' ? t('confirm.msg_title', { title }) : `Do you want to unsubscribe from "${title}"?`,
+    actionLabel: typeof t === 'function' ? t('confirm.remove') : 'Remove',
     onConfirm: () => {
       removeFeed(url);
       state.feedToDelete = null;

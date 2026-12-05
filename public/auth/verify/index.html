@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Confirm Sign In - Anypod</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 200 700;
+      font-display: swap;
+      src: url('/fonts/outfit-latin.woff2') format('woff2');
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Outfit', sans-serif;
-      background: #0d0f17;
-      color: #f8fafc;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #161618;
+      color: #f2f2f4;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -20,61 +25,69 @@
       padding: 1.5rem;
     }
     .card {
-      background: #181c2b;
-      border: 1px solid #2e354f;
+      background: #202024;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      padding: 2.5rem;
-      max-width: 420px;
+      padding: 2.25rem 2rem;
+      max-width: 400px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
     }
-    .icon {
-      font-size: 3rem;
-      margin-bottom: 1rem;
+    .brand {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d8cdbe;
+      margin-bottom: 0.75rem;
     }
     h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.6rem;
+      color: #f2f2f4;
     }
     p {
-      color: #94a3b8;
-      font-size: 0.95rem;
+      color: #a8a8b3;
+      font-size: 0.92rem;
       margin-bottom: 1.5rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .btn {
       width: 100%;
       padding: 0.85rem 1.5rem;
       border-radius: 10px;
       border: none;
-      font-size: 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      background: #6366f1;
-      color: #fff;
-      transition: opacity 0.2s, transform 0.1s;
+      background: #d8cdbe;
+      color: #141414;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
-    .btn:hover { opacity: 0.9; }
+    .btn:hover { background: #c9bea9; }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .error-msg {
       margin-top: 1rem;
-      padding: 0.75rem;
+      padding: 0.75rem 0.9rem;
       border-radius: 8px;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
       color: #fca5a5;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
       display: none;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="icon"></div>
+    <span class="brand">anypod</span>
     <h1>confirm sign in</h1>
     <p id="info-text">click the button below to complete your authentication and open anypod.</p>
     <button class="btn" id="btn-confirm">confirm sign in</button>

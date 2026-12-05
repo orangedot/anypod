@@ -47,31 +47,36 @@ export async function onRequest(context) {
       });
     }
 
-    // Check user by canonical normalized email first, then exact email
-    let user = await db.prepare('SELECT id, email FROM users WHERE email = ? OR email = ?').bind(normalizedEmail, email).first();
-    if (user) {
-      const recentAttempts = await db.prepare(
+    const existingUser = await db.prepare('SELECT id, email FROM users WHERE email = ? OR email = ?').bind(normalizedEmail, email).first();
+    const recentPendingAttempts = await db.prepare(
+      'SELECT COUNT(*) as count FROM pending_auth_tokens WHERE email = ? AND created_at > (unixepoch() - 600)'
+    ).bind(normalizedEmail).first('count');
+    if (Number(recentPendingAttempts) >= 5) {
+      return new Response(JSON.stringify({ error: 'Too many login attempts. Please wait a few minutes before trying again.' }), {
+        headers: corsHeaders,
+        status: 429
+      });
+    }
+    if (existingUser) {
+      const recentAuthAttempts = await db.prepare(
         'SELECT COUNT(*) as count FROM auth_tokens WHERE user_id = ? AND created_at > (unixepoch() - 600)'
-      ).bind(user.id).first('count');
-      if (Number(recentAttempts) >= 5) {
+      ).bind(existingUser.id).first('count');
+      if (Number(recentAuthAttempts) >= 5) {
         return new Response(JSON.stringify({ error: 'Too many login attempts. Please wait a few minutes before trying again.' }), {
           headers: corsHeaders,
           status: 429
         });
       }
     } else {
-      const recentNewUsers = await db.prepare(
-        'SELECT COUNT(*) as count FROM users WHERE created_at > (unixepoch() - 600)'
+      const recentPendingSignups = await db.prepare(
+        'SELECT COUNT(DISTINCT email) as count FROM pending_auth_tokens WHERE created_at > (unixepoch() - 600)'
       ).first('count');
-      if (Number(recentNewUsers) >= 30) {
+      if (Number(recentPendingSignups) >= 30) {
         return new Response(JSON.stringify({ error: 'Registration rate limit reached. Please wait a few minutes before trying again.' }), {
           headers: corsHeaders,
           status: 429
         });
       }
-      const newUserId = `usr_${crypto.randomUUID()}`;
-      await db.prepare('INSERT INTO users (id, email) VALUES (?, ?)').bind(newUserId, normalizedEmail).run();
-      user = { id: newUserId, email: normalizedEmail };
     }
 
     const tokenBuffer = new Uint8Array(32);
@@ -80,10 +85,6 @@ export async function onRequest(context) {
     const tokenHash = await hashToken(rawToken);
 
     const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
-
-    await db.prepare(
-      'INSERT INTO auth_tokens (token_hash, user_id, expires_at, used) VALUES (?, ?, ?, 0)'
-    ).bind(tokenHash, user.id, expiresAt).run();
 
     function isAllowedOrigin(originStr) {
       if (!originStr || typeof originStr !== 'string') return false;
@@ -138,6 +139,9 @@ export async function onRequest(context) {
     const isLocalDev = isLocalDevRequest(request);
     if (!resendKey) {
       if (isLocalDev) {
+        await db.prepare(
+          'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
+        ).bind(tokenHash, normalizedEmail, expiresAt).run();
         return new Response(JSON.stringify({
           success: true,
           devNotice: 'No RESEND_API_KEY configured. Click link below to sign in locally:',
@@ -166,6 +170,8 @@ export async function onRequest(context) {
 </body>
 </html>`;
 
+    const emailText = `Sign in to Anypod\n\nOpen this link to complete your sign in (valid for 15 minutes):\n${verifyUrl}\n`;
+
     const resendRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -175,14 +181,19 @@ export async function onRequest(context) {
       body: JSON.stringify({
         from: fromEmail,
         to: [email],
+        reply_to: 'login@anypod.org',
         subject: 'Anypod Magic Login Link',
-        html: emailHtml
+        html: emailHtml,
+        text: emailText
       })
     });
 
     if (!resendRes.ok) {
       const errText = await resendRes.text();
       if (isLocalDev) {
+        await db.prepare(
+          'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
+        ).bind(tokenHash, normalizedEmail, expiresAt).run();
         return new Response(JSON.stringify({
           success: true,
           sandboxNotice: 'Local Dev Sandbox Mode:',
@@ -194,6 +205,10 @@ export async function onRequest(context) {
       }
       throw new Error(`Resend email delivery failed (${resendRes.status}): ${errText}`);
     }
+
+    await db.prepare(
+      'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
+    ).bind(tokenHash, normalizedEmail, expiresAt).run();
 
     return new Response(JSON.stringify({ success: true }), {
       headers: corsHeaders,

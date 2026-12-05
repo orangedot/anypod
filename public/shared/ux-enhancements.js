@@ -65,39 +65,111 @@
   function initLanguageSwitcher() {
     const doc = global.document;
     const pill = doc.getElementById('btn-lang-pill');
+    const menu = doc.getElementById('lang-picker-menu');
+    const wrap = doc.getElementById('lang-picker-wrap');
+    const selectEl = doc.getElementById('settings-lang-select');
     if (!pill || !global.AnypodI18n) return;
 
-    const syncLabel = () => {
+    const langs = global.AnypodI18n.SUPPORTED_LANGS || ['en', 'de'];
+    const labels = global.AnypodI18n.LANG_LABELS || { en: 'English', de: 'Deutsch' };
+
+    const syncControls = () => {
       const lang = global.AnypodI18n.getLanguage();
       pill.textContent = lang.toUpperCase();
+      if (selectEl) selectEl.value = lang;
+      if (menu) {
+        menu.querySelectorAll('.lang-picker-item').forEach(item => {
+          const isCurrent = item.dataset.lang === lang;
+          item.classList.toggle('is-active', isCurrent);
+          const check = item.querySelector('.lang-picker-check');
+          if (check) check.textContent = isCurrent ? '✓' : '';
+        });
+      }
     };
-    syncLabel();
 
-    pill.addEventListener('click', () => {
-      const next = global.AnypodI18n.getLanguage() === 'de' ? 'en' : 'de';
-      global.AnypodI18n.setLanguage(next);
-      syncLabel();
+    const applyLangSelection = (code) => {
+      if (code === global.AnypodI18n.getLanguage()) return;
+      global.AnypodI18n.setLanguage(code);
+      syncControls();
       renderInfoPanels();
       if (typeof global.showToast === 'function') {
         global.showToast(_t('toast.lang_changed'));
       }
+    };
+
+    if (menu) {
+      menu.innerHTML = langs.map(code => `
+        <button type="button" class="lang-picker-item" role="menuitem" data-lang="${code}">
+          <span>${labels[code] || code.toUpperCase()}</span>
+          <span class="lang-picker-code">${code.toUpperCase()} <span class="lang-picker-check"></span></span>
+        </button>
+      `).join('');
+      menu.querySelectorAll('.lang-picker-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyLangSelection(btn.dataset.lang);
+          menu.classList.add('hidden');
+          pill.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    if (selectEl) {
+      selectEl.innerHTML = langs.map(code => `<option value="${code}">${labels[code] || code.toUpperCase()}</option>`).join('');
+      selectEl.addEventListener('change', () => applyLangSelection(selectEl.value));
+    }
+
+    syncControls();
+
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      pill.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    });
+
+    doc.addEventListener('click', (e) => {
+      if (menu && !menu.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+        menu.classList.add('hidden');
+        pill.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    doc.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        pill.setAttribute('aria-expanded', 'false');
+      }
     });
 
     global.AnypodI18n.onLanguageChange(() => {
-      syncLabel();
+      syncControls();
       renderInfoPanels();
       if (typeof global.renderTimeline === 'function') global.renderTimeline(true);
       if (typeof global.renderFeedsGrid === 'function') global.renderFeedsGrid();
       if (typeof global.renderContinueShelf === 'function') global.renderContinueShelf();
+      if (typeof global.renderDiscover === 'function') global.renderDiscover(true);
       if (typeof global.updateAuthUI === 'function') global.updateAuthUI();
       if (typeof global.updateShuffleButtonUI === 'function') global.updateShuffleButtonUI();
+      if (typeof global.updateFavoritesCountUI === 'function') global.updateFavoritesCountUI();
+      if (typeof global.updateDownloadedCountUI === 'function') global.updateDownloadedCountUI();
+      const searchInput = doc.getElementById('search-input');
+      if (searchInput && global.state) {
+        const tabPlaceholderKeys = {
+          feeds: 'search.feeds_placeholder',
+          timeline: 'search.loaded_episodes',
+          favorites: 'fav.search_placeholder',
+          downloads: 'search.downloaded_episodes',
+          discover: 'search.directory_placeholder',
+          settings: 'search.episodes'
+        };
+        const pKey = tabPlaceholderKeys[global.state.currentTab];
+        if (pKey) searchInput.placeholder = _t(pKey);
+      }
     });
 
-    const btnEn = doc.getElementById('btn-settings-lang-en');
-    const btnDe = doc.getElementById('btn-settings-lang-de');
     const btnResetTips = doc.getElementById('btn-reset-help-tips');
-    if (btnEn) btnEn.addEventListener('click', () => global.AnypodI18n.setLanguage('en'));
-    if (btnDe) btnDe.addEventListener('click', () => global.AnypodI18n.setLanguage('de'));
     if (btnResetTips) btnResetTips.addEventListener('click', () => resetAllHelpTips());
   }
 
@@ -111,7 +183,10 @@
 
     function show(target) {
       const text = target.getAttribute('data-help');
-      if (!text) return;
+      if (!text || !text.trim()) {
+        hide();
+        return;
+      }
       activeTarget = target;
       popover.textContent = text;
       popover.classList.remove('hidden');
@@ -134,6 +209,7 @@
 
     function hide() {
       activeTarget = null;
+      popover.textContent = '';
       popover.classList.add('hidden');
       popover.setAttribute('aria-hidden', 'true');
     }
@@ -276,7 +352,7 @@
         ${notes ? `<p class="shared-ep-notes">${notes}${notes.length >= 420 ? '…' : ''}</p>` : ''}
         <div class="shared-ep-actions">
           <button type="button" class="btn btn-primary" id="shared-ep-play-btn">▶ ${_t('preview.play')}</button>
-          <button type="button" class="btn btn-secondary" id="shared-ep-follow-btn">${isFollowing ? _t('preview.following') : _t('preview.follow')}</button>
+          <button type="button" class="btn btn-secondary ${isFollowing ? 'is-subbed' : ''}" id="shared-ep-follow-btn">${isFollowing ? `<span class="sub-label-default">${_t('card.subscribed')}</span><span class="sub-label-hover">${_t('card.unsubscribe')}</span>` : _t('preview.follow')}</button>
           <button type="button" class="btn btn-secondary" id="shared-ep-like-btn">${isLiked ? _t('preview.liked') : _t('preview.like')}</button>
           <button type="button" class="btn btn-secondary" id="shared-ep-queue-btn">${isQueued ? _t('preview.queued') : _t('preview.queue')}</button>
         </div>
@@ -289,12 +365,17 @@
 
       const followBtn = doc.getElementById('shared-ep-follow-btn');
       followBtn.onclick = async () => {
+        if (st.feeds && st.feeds.includes(feedUrl)) {
+          if (typeof global.promptRemoveFeed === 'function') global.promptRemoveFeed(feedUrl);
+          return;
+        }
         if (st.feeds && !st.feeds.includes(feedUrl)) {
           st.feeds.push(feedUrl);
           if (typeof global.saveFeedsToStorage === 'function') global.saveFeedsToStorage();
           if (typeof global.saveFeedToD1 === 'function') global.saveFeedToD1(feedUrl, ep.podcastTitle, ep.artwork);
           if (typeof global.refreshAllFeeds === 'function') global.refreshAllFeeds();
-          followBtn.textContent = _t('preview.following');
+          followBtn.classList.add('is-subbed');
+          followBtn.innerHTML = `<span class="sub-label-default">${_t('card.subscribed')}</span><span class="sub-label-hover">${_t('card.unsubscribe')}</span>`;
           if (typeof global.showToast === 'function') global.showToast(_t('toast.followed', { title: ep.podcastTitle }));
         }
       };
