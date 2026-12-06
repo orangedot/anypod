@@ -46,7 +46,7 @@
       'search.directory_placeholder': 'Search directory or paste URL...',
       'search.in_podcast': 'Search in {title}...',
       'search.clear': 'Clear search',
-      'search.help': 'Omnibar (Cmd+K): Filter your library, search the worldwide podcast directory, or paste any RSS/YouTube URL directly.',
+      'search.help': 'Omnibar (Cmd/Ctrl+K): Filter your library, search the worldwide podcast directory, or paste any RSS/YouTube URL directly.',
 
       // Header & Activity
       'activity.idle': 'Idle / Log',
@@ -86,7 +86,7 @@
       // Dismissible Info Panels ("Infotafeln")
       'tip.dismiss': 'Dismiss',
       'tip.timeline.title': 'Your Listening Timeline',
-      'tip.timeline.body': 'New episodes from your followed podcasts appear here chronologically. Use the search bar (Cmd+K) to filter or paste any RSS/YouTube URL.',
+      'tip.timeline.body': 'New episodes from your followed podcasts appear here chronologically. Use the search bar (Cmd/Ctrl+K) to filter or paste any RSS/YouTube URL.',
       'tip.discover.title': 'Discover & Subscribe',
       'tip.discover.body': 'Browse curated shows or search worldwide. Follow any podcast to add it to your Timeline—no account required.',
       'tip.audio.title': 'Client-Side Audio Engine',

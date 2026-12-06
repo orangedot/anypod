@@ -1234,6 +1234,16 @@ function setupEventListeners() {
       }
     }
 
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      const searchEl = elements.searchInput || document.getElementById('search-input');
+      if (searchEl) {
+        searchEl.focus();
+        if (typeof searchEl.select === 'function') searchEl.select();
+      }
+      return;
+    }
+
     // Ignore when user is actively typing in inputs or contenteditable areas
     const target = e.target;
     const tag = (target && target.tagName ? target.tagName : '').toLowerCase();

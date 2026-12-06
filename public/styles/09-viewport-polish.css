@@ -359,3 +359,65 @@ button:focus:not(:focus-visible),
     animation: none;
   }
 }
+
+/* ── 7 · Mobile: thumb-reachable filter bar, docked above the mini-player ─
+   Phones/tablets (≤1024px): the bar is anchored to the bottom edge, full width,
+   not floating and not stacked under the header tabs. Desktop keeps it inline. */
+@media (max-width: 1024px) {
+  .list-toolbar {
+    position: static;
+    padding: 0.2rem 0.3rem;
+    background: transparent;
+  }
+
+  body .list-toolbar .bottom-action-dock {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    z-index: 110;
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.45rem calc(0.75rem + env(safe-area-inset-right, 0px)) 0.45rem calc(0.75rem + env(safe-area-inset-left, 0px));
+    background: var(--bg-dark);
+    border-top: 1px solid var(--border-light);
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  /* Sit directly on top of the mini-player when one is active */
+  body.has-active-episode .list-toolbar .bottom-action-dock {
+    bottom: calc(var(--player-offset, 55px) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body .list-toolbar .bottom-action-dock.dock-hidden {
+    display: none !important;
+  }
+
+  /* Reserve room so the last cards are never hidden behind the bar */
+  .app-container {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-active-episode .app-container {
+    padding-bottom: calc(var(--player-offset, 0px) + 64px + 56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Bigger touch targets for the thumb */
+  .list-toolbar .bottom-action-dock .chip-filter,
+  .list-toolbar .bottom-action-dock select {
+    min-height: 38px;
+    font-size: 0.82rem;
+  }
+
+  /* Hide the bar behind the expanded full player */
+  body.has-full-player .list-toolbar .bottom-action-dock {
+    display: none !important;
+  }
+}
