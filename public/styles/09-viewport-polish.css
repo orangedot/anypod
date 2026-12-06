@@ -200,9 +200,15 @@ body .list-toolbar .bottom-action-dock {
   }
 }
 
-/* Consistent progress bar weight everywhere */
-.ep-progress-track,
-.episode-progress-track {
+/* Progress bar only belongs to the "Continue listening" shelf. The timeline stays clean:
+   scrolling alone activates an episode, no scrubber needed on every card. */
+#timeline-list .ep-progress-track,
+#timeline-list .episode-progress-track {
+  display: none !important;
+}
+
+.shelf-grid .ep-progress-track,
+.shelf-grid .episode-progress-track {
   height: 4px;
   border-radius: 999px;
 }
