@@ -2384,10 +2384,16 @@ function setupLayoutMetricsObserver() {
     if (elements.bottomActionDock && elements.bottomActionDock.offsetHeight > 0) {
       rootStyle.setProperty('--dock-height', `${elements.bottomActionDock.offsetHeight}px`);
     }
+    const header = document.querySelector('.app-header');
+    if (header && header.offsetHeight > 0) {
+      rootStyle.setProperty('--app-header-height', `${header.offsetHeight}px`);
+    }
   };
   syncMetrics();
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(syncMetrics);
+    const appHeader = document.querySelector('.app-header');
+    if (appHeader) observer.observe(appHeader);
     if (elements.playerBar) observer.observe(elements.playerBar);
     if (elements.bottomActionDock) observer.observe(elements.bottomActionDock);
   }

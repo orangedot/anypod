@@ -135,14 +135,30 @@ function setupEventListeners() {
   }
 
   if (elements.userStatusPill) {
+    const setPillExpanded = (open) => {
+      elements.userStatusPill.classList.toggle('is-expanded', open);
+      elements.userStatusPill.setAttribute('aria-expanded', String(open));
+    };
+
     elements.userStatusPill.addEventListener('click', (e) => {
       if (e.target.closest('#btn-account-toggle') || e.target.closest('#btn-pill-resync')) return;
-      elements.userStatusPill.classList.toggle('is-expanded');
+      setPillExpanded(!elements.userStatusPill.classList.contains('is-expanded'));
+    });
+
+    elements.userStatusPill.addEventListener('keydown', (e) => {
+      if (e.target !== elements.userStatusPill) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        setPillExpanded(!elements.userStatusPill.classList.contains('is-expanded'));
+      } else if (e.key === 'Escape') {
+        setPillExpanded(false);
+      }
     });
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#user-status-pill')) {
-        elements.userStatusPill.classList.remove('is-expanded');
+        setPillExpanded(false);
       }
     });
   }

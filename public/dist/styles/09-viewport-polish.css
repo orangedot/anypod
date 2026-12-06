@@ -1,0 +1,361 @@
+/**
+ * 09 · Viewport polish
+ * Loaded last. Single place for cross-viewport fixes so earlier files stay untouched:
+ *   1. Filter / sort bar mounted inline + sticky (no more floating pill over cards)
+ *   2. Safe-area insets (landscape notches) and bottom padding
+ *   3. One fluid card grid for every width
+ *   4. Card readability: contrast, line clamps, mobile actions folded into the "⋯" menu
+ *   5. Account / sync pill as a labelled popover
+ *   6. Quieter waveform, focus-visible, skeleton loading cards
+ */
+
+/* ── 1 · Inline filter / sort toolbar ───────────────────────────────────── */
+.list-toolbar {
+  position: sticky;
+  top: var(--app-header-height, 0px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0;
+  background: var(--bg-dark);
+}
+
+.list-toolbar .section-eyebrow,
+.list-toolbar .timeline-section-eyebrow {
+  margin: 0;
+}
+
+/* The dock keeps its id/classes, but is now an in-flow, right-aligned control row. */
+.list-toolbar .bottom-action-dock,
+body .list-toolbar .bottom-action-dock {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  margin-left: auto;
+  max-width: 100%;
+  width: auto;
+  z-index: auto;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list-toolbar .bottom-action-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.list-toolbar .bottom-action-dock.dock-hidden {
+  display: none !important;
+}
+
+.list-toolbar .bottom-action-dock .chip-filter {
+  min-height: 32px;
+}
+
+.list-toolbar .bottom-action-dock .chip-filter.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .list-toolbar .bottom-action-dock .chip-filter.active {
+  background: #e3e6eb;
+}
+
+.list-toolbar .bottom-action-dock select {
+  min-height: 32px;
+  background: var(--bg-card);
+}
+
+/* ── 2 · Safe areas + bottom padding ────────────────────────────────────── */
+.app-container {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.player-mini,
+.player-bar {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* The filter bar no longer floats, so only the player needs reserved space. */
+@media (max-width: 1024px) {
+  .app-container {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-active-episode .app-container {
+    padding-bottom: calc(var(--player-offset, 0px) + 64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .list-toolbar {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+}
+
+/* Short landscape phones: tighter chrome, more content */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app-header {
+    position: static !important;
+  }
+
+  .list-toolbar {
+    top: 0;
+  }
+}
+
+/* ── 3 · One fluid grid ─────────────────────────────────────────────────── */
+.episode-list,
+.shelf-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)) !important;
+  align-items: stretch;
+}
+
+@media (min-width: 560px) {
+  .episode-list,
+  .shelf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .episode-list,
+  .shelf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important;
+  }
+}
+
+/* ── 4 · Cards ──────────────────────────────────────────────────────────── */
+/* Same title clamp on every viewport so rows stay aligned */
+.episode-title {
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
+  min-height: calc(1.3em * 2);
+}
+
+/* Podcast name: the mobile override forced a dark grey in dark mode as well */
+.episode-podcast-name {
+  color: #b3aea8 !important;
+}
+
+[data-theme="light"] .episode-podcast-name {
+  color: #52525c !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .episode-podcast-name {
+    color: #52525c !important;
+  }
+}
+
+/* Resume hint may wrap to a second line instead of being clipped */
+.episode-meta {
+  flex-wrap: wrap !important;
+  row-gap: 0.1rem;
+}
+
+.episode-meta .ep-resume-time {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+
+/* Soft separation for light cards (no heavier borders) */
+[data-theme="light"] .episode-card {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+/* Touch devices: ⋯ + play only. Queue / played move into the ⋯ menu. */
+.ep-more-item--mobile-only {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .episode-card .btn-queue-ep,
+  .episode-card .btn-mark-played {
+    display: none !important;
+  }
+
+  .ep-more-item--mobile-only {
+    display: flex;
+  }
+
+  .btn-more-ep {
+    width: 32px;
+    height: 32px;
+  }
+
+  .btn-more-ep svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Consistent progress bar weight everywhere */
+.ep-progress-track,
+.episode-progress-track {
+  height: 4px;
+  border-radius: 999px;
+}
+
+/* ── 5 · Account / sync pill as popover ─────────────────────────────────── */
+.header-actions {
+  position: relative;
+}
+
+.user-status-pill {
+  position: relative;
+  min-width: 36px;
+  min-height: 36px;
+  justify-content: center;
+}
+
+.user-status-pill .user-pill-details {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 24px)) !important;
+  padding: 0.6rem;
+  margin-left: 0 !important;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  visibility: hidden;
+  max-height: 0;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.user-status-pill:hover,
+.user-status-pill:focus-within,
+.user-status-pill.is-expanded {
+  padding: 0.42rem 0.6rem;
+}
+
+.user-status-pill:hover .user-pill-details,
+.user-status-pill:focus-within .user-pill-details,
+.user-status-pill.is-expanded .user-pill-details {
+  visibility: visible;
+  max-height: 240px;
+}
+
+.user-status-pill #user-email-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 0.1rem 0.25rem;
+}
+
+.user-status-pill .btn-pill-action {
+  text-align: left;
+  min-height: 36px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+}
+
+.user-status-pill .btn-pill-action:hover {
+  background: rgba(127, 127, 127, 0.14);
+  text-decoration: none;
+}
+
+/* Header icon buttons: comfortable touch targets */
+.btn-header-settings,
+.btn-lang-pill {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* ── 6 · Waveform, focus, skeletons ─────────────────────────────────────── */
+/* Quieter scrubber: neutral base, accent only on the played portion */
+.waveform-timeline-wrap {
+  opacity: 0.85;
+}
+
+.waveform-progress-overlay {
+  mix-blend-mode: normal;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus, #f97316);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+.user-status-pill:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skeleton-card {
+  min-height: 150px;
+  pointer-events: none;
+}
+
+.skeleton-block {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(127, 127, 127, 0.12), rgba(127, 127, 127, 0.22), rgba(127, 127, 127, 0.12));
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-art {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.skeleton-lines .short {
+  width: 55%;
+}
+
+.skeleton-footer {
+  height: 28px;
+  margin-top: auto;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}

@@ -867,6 +867,12 @@ function updateDockVisibility() {
   const isDetailActive = !!state.activeFeedDetailUrl;
   const hasEpisodes = state.allEpisodes && state.allEpisodes.length > 0;
 
+  // Mount the filter/sort bar inline in the active list's toolbar (never floating over cards).
+  const slot = document.getElementById(isDetailActive ? 'feed-detail-toolbar' : 'timeline-toolbar');
+  if (slot && elements.bottomActionDock.parentElement !== slot) {
+    slot.appendChild(elements.bottomActionDock);
+  }
+
   if ((isTimelineActive || isDetailActive) && hasEpisodes) {
     elements.bottomActionDock.classList.remove('dock-hidden');
   } else {

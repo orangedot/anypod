@@ -73,6 +73,18 @@ function reconcileKeyedContainer(container, items, getKey, buildNode, patchNode,
 }
 window.reconcileKeyedContainer = reconcileKeyedContainer;
 
+function getTimelineSkeletonHtml(count = 8) {
+  const card = `
+    <div class="episode-card skeleton-card" aria-hidden="true">
+      <div class="episode-card-top">
+        <div class="skeleton-block skeleton-art"></div>
+        <div class="skeleton-lines"><div class="skeleton-block"></div><div class="skeleton-block"></div><div class="skeleton-block short"></div></div>
+      </div>
+      <div class="skeleton-block skeleton-footer"></div>
+    </div>`;
+  return `<span class="visually-hidden" role="status">Loading episodes…</span>${card.repeat(count)}`;
+}
+
 function renderTimeline(preserveScroll = true) {
   // console.log('[Anypod Debug] renderTimeline called. preserveScroll:', preserveScroll, {
   //   scrollTopBeforeRender: elements.timelineList?.scrollTop,
@@ -92,7 +104,9 @@ function renderTimeline(preserveScroll = true) {
 
   if (state.filteredEpisodes.length === 0) {
     if (timelineHeader) timelineHeader.classList.add('hidden');
-    container.innerHTML = getTimelineEmptyStateHtml();
+    // First load with nothing cached yet: show placeholders for up to 15s, then fall back to the empty state.
+    const isFirstLoad = (!state.allEpisodes || state.allEpisodes.length === 0) && performance.now() < 15000;
+    container.innerHTML = isFirstLoad ? getTimelineSkeletonHtml() : getTimelineEmptyStateHtml();
     return;
   }
 
@@ -1547,6 +1561,14 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
                 <span class="ep-more-item-icon">${CARD_ICONS.NOTES}</span>
                 <span class="ep-more-item-label">Notes &amp; links</span>
               </button>
+              <button type="button" class="ep-more-item ep-more-item--mobile-only" data-proxy=".btn-queue-ep" role="menuitem">
+                <span class="ep-more-item-icon">${isQueued ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE}</span>
+                <span class="ep-more-item-label">${isQueued ? 'Remove from Up Next' : 'Add to Up Next'}</span>
+              </button>
+              <button type="button" class="ep-more-item ep-more-item--mobile-only" data-proxy=".btn-mark-played" role="menuitem">
+                <span class="ep-more-item-icon">${isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK}</span>
+                <span class="ep-more-item-label">${isCompleted ? 'Mark as Unplayed' : 'Mark as Played'}</span>
+              </button>
               ${favBtnHtml}
               ${downloadBtnHtml}
               <button type="button" class="ep-more-item btn-transcript-ep" role="menuitem" style="${state.experimentalSettings.enableTranscript === false ? 'display:none;' : ''}">
@@ -1591,6 +1613,16 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
       moreBtn.setAttribute('aria-expanded', String(isOpening));
     });
   }
+
+  // Mobile-only menu entries forward to the (CSS-hidden) inline queue / played buttons.
+  card.querySelectorAll('.ep-more-item[data-proxy]').forEach((item) => {
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllCardMoreMenus();
+      const target = card.querySelector(item.dataset.proxy);
+      if (target) target.click();
+    });
+  });
 
   const notesBtn = card.querySelector('.btn-notes-ep');
   if (notesBtn) {

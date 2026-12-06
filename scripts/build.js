@@ -392,7 +392,8 @@ const styleModules = [
   'styles/05-player.css',
   'styles/06-modals.css',
   'styles/07-responsive.css',
-  'styles/08-waveform-transcript.css'
+  'styles/08-waveform-transcript.css',
+  'styles/09-viewport-polish.css'
 ];
 
 const assembledCss = styleModules

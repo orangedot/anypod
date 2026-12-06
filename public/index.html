@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin>
 
   <!-- Local dev stylesheet (auto-inlined into <style> by build.js for production) -->
-  <link rel="stylesheet" href="/style.css?v=20260925_player_v5">
+  <link rel="stylesheet" href="/style.css?v=20261206_viewport_v1">
 </head>
 <body>
   <!-- Global Non-Blocking Top Progress Bar -->
@@ -250,8 +250,8 @@
           <div class="lang-picker-menu hidden" id="lang-picker-menu" role="menu"></div>
         </div>
 
-        <div class="user-status-pill" id="user-status-pill" tabindex="0" role="button" aria-label="user account">
-          <span class="status-indicator" id="status-indicator"></span>
+        <div class="user-status-pill" id="user-status-pill" tabindex="0" role="button" aria-label="account and sync status" aria-haspopup="true" aria-expanded="false">
+          <span class="status-indicator" id="status-indicator" role="status" aria-label="sync status"></span>
           <span class="user-pill-details">
             <span id="user-email-label" data-i18n="account.guest">guest mode</span>
             <button type="button" class="btn-pill-action btn-pill-resync hidden" id="btn-pill-resync" title="Re-sync cloud library" data-i18n="account.resync">re-sync</button>
@@ -294,7 +294,10 @@
           </div>
         </div>
 
-        <div class="section-eyebrow timeline-section-eyebrow hidden" id="timeline-section-header" data-i18n="timeline.heading">TIMELINE</div>
+        <div class="list-toolbar" id="timeline-toolbar">
+          <div class="section-eyebrow timeline-section-eyebrow hidden" id="timeline-section-header" data-i18n="timeline.heading">TIMELINE</div>
+          <!-- #bottom-action-dock (filters + sort) is mounted here by updateDockVisibility() -->
+        </div>
         <div class="episode-list" id="timeline-list"></div>
       </section>
 
@@ -358,6 +361,7 @@
       <!-- TAB 4: Feed Detail View -->
       <section class="tab-panel" id="panel-feed-detail">
         <div class="feed-detail-header" id="feed-detail-header"></div>
+        <div class="list-toolbar" id="feed-detail-toolbar"></div>
         <div class="episode-list" id="feed-detail-episodes"></div>
       </section>
 
@@ -817,8 +821,8 @@
       <div id="yt-player"></div>
     </div>
 
-    <aside class="bottom-action-dock dock-hidden" id="bottom-action-dock" aria-label="quick actions">
-      <div class="dock-filters">
+    <aside class="bottom-action-dock dock-hidden" id="bottom-action-dock" aria-label="filter and sort episodes">
+      <div class="dock-filters" role="group" aria-label="episode filter">
         <button class="chip-filter active" data-filter="unplayed" data-i18n="filter.unplayed">Unplayed</button>
         <button class="chip-filter" data-filter="played" data-i18n="filter.played">Played</button>
         <button class="chip-filter" data-filter="all" data-i18n="filter.all_episodes">All Episodes</button>
