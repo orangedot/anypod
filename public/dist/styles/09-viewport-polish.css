@@ -391,9 +391,15 @@ button:focus:not(:focus-visible),
     box-sizing: border-box;
   }
 
-  /* Sit directly on top of the mini-player when one is active */
-  body.has-active-episode .list-toolbar .bottom-action-dock {
+  /* Same offsets as the original floating dock: mini-player vs. expanded big player */
+  body.has-active-episode.has-mini-player .list-toolbar .bottom-action-dock {
     bottom: calc(var(--player-offset, 55px) + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 120;
+  }
+
+  body.has-active-episode:not(.has-mini-player) .list-toolbar .bottom-action-dock {
+    bottom: calc(var(--player-offset, 170px) + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 120;
   }
 
   body .list-toolbar .bottom-action-dock.dock-hidden {
@@ -414,10 +420,5 @@ button:focus:not(:focus-visible),
   .list-toolbar .bottom-action-dock select {
     min-height: 38px;
     font-size: 0.82rem;
-  }
-
-  /* Hide the bar behind the expanded full player */
-  body.has-full-player .list-toolbar .bottom-action-dock {
-    display: none !important;
   }
 }
