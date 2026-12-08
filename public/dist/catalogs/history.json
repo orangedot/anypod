@@ -68,7 +68,8 @@
       "feed": "https://feeds.feedburner.com/dancarlin/history?format=xml",
       "lang": "en",
       "badge": "EN • Epic",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/49/b7/eb/49b7eb32-8f08-6fac-aadb-2f002131fe5f/mza_15196161972010256532.jpg/100x100bb.jpg"
     },
     {
       "title": "The Rest is History",
@@ -83,28 +84,32 @@
       "feed": "https://feeds.npr.org/510333/podcast.xml",
       "lang": "en",
       "badge": "EN • Perspective",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/c1/8e/dac18e58-b4c2-525a-2322-b4ec96ee5008/mza_3318470252564262999.jpg/100x100bb.jpg"
     },
     {
       "title": "In Our Time (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/b006qykl.rss",
       "lang": "en",
       "badge": "EN • Ideas",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f3/12/e7/f312e703-b626-0091-5bdf-73d79cce25c5/mza_16900938594910783199.jpg/100x100bb.jpg"
     },
     {
       "title": "Fall of Civilizations Podcast",
       "feed": "https://feeds.soundcloud.com/users/soundcloud:users:572119410/sounds.rss",
       "lang": "en",
       "badge": "EN • Ancient",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/0a/06/85/0a0685c1-86d4-6f5d-27e4-75e1771d0bae/mza_3060333100547218575.jpg/100x100bb.jpg"
     },
     {
       "title": "Revolutions (Mike Duncan)",
       "feed": "https://revolutionspodcast.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Politics",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://static.libsyn.com/p/assets/3/4/5/f/345fbd6a253649c0/RevolutionsLogo_V2.jpg"
     },
     {
       "title": "The History of Rome",
@@ -119,7 +124,8 @@
       "feed": "https://feeds.megaphone.fm/historyonfire",
       "lang": "en",
       "badge": "EN • Passion",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://images.squarespace-cdn.com/content/v1/5578b4f8e4b0c66a0f23675e/1663083822325-R6B0EL1BW0QW4Q68GWQ6/HOP-cover-2022.png?format=1500w"
     },
     {
       "title": "You're Dead To Me (BBC)",
@@ -166,7 +172,8 @@
       "feed": "https://ourfakehistory.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Myths",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://static.libsyn.com/p/assets/e/e/9/7/ee97718aa2442bd7/ourfakehistorylogoscaled.jpg"
     },
     {
       "title": "Noble Blood",
@@ -189,7 +196,8 @@
       "feed": "https://feeds.acast.com/public/shows/the-ancients",
       "lang": "en",
       "badge": "EN • Antiquity",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://assets.pippa.io/shows/6215f9e74b795a6299fd3b58/1688118301033-5d81dbbb93ddec91bc01fee4bb292511.jpeg"
     },
     {
       "title": "Warfare (History Hit)",
@@ -204,28 +212,32 @@
       "feed": "https://podcasts.files.bbci.co.uk/b00nrtd2.rss",
       "lang": "en",
       "badge": "EN • Artefacts",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0b1fsg0.jpg"
     },
     {
       "title": "The British History Podcast",
       "feed": "https://www.thebritishhistorypodcast.com/feed/podcast/",
       "lang": "en",
       "badge": "EN • Britain",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://www.thebritishhistorypodcast.com/logo.jpg"
     },
     {
       "title": "History of English Podcast",
       "feed": "https://historyofenglishpodcast.com/feed/podcast/",
       "lang": "en",
       "badge": "EN • Linguistics",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/90/48/16/9048161e-7222-7898-4f7e-f76a04c9efd8/mza_16488169359597242614.jpg/100x100bb.jpg"
     },
     {
       "title": "The History of Byzantium",
       "feed": "https://thehistoryofbyzantium.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Byzantium",
-      "topic": "archaeology"
+      "topic": "archaeology",
+      "artwork": "https://static.libsyn.com/p/assets/5/6/8/9/5689533bc7275dde/thehistoryofbyzantium_logo2.jpg"
     },
     {
       "title": "The Hellenistic Age Podcast",
@@ -240,7 +252,8 @@
       "feed": "https://hopwag.podbean.com/feed.xml",
       "lang": "en",
       "badge": "EN • Philosophy",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://pbcdn1.podbean.com/imglogo/image-logo/697911/HistoryofPhilosophy-1400.jpg"
     },
     {
       "title": "The Iron Dice (Dan Arrows)",
@@ -291,26 +304,12 @@
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/1b/9e/52/1b9e524b-f1ee-596b-e99f-3df400c33e66/mza_10215663682020021233.jpg/100x100bb.jpg"
     },
     {
-      "title": "Zeitsprung (Geschichte)",
-      "feed": "https://www.geschichte.fm/feed/mp3/",
-      "lang": "de",
-      "badge": "DE • Historie",
-      "topic": "world"
-    },
-    {
       "title": "WDR ZeitZeichen",
       "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast",
       "lang": "de",
       "badge": "DE • Kalender",
       "topic": "world",
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f3/cc/1e/f3cc1eb1-65a2-e02a-c1a9-cd6e177830c2/mza_14964422425283453059.jpg/100x100bb.jpg"
-    },
-    {
-      "title": "WDR Stichtag",
-      "feed": "https://www.bremeneins.de/feed/podcast/chronik-114.xml",
-      "lang": "de",
-      "badge": "DE • Momente",
-      "topic": "world"
     },
     {
       "title": "Tatort Geschichte (Bayern 2)",
@@ -325,7 +324,8 @@
       "feed": "https://www.swr.de/~podcast/swrkultur/programm/podcast-swr-das-wissen-102.xml",
       "lang": "de",
       "badge": "DE • Epochen",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://images.swr.de/image/a9b052a7-154b-4992-b92a-bdf182c099f2/AAABnfJmgW8/AAABknVFoS4/1x1-XL/das-wissen-swr-podcast-104.jpg"
     },
     {
       "title": "ARD Radiofeature",
@@ -348,35 +348,40 @@
       "feed": "https://parolesdhistoire.fr/index.php/feed/podcast/",
       "lang": "fr",
       "badge": "FR • Débats",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://static.audiomeans.fr/img/podcast/97b25862-d2be-4132-8284-2d1289909e16.jpg"
     },
     {
       "title": "Le cours de l'histoire (France Culture)",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10075.xml",
       "lang": "fr",
       "badge": "FR • Savoirs",
-      "topic": "ideas"
+      "topic": "ideas",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2025/02/c82f77f0-edd6-421b-a686-4c0464b21c41/1400x1400_sc_les-matins.jpg?1796699225955"
     },
     {
       "title": "Concordance des temps",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10074.xml",
       "lang": "fr",
       "badge": "FR • Temps",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2023/06/9cee7dd1-ee0d-4b88-b764-3cf9b748c266/1400x1400_sc_rf_omm_l00005_ite.jpg"
     },
     {
       "title": "Histocast",
       "feed": "https://feeds.feedburner.com/histocast",
       "lang": "es",
       "badge": "ES • Bélica",
-      "topic": "epic"
+      "topic": "epic",
+      "artwork": "https://www.histocast.com/wp-content/uploads/2015/02/HistoCast1400_itunes.jpg"
     },
     {
       "title": "Memorias de un tambor",
       "feed": "https://feeds.feedburner.com/MemoriasDeUnTambor",
       "lang": "es",
       "badge": "ES • España",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://static.feedpress.com/logo/memoriasdeuntambor-594c2eb4ad9c4.jpg"
     },
     {
       "title": "SER Historia",
@@ -399,7 +404,8 @@
       "feed": "https://podcasts.files.bbci.co.uk/p004t1hd.rss",
       "lang": "en",
       "badge": "EN • Eye Witness",
-      "topic": "world"
+      "topic": "world",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0kt82ds.jpg"
     },
     {
       "title": "Short History Of...",
@@ -430,15 +436,9 @@
       "feed": "https://feeds.ivoox.com/feed_fg_f1422773_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Heterodoxo",
-      "topic": "ideas"
-    },
-    {
-      "title": "WDR Zeitzeichen",
-      "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast",
-      "lang": "de",
-      "badge": "DE • WDR",
-      "topic": "history"
+      "topic": "ideas",
+      "artwork": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/51f5965588becfd259cdb82979b0205e.jpg"
     }
   ],
-  "totalShows": 50
+  "totalShows": 47
 }

@@ -68,28 +68,32 @@
       "feed": "https://changelog.com/podcast/feed",
       "lang": "en",
       "badge": "EN • Open Source",
-      "topic": "opensource"
+      "topic": "opensource",
+      "artwork": "https://cdn.changelog.com/static/images/podcasts/podcast-original-f16d0363067166f241d080ee2e2d4a28.png"
     },
     {
       "title": "Darknet Diaries",
       "feed": "https://feeds.megaphone.fm/darknetdiaries",
       "lang": "en",
       "badge": "EN • Security",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://f.prxu.org/7057/images/68ff605a-20f3-437f-9ba9-2d17316724b1/uploads_2F1562951997273-pdd2keiryql-99f75240ab90a579e25720d85d3057b2_2Fdarknet-diaries-rss.jpg"
     },
     {
       "title": "Lex Fridman Podcast",
       "feed": "https://lexfridman.com/feed/podcast/",
       "lang": "en",
       "badge": "EN • AI",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://lexfridman.com/wordpress/wp-content/uploads/powerpress/lex_fridman_podcast_cover_3000.jpg"
     },
     {
       "title": "Software Engineering Daily",
       "feed": "https://softwareengineeringdaily.com/feed/podcast/",
       "lang": "en",
       "badge": "EN • Dev",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://softwareengineeringdaily.com/wp-content/uploads/2026/07/sed_logo_2026.png"
     },
     {
       "title": "Hard Fork (NYT)",
@@ -104,21 +108,24 @@
       "feed": "https://feeds.megaphone.fm/vergecast",
       "lang": "en",
       "badge": "EN • Gadgets",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/e4c412e6-e1f0-11e8-9bde-83f9d376f059/image/fa367fa8b1b6ca01fc4b8c34d83ba4d8.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Practical AI (Changelog)",
       "feed": "https://changelog.com/practicalai/feed",
       "lang": "en",
       "badge": "EN • AI in Action",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://img.transistorcdn.com/WMlp2ug34XB6LDJ3-vnzti_-_y144LUlFW0Xzzn3fss/rs:fill:0:0:1/w:1400/h:1400/q:60/mb:500000/aHR0cHM6Ly9pbWct/dXBsb2FkLXByb2R1/Y3Rpb24udHJhbnNp/c3Rvci5mbS8wMTZi/ZWJmNWIwNDdmYTcw/NGJjMTExZjNjZmYy/M2ZjNS5wbmc.jpg"
     },
     {
       "title": "Latent Space (AI Engineering)",
       "feed": "https://api.substack.com/feed/podcast/1084089.rss",
       "lang": "en",
       "badge": "EN • LLMs",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/d4933544-aa8c-47f8-a092-ec3775a7abd9/podcast_artwork_20261021-241-xyrobd.jpg?t=1792609818"
     },
     {
       "title": "Waveform: The MKBHD Podcast",
@@ -133,14 +140,16 @@
       "feed": "https://atp.fm/episodes?format=rss",
       "lang": "en",
       "badge": "EN • Nerds",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://cdn.atp.fm/artwork"
     },
     {
       "title": "Decoder with Nilay Patel",
       "feed": "https://feeds.megaphone.fm/recodedecode",
       "lang": "en",
       "badge": "EN • Strategy",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/5c6a4f4a-e69c-11e8-8066-17a10182e4c8/image/893066b59c33b28520ea09510cc6a37e.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Machine Learning Street Talk",
@@ -163,7 +172,8 @@
       "feed": "https://twimlai.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Research",
-      "topic": "ai"
+      "topic": "ai",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/35230150-ee98-11eb-ad1a-b38cbabcd053/image/TWIML_AI_Podcast_Official_Cover_Art_1400px.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Smashing Security",
@@ -178,14 +188,16 @@
       "feed": "https://feeds.twit.tv/sn.xml",
       "lang": "en",
       "badge": "EN • Cryptography",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://elroy.twit.tv/sites/default/files/styles/twit_album_art_2048x2048/public/images/shows/security_now/album_art/audio/sn2022_albumart_standard_2400.jpg"
     },
     {
       "title": "Risky Business",
       "feed": "https://risky.biz/feeds/risky-business/",
       "lang": "en",
       "badge": "EN • InfoSec",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://risky.biz/static/img/rb-feed-main.png"
     },
     {
       "title": "Click Here",
@@ -200,7 +212,8 @@
       "feed": "https://feeds.acast.com/public/shows/cyber",
       "lang": "en",
       "badge": "EN • Hackers",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://assets.pippa.io/shows/61b79eac169562946fe952a8/show-cover.jpg"
     },
     {
       "title": "Command Line Heroes (Red Hat)",
@@ -215,28 +228,32 @@
       "feed": "https://talkpython.fm/episodes/rss",
       "lang": "en",
       "badge": "EN • Python",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"
     },
     {
       "title": "Python Bytes",
       "feed": "https://pythonbytes.fm/episodes/rss",
       "lang": "en",
       "badge": "EN • Python",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"
     },
     {
       "title": "JS Party (Changelog)",
       "feed": "https://changelog.com/jsparty/feed",
       "lang": "en",
       "badge": "EN • Web",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://cdn.changelog.com/uploads/covers/js-party-original.png?v=63725770332"
     },
     {
       "title": "Syntax - Tasty Web Development",
       "feed": "https://feed.syntax.fm/rss",
       "lang": "en",
       "badge": "EN • Fullstack",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/5197fe5a-42f7-11f0-affd-87d9985a1760/image/c86a54acd72683732c4773e25bf0ae14.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Front End Happy Hour",
@@ -251,7 +268,8 @@
       "feed": "https://rustacean-station.org/podcast.rss",
       "lang": "en",
       "badge": "EN • Rust",
-      "topic": "opensource"
+      "topic": "opensource",
+      "artwork": "https://rustacean-station.org/images/artwork.jpg"
     },
     {
       "title": "CoRecursive",
@@ -263,18 +281,11 @@
     },
     {
       "title": "Hanselminutes",
-      "feed": "https://hanselminutes.com/subscribe",
+      "feed": "https://feeds.simplecast.com/gvtxUiIf",
       "lang": "en",
       "badge": "EN • Fresh Tech",
-      "topic": "dev"
-    },
-    {
-      "title": "Spark (CBC Radio)",
-      "feed": "https://rss.buzzsprout.com/1537489.rss",
-      "lang": "en",
-      "badge": "EN • Society",
       "topic": "dev",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/69/c2/1a/69c21a18-338e-3481-065e-233961438278/mza_64879040991656861.jpg/100x100bb.jpg"
+      "artwork": "https://image.simplecastcdn.com/images/24832310-78fe-4898-91be-6db33696c4ba/5f3d9920-d9ed-4f6a-ba5d-77feba765649/3000x3000/1519419781artwork.jpg?aid=rss_feed"
     },
     {
       "title": "Logbuch:Netzpolitik",
@@ -297,18 +308,20 @@
       "feed": "https://cre.fm/feed/m4a",
       "lang": "de",
       "badge": "DE • Monolog",
-      "topic": "opensource"
+      "topic": "opensource",
+      "artwork": "https://media.metaebene.me/media/cre/cre-logo-3000x3000.jpg"
     },
     {
       "title": "heise show",
       "feed": "https://heiseshow.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • IT",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://images.podigee-cdn.net/0x,sofS33kVttxaryO1vvX0VCOCQ6SxCC63SxM5tH3HZJnw=/https://main.podigee-cdn.net/uploads/u13959/6cc6666f-8f07-4468-b14c-612691b0045b.jpg"
     },
     {
       "title": "c't uplink",
-      "feed": "https://www.heise.de/ct/uplink/ctuplinkvideohd.rss",
+      "feed": "https://ct-uplink.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Computer",
       "topic": "dev",
@@ -351,7 +364,8 @@
       "feed": "https://techcafe.fr/feed/podcast",
       "lang": "fr",
       "badge": "FR • Actualité",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://techcafe.fr/wp-content/plugins/powerpress/itunes_default.jpg"
     },
     {
       "title": "Mixx.io (Álex Barredo)",
@@ -374,14 +388,16 @@
       "feed": "https://feeds.eff.org/howtofixtheinternet",
       "lang": "en",
       "badge": "EN • Digital Rights",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://image.simplecastcdn.com/images/79a5e028-1e12-4f33-b9ec-e5c5d9d4d29f/557805f8-9e34-48c2-b386-ec07e3ada6a8/3000x3000/cropped_1793230581951.jpg?aid=rss_feed"
     },
     {
       "title": "Mozilla IRL Podcast",
       "feed": "https://feeds.simplecast.com/lP7owBq8",
       "lang": "en",
       "badge": "EN • Open Web",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://image.simplecastcdn.com/images/e54c9a6c-6b5b-4e70-a5b6-fb44ddc05621/9be04061-e117-4a41-9dc1-f5610e29e9a0/3000x3000/irl-201-1-20-1.jpg?aid=rss_feed"
     },
     {
       "title": "Eye on AI",
@@ -404,7 +420,8 @@
       "feed": "https://changelog.com/shipit/feed",
       "lang": "en",
       "badge": "EN • DevOps",
-      "topic": "dev"
+      "topic": "dev",
+      "artwork": "https://cdn.changelog.com/uploads/covers/ship-it-original.png?v=63787880447"
     },
     {
       "title": "Founder's Journal",
@@ -426,7 +443,8 @@
       "feed": "https://opensourcesecuritypodcast.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Hardening",
-      "topic": "privacy"
+      "topic": "privacy",
+      "artwork": "https://static.libsyn.com/p/assets/3/f/1/a/3f1a5cea3e17863e16c3140a3186d450/OSS-square-podcast-libsyn.png"
     },
     {
       "title": "The Cloudcast",
@@ -437,5 +455,5 @@
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/02/ec/61/02ec618f-bcec-460d-cd39-d8dac07e9b47/mza_17419159905175187871.jpg/100x100bb.jpg"
     }
   ],
-  "totalShows": 50
+  "totalShows": 49
 }

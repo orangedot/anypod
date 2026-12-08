@@ -683,9 +683,9 @@ async function refreshAllFeeds(options = {}) {
               updateStatusText();
             }
           }
-        } catch (_) {
+        } catch (err) {
           existingMeta.corsBlocked = true;
-          if (feedHostname) rememberNoCorsHost(feedHostname);
+          if (feedHostname) rememberNoCorsHost(feedHostname, err);
         }
 
         if (!directSuccess) {
@@ -722,26 +722,129 @@ async function refreshAllFeeds(options = {}) {
   }
 
   if (proxyQueue.length > 0) {
-    const proxyWorkers = Array(Math.min(CONCURRENCY, proxyQueue.length)).fill(0).map(async () => {
-      while (proxyQueue.length > 0) {
-        const rawUrl = proxyQueue.shift();
-        if (!rawUrl) continue;
-        const url = sanitizeFeedUrl(rawUrl);
-        activeFeedTitle = (state.feedMetadata[url] || state.feedMetadata[rawUrl] || {}).title || '';
-        updateStatusText();
-        try {
-          const res = await fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, { force: forceRefresh });
-          applyFetchedFeedResult(res);
-          // Yield briefly to keep mobile UI 60fps smooth between on-device XML parses
-          await new Promise(r => setTimeout(r, 0));
-        } catch (fetchErr) {
-          console.warn(`[Feeds] Failed to fetch feed ${url}:`, fetchErr.message);
-        }
-        completedFeeds++;
-        updateStatusText();
+    const rssProxyQueue = [];
+    const singleProxyQueue = [];
+    for (const rawUrl of proxyQueue) {
+      const clean = sanitizeFeedUrl(rawUrl);
+      const isYt = clean.includes('youtube.com') || clean.includes('youtu.be');
+      if (isYt) {
+        singleProxyQueue.push(rawUrl);
+      } else {
+        rssProxyQueue.push(rawUrl);
       }
-    });
-    await Promise.all(proxyWorkers);
+    }
+
+    if (rssProxyQueue.length > 1) {
+      const BATCH_SIZE = 8;
+      for (let i = 0; i < rssProxyQueue.length; i += BATCH_SIZE) {
+        const chunkRaw = rssProxyQueue.slice(i, i + BATCH_SIZE);
+        const chunkUrls = chunkRaw.map(u => sanitizeFeedUrl(u));
+        try {
+          const batchRes = await fetch('/api/feeds-batch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ urls: chunkUrls })
+          });
+          if (!batchRes.ok) {
+            singleProxyQueue.push(...chunkRaw);
+            continue;
+          }
+          const batchData = await batchRes.json();
+          const results = Array.isArray(batchData?.results) ? batchData.results : [];
+          let feedsMigrated = false;
+          for (let j = 0; j < chunkRaw.length; j++) {
+            const rawUrl = chunkRaw[j];
+            const url = chunkUrls[j];
+            const item = results.find(r => r && r.url === url);
+            const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
+            activeFeedTitle = existingMeta.title || '';
+            updateStatusText();
+            let batchSucceeded = false;
+            if (item && item.ok && item.body) {
+              const mockHeaders = new Headers();
+              if (item.etag) mockHeaders.set('etag', item.etag);
+              if (item.lastModified) mockHeaders.set('last-modified', item.lastModified);
+              const parsedClient = parsePodcastXmlClient(item.body, url, mockHeaders);
+              if (parsedClient && Array.isArray(parsedClient.episodes) && parsedClient.episodes.length > 0) {
+                const cadence = computeFeedCadenceAndTtl(parsedClient.episodes, existingMeta.syncStats);
+                updatedMetadata[url] = {
+                  title: parsedClient.title,
+                  artwork: parsedClient.artwork,
+                  episodesCount: parsedClient.episodesCount,
+                  description: parsedClient.description,
+                  isYouTubePlaylist: false,
+                  playlistId: null,
+                  nextToken: null,
+                  corsBlocked: true,
+                  lastFetchedAt: Date.now(),
+                  syncStats: {
+                    lastCheckedAt: Date.now(),
+                    lastNewEpisodeAt: Date.now(),
+                    detectedCadenceHours: cadence.cadenceHours,
+                    adaptiveTtlMs: cadence.adaptiveTtlMs,
+                    classification: cadence.classification,
+                    etag: parsedClient.etag || existingMeta.syncStats?.etag || null,
+                    lastModified: parsedClient.lastModified || existingMeta.syncStats?.lastModified || null,
+                    unchangedCount: 0
+                  }
+                };
+                if (rawUrl !== url) {
+                  const feedIdx = state.feeds.indexOf(rawUrl);
+                  if (feedIdx !== -1) {
+                    if (state.feeds.includes(url)) {
+                      state.feeds.splice(feedIdx, 1);
+                    } else {
+                      state.feeds[feedIdx] = url;
+                    }
+                    feedsMigrated = true;
+                  }
+                  delete updatedMetadata[rawUrl];
+                }
+                incomingEpisodes.push(...parsedClient.episodes);
+                applyFetchedFeedResult(parsedClient);
+                batchSucceeded = true;
+              }
+            }
+            if (!batchSucceeded) {
+              singleProxyQueue.push(rawUrl);
+            } else {
+              completedFeeds++;
+              updateStatusText();
+            }
+          }
+          if (feedsMigrated && typeof saveFeedsToStorage === 'function') {
+            saveFeedsToStorage();
+          }
+          await new Promise(r => setTimeout(r, 0));
+        } catch (_) {
+          singleProxyQueue.push(...chunkRaw);
+        }
+      }
+    } else if (rssProxyQueue.length === 1) {
+      singleProxyQueue.push(rssProxyQueue[0]);
+    }
+
+    if (singleProxyQueue.length > 0) {
+      const proxyWorkers = Array(Math.min(CONCURRENCY, singleProxyQueue.length)).fill(0).map(async () => {
+        while (singleProxyQueue.length > 0) {
+          const rawUrl = singleProxyQueue.shift();
+          if (!rawUrl) continue;
+          const url = sanitizeFeedUrl(rawUrl);
+          activeFeedTitle = (state.feedMetadata[url] || state.feedMetadata[rawUrl] || {}).title || '';
+          updateStatusText();
+          try {
+            const res = await fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, { force: forceRefresh });
+            applyFetchedFeedResult(res);
+            await new Promise(r => setTimeout(r, 0));
+          } catch (fetchErr) {
+            console.warn(`[Feeds] Failed to fetch feed ${url}:`, fetchErr.message);
+          }
+          completedFeeds++;
+          updateStatusText();
+        }
+      });
+      await Promise.all(proxyWorkers);
+    }
   }
 
   // Cancel any pending throttled render
@@ -787,7 +890,7 @@ async function refreshAllFeeds(options = {}) {
 
   if (
     typeof loadPlaybackPositionsFromD1 === 'function' &&
-    (state.sessionToken || (typeof document !== 'undefined' && document.cookie.includes('podcast_session='))) &&
+    (state.sessionToken || storage.getItem('anypod_has_session') === '1') &&
     (Date.now() - (state._lastPositionSyncTime || 0) > 10 * 60 * 1000)
   ) {
     loadPlaybackPositionsFromD1({ delta: true });
@@ -819,6 +922,8 @@ function sanitizeFeedUrl(rawUrl) {
 
 const KNOWN_NO_CORS_HOSTS = new Set([
   'feeds.npr.org',
+  'podcasts.files.bbci.co.uk',
+  'feeds.megaphone.fm',
   'deutschlandfunk.de',
   'www.deutschlandfunk.de',
   'deutschlandfunkkultur.de',
@@ -861,20 +966,44 @@ const KNOWN_NO_CORS_HOSTS = new Set([
   'detektor.fm'
 ]);
 
-function getCachedNoCorsHosts() {
+const NO_CORS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function readNoCorsHostMap() {
+  const now = Date.now();
+  const map = {};
   try {
     const raw = storage.getItem('anypod_no_cors_hosts_v1');
-    if (raw) return new Set(JSON.parse(raw));
+    if (!raw) return map;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      parsed.forEach((h) => {
+        if (typeof h === 'string' && h) map[h] = now + NO_CORS_CACHE_TTL_MS;
+      });
+      return map;
+    }
+    if (parsed && typeof parsed === 'object') {
+      for (const [host, exp] of Object.entries(parsed)) {
+        if (host && typeof exp === 'number' && exp > now) {
+          map[host] = exp;
+        }
+      }
+    }
   } catch (_) {}
-  return new Set();
+  return map;
 }
 
-function rememberNoCorsHost(hostname) {
+function getCachedNoCorsHosts() {
+  return new Set(Object.keys(readNoCorsHostMap()));
+}
+
+function rememberNoCorsHost(hostname, err = null) {
   if (!hostname) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) return;
   try {
-    const current = getCachedNoCorsHosts();
-    current.add(hostname);
-    storage.setItem('anypod_no_cors_hosts_v1', JSON.stringify([...current]));
+    const current = readNoCorsHostMap();
+    current[hostname] = Date.now() + NO_CORS_CACHE_TTL_MS;
+    storage.setItem('anypod_no_cors_hosts_v1', JSON.stringify(current));
   } catch (_) {}
 }
 
@@ -930,10 +1059,10 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
             usedDirectCors = true;
           }
         }
-      } catch (_) {
+      } catch (err) {
         // Direct fetch failed (likely CORS header missing on upstream podcast host) — remember this!
         existingMeta.corsBlocked = true;
-        if (feedHostname) rememberNoCorsHost(feedHostname);
+        if (feedHostname) rememberNoCorsHost(feedHostname, err);
       }
     }
 
@@ -1990,20 +2119,74 @@ function buildUnifiedSearchResultCard(item) {
     </div>
   `;
 
-  // 1. More menu toggle
+  // 1. More menu toggle & dropdown item handlers
   const moreBtn = card.querySelector('.btn-more-ep');
   const moreDropdown = card.querySelector('.ep-more-dropdown');
   if (moreBtn && moreDropdown) {
     moreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = !moreDropdown.classList.contains('hidden');
-      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(card);
+      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(moreDropdown);
       if (isOpen) {
         moreDropdown.classList.add('hidden');
         moreBtn.setAttribute('aria-expanded', 'false');
       } else {
         moreDropdown.classList.remove('hidden');
         moreBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+
+  const favMenuBtn = card.querySelector('.ep-more-dropdown .btn-fav-ep');
+  if (favMenuBtn) {
+    favMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus();
+      if (epItem && typeof toggleFavoriteEpisode === 'function') {
+        toggleFavoriteEpisode(epItem);
+        const favNow = isEpisodeFavorited(guid);
+        favMenuBtn.classList.toggle('is-favorited', favNow);
+        const iconEl = favMenuBtn.querySelector('.ep-more-item-icon');
+        const labelEl = favMenuBtn.querySelector('.ep-more-item-label');
+        if (iconEl) iconEl.innerHTML = favNow ? CARD_ICONS.HEART_FILLED : CARD_ICONS.HEART;
+        if (labelEl) labelEl.textContent = favNow ? 'Favorited' : 'Favorite';
+      } else if (isPodcastShow) {
+        showToast(typeof t === 'function' ? t('toast.explore_to_fav', { title: titleText }) : `Open "${titleText}" to favorite episodes`);
+      }
+    });
+  }
+
+  const shareMenuBtn = card.querySelector('.ep-more-dropdown .btn-share-ep');
+  if (shareMenuBtn) {
+    shareMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus();
+      if (epItem && typeof shareEpisode === 'function') {
+        shareEpisode(epItem);
+      } else if (typeof shareEpisode === 'function') {
+        shareEpisode({ title: titleText, podcastTitle: authorText || titleText, link: item.feedUrl || window.location.href });
+      }
+    });
+  }
+
+  const subMenuBtn = card.querySelector('.ep-more-dropdown .btn-sub-dir');
+  if (subMenuBtn && isPodcastShow) {
+    subMenuBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus();
+      if (state.feeds.includes(item.feedUrl)) {
+        promptRemoveFeed(item.feedUrl);
+      } else {
+        await addFeed(item.feedUrl, titleText, artworkUrl);
+        subMenuBtn.classList.add('subscribed');
+        const labelEl = subMenuBtn.querySelector('.ep-more-item-label');
+        if (labelEl) labelEl.textContent = typeof t === 'function' ? t('card.unsubscribe') : 'Unsubscribe';
+        const markBtnEl = card.querySelector('.btn-mark-played');
+        if (markBtnEl) {
+          markBtnEl.innerHTML = CARD_ICONS.CHECK_FILLED;
+          markBtnEl.classList.add('is-completed');
+        }
+        showToast(typeof t === 'function' ? t('toast.followed', { title: titleText }) : `Subscribed to ${titleText}!`);
       }
     });
   }
@@ -2042,7 +2225,7 @@ function buildUnifiedSearchResultCard(item) {
           queueBtn.classList.remove('is-queued');
           showToast(typeof t === 'function' ? t('toast.removed_queue') : 'Removed from Up Next');
         } else {
-          addToQueue(epItem);
+          toggleEpisodeQueue(epItem);
           queueBtn.innerHTML = CARD_ICONS.QUEUE_ADDED;
           queueBtn.classList.add('is-queued');
           showToast(typeof t === 'function' ? t('toast.added_queue') : 'Added to Up Next queue');
@@ -2070,7 +2253,7 @@ function buildUnifiedSearchResultCard(item) {
           showToast(typeof t === 'function' ? t('toast.followed', { title: titleText }) : `Subscribed to ${titleText}!`);
         }
       } else if (isYt && epItem) {
-        toggleFavorite(epItem);
+        toggleFavoriteEpisode(epItem);
         const favNow = isEpisodeFavorited(guid);
         markBtn.innerHTML = favNow ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK;
         markBtn.classList.toggle('is-completed', favNow);
@@ -2370,7 +2553,7 @@ function renderNextDirectoryBatch(container) {
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = !moreDropdown.classList.contains('hidden');
-        if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(card);
+        if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(moreDropdown);
         if (isOpen) {
           moreDropdown.classList.add('hidden');
           moreBtn.setAttribute('aria-expanded', 'false');
@@ -2484,7 +2667,11 @@ function ensureContinueShelfResizeObserver() {
   } else {
     _continueResizeObserver = true;
   }
-  window.addEventListener('resize', checkResize);
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(checkResize, 150);
+  }, { passive: true });
 }
 
 function renderContinueShelf() {
@@ -3023,8 +3210,9 @@ function analyzeTasteProfile(currentState, force = false) {
     return _cachedTasteProfile;
   }
 
+  const uniqueTopics = Array.from(new Set(Object.values(DISCOVER_AI_TOPICS)));
   const topicScores = {};
-  Object.keys(DISCOVER_AI_TOPICS).forEach(k => { topicScores[k] = 0; });
+  uniqueTopics.forEach(topic => { topicScores[topic.key] = 0; });
 
   let totalEngagedEps = 0;
   let totalDurationSec = 0;
@@ -3035,7 +3223,7 @@ function analyzeTasteProfile(currentState, force = false) {
     const meta = feedMeta[fUrl] || {};
     const textCorpus = `${meta.title || ''} ${meta.description || ''} ${meta.author || ''}`.toLowerCase();
     
-    Object.values(DISCOVER_AI_TOPICS).forEach(topic => {
+    uniqueTopics.forEach(topic => {
       let matchCount = 0;
       topic.keywords.forEach(kw => {
         if (textCorpus.includes(kw)) matchCount += 1.5;
@@ -3076,7 +3264,7 @@ function analyzeTasteProfile(currentState, force = false) {
     }
 
     const epText = `${ep.title || ''} ${ep.podcastTitle || ''} ${ep.description || ''}`.toLowerCase();
-    Object.values(DISCOVER_AI_TOPICS).forEach(topic => {
+    uniqueTopics.forEach(topic => {
       let matched = false;
       for (const kw of topic.keywords) {
         if (epText.includes(kw)) {
@@ -3374,8 +3562,17 @@ let _trendingFetchPromise = null;
 
 function fetchTrendingCommunityShows() {
   if (_trendingFetchPromise) return _trendingFetchPromise;
-  _trendingFetchPromise = fetch('/api/trending')
-    .then(r => (r.ok ? r.json() : { shows: [] }))
+  const cdnBase = (typeof getPublicCdnUrl === 'function')
+    ? getPublicCdnUrl()
+    : (typeof window !== 'undefined' && typeof window.getPublicCdnUrl === 'function' ? window.getPublicCdnUrl() : '');
+  const fetchFromFallback = () => fetch('/api/trending').then(r => (r.ok ? r.json() : { shows: [] }));
+  const loadTrending = cdnBase
+    ? fetch(`${cdnBase}/trending.json`)
+        .then(r => (r.ok ? r.json() : fetchFromFallback()))
+        .catch(() => fetchFromFallback())
+    : fetchFromFallback();
+
+  _trendingFetchPromise = loadTrending
     .then(data => {
       const list = Array.isArray(data?.shows) ? data.shows : [];
       _trendingCommunityShows = list.filter(s => s && s.feedUrl);
@@ -3499,9 +3696,18 @@ function buildDiscoverRecentFeedCard(url) {
     // Explicit <itunes:block> Guard: prevent private/subscriber-only feed from being surfaced in shared discovery
     return null;
   }
-  const curatedItem = (typeof CURATED_SCIENCE_FEEDS !== 'undefined')
+  let curatedItem = (typeof CURATED_SCIENCE_FEEDS !== 'undefined')
     ? CURATED_SCIENCE_FEEDS.find(c => c.feed === url)
     : null;
+  if (!curatedItem && typeof CURATED_CATEGORIES !== 'undefined') {
+    for (const cat of CURATED_CATEGORIES) {
+      const match = (cat.featured || []).find(f => f.feed === url);
+      if (match) {
+        curatedItem = match;
+        break;
+      }
+    }
+  }
   const isSubbed = state.feeds && state.feeds.includes(url);
   const title = meta.title || curatedItem?.title || url;
   const art = meta.artwork || curatedItem?.artwork || (_curatedArtworkCache && _curatedArtworkCache[url]) || FALLBACK_ARTWORK;
@@ -3513,8 +3719,8 @@ function buildDiscoverRecentFeedCard(url) {
   const rawDesc = meta.description || curatedItem?.description || '';
   const plainDesc = rawDesc.replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
 
-  const allForFeed = (state.allEpisodes || [])
-    .filter(e => e.feedUrl === url)
+  const allForFeed = getEpisodesByFeed(url)
+    .slice()
     .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
   const inProgressEps = allForFeed.filter(ep => {
@@ -3563,7 +3769,7 @@ function buildDiscoverRecentFeedCard(url) {
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">${isEpPlaying ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>' : '<polygon points="5 3 19 12 5 21 5 3"></polygon>'}</svg>
                 </button>
                 <span class="recent-ep-title">${escapeHtml(ep.title)}</span>
-                ${durStr ? `<span class="recent-ep-duration">${durStr}</span>` : ''}
+                ${durStr ? `<span class="recent-ep-duration">${escapeHtml(durStr)}</span>` : ''}
               </div>
             `;
           }).join('')}
@@ -3633,7 +3839,7 @@ function buildDiscoverRecentFeedCard(url) {
     moreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = !moreDropdown.classList.contains('hidden');
-      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(card);
+      if (typeof closeAllCardMoreMenus === 'function') closeAllCardMoreMenus(moreDropdown);
       if (isOpen) {
         moreDropdown.classList.add('hidden');
         moreBtn.setAttribute('aria-expanded', 'false');
@@ -3703,8 +3909,105 @@ function buildDiscoverRecentFeedCard(url) {
 let _currentCatalogCategory = null;
 let _currentCatalogData = null;
 const _catalogCache = {};
+const _langCatalogCache = {};
+const _langCatalogPending = {};
+let _currentCatalogLangFilter = 'all';
 
-async function openCategoryCatalogModal(categoryKey) {
+function getActiveUiLanguage() {
+  return (typeof AnypodI18n !== 'undefined' && typeof AnypodI18n.getLanguage === 'function')
+    ? (AnypodI18n.getLanguage() || 'en').toLowerCase()
+    : 'en';
+}
+
+async function loadLanguageCatalog(lang) {
+  if (!lang || lang === 'en') return null;
+  if (_langCatalogCache[lang]) return _langCatalogCache[lang];
+  if (_langCatalogPending[lang]) return _langCatalogPending[lang];
+  _langCatalogPending[lang] = fetch(`/catalogs/lang/${encodeURIComponent(lang)}.json`)
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.shows)) {
+        _langCatalogCache[lang] = data;
+        return data;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      delete _langCatalogPending[lang];
+    });
+  return _langCatalogPending[lang];
+}
+
+function mergeCatalogWithLanguagePack(catData, categoryKey, langPack) {
+  if (!catData || !Array.isArray(catData.shows)) return catData;
+  if (!langPack || !Array.isArray(langPack.shows)) return catData;
+  const extraShows = langPack.shows.filter(s => s && s.category === categoryKey && s.feed);
+  if (extraShows.length === 0) return catData;
+  const seen = new Set(catData.shows.map(s => s.feed));
+  const merged = [...catData.shows];
+  for (const s of extraShows) {
+    if (!seen.has(s.feed)) {
+      seen.add(s.feed);
+      merged.push(s);
+    }
+  }
+  return { ...catData, shows: merged, totalShows: merged.length };
+}
+
+function renderCatalogLangPills(shows) {
+  if (!elements.catalogSubtopicsRow || !elements.catalogSubtopicsRow.parentElement) return;
+  let langRow = document.getElementById('catalog-lang-row');
+  if (!langRow) {
+    langRow = document.createElement('div');
+    langRow.className = 'catalog-subtopics-row';
+    langRow.id = 'catalog-lang-row';
+    langRow.style.marginTop = '0.35rem';
+    elements.catalogSubtopicsRow.parentElement.insertBefore(langRow, elements.catalogSubtopicsRow.nextSibling);
+  }
+  langRow.innerHTML = '';
+  _currentCatalogLangFilter = 'all';
+
+  const activeLang = getActiveUiLanguage();
+  const langsSet = new Set();
+  for (const s of (shows || [])) {
+    if (s && s.lang) langsSet.add(String(s.lang).toLowerCase());
+  }
+  if (langsSet.size <= 1) {
+    langRow.classList.add('hidden');
+    return;
+  }
+  langRow.classList.remove('hidden');
+
+  const orderedLangs = [];
+  if (activeLang !== 'en' && langsSet.has(activeLang)) {
+    orderedLangs.push(activeLang);
+    langsSet.delete(activeLang);
+  }
+  if (langsSet.has('en')) {
+    orderedLangs.push('en');
+    langsSet.delete('en');
+  }
+  orderedLangs.push(...[...langsSet].sort());
+
+  const pills = [{ id: 'all', label: 'All' }, ...orderedLangs.map(code => ({ id: code, label: code.toUpperCase() }))];
+  pills.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `catalog-topic-pill ${idx === 0 ? 'active' : ''}`;
+    btn.dataset.lang = p.id;
+    btn.textContent = p.label;
+    btn.addEventListener('click', () => {
+      langRow.querySelectorAll('.catalog-topic-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      _currentCatalogLangFilter = p.id;
+      filterAndRenderCatalogShows();
+    });
+    langRow.appendChild(btn);
+  });
+}
+
+async function openCategoryCatalogModal(categoryKey, options = {}) {
   if (!elements.catalogModal) return;
   _currentCatalogCategory = categoryKey;
 
@@ -3715,7 +4018,7 @@ async function openCategoryCatalogModal(categoryKey) {
   const catTitleKey = `discover.cat_title_${categoryKey}`;
   const catTitle = (catMeta && typeof t === 'function' && t(catTitleKey) !== catTitleKey) ? t(catTitleKey) : (catMeta?.title || 'Curated Catalog');
   const title = catMeta ? `${catMeta.emoji} ${catTitle}` : catTitle;
-  if (elements.catalogModalTitle) elements.catalogModalTitle.innerHTML = title;
+  if (elements.catalogModalTitle) elements.catalogModalTitle.textContent = title;
   if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.loading') : 'Loading...';
   if (elements.catalogSearchInput) elements.catalogSearchInput.value = '';
   if (elements.btnClearCatalogSearch) elements.btnClearCatalogSearch.classList.add('hidden');
@@ -3759,12 +4062,19 @@ async function openCategoryCatalogModal(categoryKey) {
 
   // Open modal
   elements.catalogModal.classList.remove('hidden');
-  window.history.pushState({ modal: 'catalog', category: categoryKey }, '', window.location.hash);
+  if (!options?.skipHistoryPush) {
+    const cur = typeof _currentView === 'function' ? _currentView() : { tab: 'discover', feedUrl: null };
+    window.history.pushState({ modal: 'catalog', category: categoryKey, tab: cur.tab, feedUrl: cur.feedUrl }, '', window.location.hash);
+  }
+
+  const activeLang = getActiveUiLanguage();
 
   // Check in-memory cache
   if (_catalogCache[categoryKey]) {
-    _currentCatalogData = _catalogCache[categoryKey];
+    const langPack = activeLang !== 'en' ? await loadLanguageCatalog(activeLang) : null;
+    _currentCatalogData = mergeCatalogWithLanguagePack(_catalogCache[categoryKey], categoryKey, langPack);
     if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.shows_count', { n: _currentCatalogData.shows.length }) : `${_currentCatalogData.shows.length} shows`;
+    renderCatalogLangPills(_currentCatalogData.shows);
     filterAndRenderCatalogShows();
     return;
   }
@@ -3778,12 +4088,16 @@ async function openCategoryCatalogModal(categoryKey) {
   }
 
   try {
-    const res = await fetch(`/catalogs/${categoryKey}.json`);
+    const [res, langPack] = await Promise.all([
+      fetch(`/catalogs/${categoryKey}.json`),
+      activeLang !== 'en' ? loadLanguageCatalog(activeLang) : Promise.resolve(null)
+    ]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     _catalogCache[categoryKey] = data;
-    _currentCatalogData = data;
-    if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.shows_count', { n: data.shows.length }) : `${data.shows.length} shows`;
+    _currentCatalogData = mergeCatalogWithLanguagePack(data, categoryKey, langPack);
+    if (elements.catalogModalCount) elements.catalogModalCount.textContent = typeof t === 'function' ? t('catalog.shows_count', { n: _currentCatalogData.shows.length }) : `${_currentCatalogData.shows.length} shows`;
+    renderCatalogLangPills(_currentCatalogData.shows);
     filterAndRenderCatalogShows();
   } catch (err) {
     console.error('Failed to load catalog:', err);
@@ -3807,6 +4121,9 @@ function filterAndRenderCatalogShows() {
   const filtered = shows.filter(show => {
     if (activeTopic !== 'all' && show.topic !== activeTopic) {
       return false;
+    }
+    if (_currentCatalogLangFilter && _currentCatalogLangFilter !== 'all') {
+      if ((show.lang || 'en').toLowerCase() !== _currentCatalogLangFilter) return false;
     }
     if (searchQuery) {
       const text = `${show.title} ${show.badge || ''} ${show.description || ''} ${show.lang || ''}`.toLowerCase();
@@ -4020,10 +4337,73 @@ function updateDiscoverFollowButtons(wrap) {
   });
 }
 
+function buildLanguageDiscoverShelf(langPack) {
+  const shelf = document.createElement('section');
+  shelf.className = 'discover-shelf';
+  shelf.id = `shelf-lang-${langPack.lang}`;
+  shelf.dataset.lang = langPack.lang;
+
+  shelf.innerHTML = `
+    <div class="discover-shelf-header">
+      <div class="discover-shelf-title-wrap">
+        <h3 class="discover-shelf-title">
+          <span>Popular in ${escapeHtml(langPack.label || langPack.lang.toUpperCase())}</span>
+        </h3>
+      </div>
+      <div class="discover-shelf-actions">
+        <div class="discover-shelf-scroll-controls">
+          <button type="button" class="btn-shelf-scroll btn-shelf-scroll-left" data-target="shelf-track-lang-${langPack.lang}" aria-label="Scroll left" title="Scroll left">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="btn-shelf-scroll btn-shelf-scroll-right" data-target="shelf-track-lang-${langPack.lang}" aria-label="Scroll right" title="Scroll right">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="discover-shelf-track" id="shelf-track-lang-${langPack.lang}"></div>
+  `;
+
+  const track = shelf.querySelector('.discover-shelf-track');
+  (langPack.shows || []).forEach((show, idx) => {
+    const card = buildDiscoverShowCard(show, show.badge || langPack.label || show.lang?.toUpperCase() || '', idx < 2 ? 0 : 2);
+    card.classList.add('discover-shelf-card');
+    track.appendChild(card);
+  });
+
+  shelf.querySelectorAll('.btn-shelf-scroll').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const isLeft = btn.classList.contains('btn-shelf-scroll-left');
+      track.scrollBy({ left: isLeft ? -300 : 300, behavior: 'smooth' });
+    });
+  });
+
+  return shelf;
+}
+
 function renderDiscoverShelves() {
   const container = document.createElement('div');
   container.className = 'discover-shelves-container';
   container.id = 'discover-shelves-container';
+
+  const activeLang = getActiveUiLanguage();
+  if (activeLang !== 'en') {
+    if (_langCatalogCache[activeLang] && (_langCatalogCache[activeLang].shows || []).length > 0) {
+      container.appendChild(buildLanguageDiscoverShelf(_langCatalogCache[activeLang]));
+    } else {
+      loadLanguageCatalog(activeLang).then((pack) => {
+        if (pack && (pack.shows || []).length > 0 && container.isConnected && !container.querySelector(`#shelf-lang-${activeLang}`)) {
+          const langShelf = buildLanguageDiscoverShelf(pack);
+          container.insertBefore(langShelf, container.firstChild);
+          if (typeof loadCuratedArtworks === 'function') {
+            loadCuratedArtworks(langShelf);
+          }
+        }
+      });
+    }
+  }
 
   const categories = (typeof CURATED_CATEGORIES !== 'undefined') ? CURATED_CATEGORIES : [];
   categories.forEach((cat, catIdx) => {
@@ -4440,6 +4820,19 @@ function renderDiscover(forceRebuild = false) {
 let emptySearchDebounceTimer = null;
 
 function wireEmptyStateEvents(targetRoot = document) {
+  const normalizeUrl = (str) => {
+    let u = str.trim();
+    if ((u.startsWith('www.') || u.includes('youtube.com/') || u.includes('youtu.be/')) && !u.startsWith('http://') && !u.startsWith('https://')) {
+      u = 'https://' + u;
+    }
+    return u;
+  };
+
+  const isDirectUrl = (str) => {
+    const u = str.trim().toLowerCase();
+    return u.startsWith('http://') || u.startsWith('https://') || u.startsWith('www.') || u.includes('youtube.com/') || u.includes('youtu.be/');
+  };
+
   const quickForm = targetRoot.querySelector('#empty-quick-form');
   const quickInput = targetRoot.querySelector('#empty-quick-input');
   const quickSubmit = targetRoot.querySelector('#btn-empty-quick-submit');
@@ -4499,19 +4892,6 @@ function wireEmptyStateEvents(targetRoot = document) {
   }
 
   if (quickInput && quickForm) {
-    const normalizeUrl = (str) => {
-      let u = str.trim();
-      if ((u.startsWith('www.') || u.includes('youtube.com/') || u.includes('youtu.be/')) && !u.startsWith('http://') && !u.startsWith('https://')) {
-        u = 'https://' + u;
-      }
-      return u;
-    };
-
-    const isDirectUrl = (str) => {
-      const u = str.trim().toLowerCase();
-      return u.startsWith('http://') || u.startsWith('https://') || u.startsWith('www.') || u.includes('youtube.com/') || u.includes('youtu.be/');
-    };
-
     quickInput.addEventListener('input', () => {
       const raw = quickInput.value.trim();
       if (clearSearchBtn) {
@@ -4774,17 +5154,29 @@ function wireEmptyStateEvents(targetRoot = document) {
 
   wireDiscoverCards(targetRoot);
 
-  // Lazy-hydrate off-screen shelves 3-8 when approaching viewport
   const lazyShelves = targetRoot.querySelectorAll('.discover-shelf[data-lazy-cards="true"]');
+  if (renderDiscover._shelfObserver) {
+    renderDiscover._shelfObserver.disconnect();
+    renderDiscover._shelfObserver = null;
+  }
   if (lazyShelves.length > 0) {
     if ('IntersectionObserver' in window) {
+      let remaining = lazyShelves.length;
       const shelfObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           shelfObserver.unobserve(entry.target);
+          remaining--;
           hydrateLazyShelf(entry.target);
+          if (remaining <= 0) {
+            shelfObserver.disconnect();
+            if (renderDiscover._shelfObserver === shelfObserver) {
+              renderDiscover._shelfObserver = null;
+            }
+          }
         });
       }, { rootMargin: '400px 0px' });
+      renderDiscover._shelfObserver = shelfObserver;
       lazyShelves.forEach(s => shelfObserver.observe(s));
     } else {
       lazyShelves.forEach(hydrateLazyShelf);

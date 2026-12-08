@@ -68,14 +68,16 @@
       "feed": "https://www.thisamericanlife.org/podcast/rss.xml",
       "lang": "en",
       "badge": "EN • Stories",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://thisamericanlife.org/sites/all/themes/thislife/img/tal-logo-3000x3000.png"
     },
     {
       "title": "Heavyweight",
       "feed": "https://feeds.megaphone.fm/heavyweight",
       "lang": "en",
       "badge": "EN • Stories",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://www.omnycontent.com/d/programs/e73c998e-6e60-432f-8610-ae210140c5b1/afbd76b8-eff2-442a-b938-b28e0126edad/image.jpg?t=1753291848&size=Large"
     },
     {
       "title": "Hidden Brain",
@@ -90,14 +92,16 @@
       "feed": "https://philosophizethis.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Philosophy",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://static.libsyn.com/p/assets/1/d/9/4/1d946f34af4d1ee6/logo1.jpg"
     },
     {
       "title": "Invisibilia (NPR)",
       "feed": "https://feeds.npr.org/510307/podcast.xml",
       "lang": "en",
       "badge": "EN • Mind",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://media.npr.org/assets/img/2022/09/23/invisibilia_tile_npr-network-01_sq-94a8b38d9f7ae17255b5ea034778b45ddf5d6f6a.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "The Moth",
@@ -125,7 +129,7 @@
     },
     {
       "title": "Death, Sex & Money",
-      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:256108956/sounds.rss",
+      "feed": "https://feeds.acast.com/public/shows/69655a401f21449d6dda7edc",
       "lang": "en",
       "badge": "EN • Intimacy",
       "topic": "culture",
@@ -144,14 +148,16 @@
       "feed": "https://feeds.npr.org/510312/podcast.xml",
       "lang": "en",
       "badge": "EN • Identity",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://media.npr.org/assets/img/2022/09/22/code-switch_tile_npr-network-01_sq-d238b5cbd3882f82ea3253c4facbe1f6fc9a78a1.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "Rough Translation (NPR)",
       "feed": "https://feeds.npr.org/510324/podcast.xml",
       "lang": "en",
       "badge": "EN • World Culture",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://media.npr.org/assets/img/2023/10/10/rough-translation-evergreen-new_tile_npr-network-03_sq-c05d75665535eebde94d3bac52f28da456180713.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "The Anthropocene Reviewed",
@@ -166,7 +172,8 @@
       "feed": "https://feeds.npr.org/510298/podcast.xml",
       "lang": "en",
       "badge": "EN • Big Ideas",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://media.npr.org/assets/img/2022/09/23/ted-radio-hour_tile_npr-network-01_sq-3ca507bd2dfa5c26d7db5b41c2b981b24a8789fa.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "Revisionist History",
@@ -181,21 +188,24 @@
       "feed": "https://feeds.megaphone.fm/unexplainable",
       "lang": "en",
       "badge": "EN • Mystery",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/bf04a680-6afe-11eb-a86a-3f07259749a3/image/d510ec950f9a501094c11003381fcedc.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "You're Wrong About",
       "feed": "https://feeds.buzzsprout.com/1112270.rss",
       "lang": "en",
       "badge": "EN • Mythbusting",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/7c89be04-85d2-11f1-b73e-47ae81d6a5e3/image/f1d082c8478a9381824151009fd9098c.jpeg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Maintenance Phase",
       "feed": "https://feeds.buzzsprout.com/1411126.rss",
       "lang": "en",
       "badge": "EN • Wellness",
-      "topic": "culture"
+      "topic": "culture",
+      "artwork": "https://storage.buzzsprout.com/fec61jabs16rwgkpgcrqwe7puh43?.jpg"
     },
     {
       "title": "Normal Gossip",
@@ -282,11 +292,12 @@
       "feed": "https://partiallyexaminedlife.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Thought",
-      "topic": "philosophy"
+      "topic": "philosophy",
+      "artwork": "https://static.libsyn.com/p/assets/4/8/4/c/484cbe56ea2bd154/PartiallyExaminedLifeLogo_3000x3000.jpeg"
     },
     {
       "title": "Making Sense (Sam Harris)",
-      "feed": "https://feeds.soundcloud.com/users/soundcloud:users:302666176/sounds.rss",
+      "feed": "https://wakingup.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Consciousness",
       "topic": "philosophy",
@@ -297,7 +308,8 @@
       "feed": "https://dailymeditation.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Mindfulness",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://static.libsyn.com/p/assets/5/0/0/e/500ee093094f114d/DMPICONLOGO.png"
     },
     {
       "title": "99% Invisible",
@@ -328,7 +340,8 @@
       "feed": "https://hotelmatze.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Gespräche",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://images.podigee-cdn.net/0x,sFeeS30LY6yEO44oRHDY5c0JukOCBg3tOx9MBuNEyHm4=/https://main.podigee-cdn.net/uploads/u58014/7a70eef1-8d14-4346-942a-d4c1d4a1d345.jpg"
     },
     {
       "title": "Alles gesagt? (ZEIT)",
@@ -343,7 +356,8 @@
       "feed": "https://betreutesfuehlen.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Gefühle",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://images.podigee-cdn.net/0x,s6KvqFckjTEQFDvyaqzsPVtmfsX0kTmW4RuQPdx6DkQI=/https://main.podigee-cdn.net/uploads/u8836/2c40b90b-2793-48a4-a939-bc4cdd268a9c.jpg"
     },
     {
       "title": "Zeit Verbrechen",
@@ -390,14 +404,16 @@
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10077.xml",
       "lang": "fr",
       "badge": "FR • Vrai",
-      "topic": "stories"
+      "topic": "stories",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2023/09/21a14c9c-9577-4f39-8ce5-822feb694c11/1400x1400_sc_rf_omm_0000000659_ite.jpg"
     },
     {
       "title": "Émotions (Louie Media)",
       "feed": "https://feeds.acast.com/public/shows/emotions",
       "lang": "fr",
       "badge": "FR • Ressenti",
-      "topic": "psychology"
+      "topic": "psychology",
+      "artwork": "https://assets.pippa.io/shows/6166bd6b86d7b1034720b5c2/1693813960645-c13796b4f590602495f5a2e7544c9999.jpeg"
     },
     {
       "title": "Deforme Semanal Ideal Total",

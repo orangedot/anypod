@@ -202,8 +202,13 @@ body .list-toolbar .bottom-action-dock {
 
 /* Progress bar only belongs to the "Continue listening" shelf. The timeline stays clean:
    scrolling alone activates an episode, no scrubber needed on every card. */
-#timeline-list .ep-progress-track,
-#timeline-list .episode-progress-track {
+#timeline-list .episode-card:not(.playing) .ep-progress-track,
+#timeline-list .episode-card:not(.playing) .episode-progress-track {
+  display: none !important;
+}
+
+.shelf-grid .episode-card:not(.playing) .ep-progress-track,
+.shelf-grid .episode-card:not(.playing) .episode-progress-track {
   display: none !important;
 }
 
@@ -290,7 +295,7 @@ body .list-toolbar .bottom-action-dock {
 /* ── 6 · Waveform, focus, skeletons ─────────────────────────────────────── */
 /* Quieter scrubber: neutral base, accent only on the played portion */
 .waveform-timeline-wrap {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .waveform-progress-overlay {
@@ -303,8 +308,12 @@ body .list-toolbar .bottom-action-dock {
 }
 
 button:focus:not(:focus-visible),
+.chip-filter:focus:not(:focus-visible),
+.nav-tab:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
 .user-status-pill:focus:not(:focus-visible) {
   outline: none;
+  box-shadow: none;
 }
 
 .visually-hidden {
@@ -370,6 +379,10 @@ button:focus:not(:focus-visible),
    Phones/tablets (≤1024px): the bar is anchored to the bottom edge, full width,
    not floating and not stacked under the header tabs. Desktop keeps it inline. */
 @media (max-width: 1024px) {
+  body {
+    min-height: 100dvh;
+  }
+
   .list-toolbar {
     position: static;
     padding: 0.2rem 0.3rem;
@@ -397,14 +410,40 @@ button:focus:not(:focus-visible),
     box-sizing: border-box;
   }
 
-  /* Same offsets as the original floating dock: mini-player vs. expanded big player */
+  @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+    body .list-toolbar .bottom-action-dock,
+    [data-theme="dark"] body .list-toolbar .bottom-action-dock {
+      background: rgba(22, 22, 24, 0.82);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    [data-theme="light"] body .list-toolbar .bottom-action-dock {
+      background: rgba(232, 234, 237, 0.84);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) body .list-toolbar .bottom-action-dock {
+        background: rgba(232, 234, 237, 0.84);
+      }
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    body .list-toolbar .bottom-action-dock {
+      background: var(--bg-dark) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+
   body.has-active-episode.has-mini-player .list-toolbar .bottom-action-dock {
-    bottom: calc(var(--player-offset, 55px) + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: var(--player-offset, 55px) !important;
     z-index: 120;
   }
 
   body.has-active-episode:not(.has-mini-player) .list-toolbar .bottom-action-dock {
-    bottom: calc(var(--player-offset, 170px) + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: var(--player-offset, 170px) !important;
     z-index: 120;
   }
 

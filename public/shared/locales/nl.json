@@ -363,5 +363,12 @@
   "add.search_placeholder": "zoek podcastnaam of onderwerp...",
   "add.search_btn": "zoeken",
   "add.rss_label": "of plak directe rss-feed-url",
-  "add.rss_btn": "url toevoegen"
+  "add.rss_btn": "url toevoegen",
+  "queue.now_playing": "nu aan het spelen",
+  "queue.up_next": "Hierna ({n})",
+  "queue.clear_all": "alles wissen",
+  "queue.autoplay_next": "Automatisch hierna",
+  "queue.play_now": "Nu afspelen",
+  "queue.remove": "Verwijderen uit wachtrij",
+  "queue.drag_reorder": "Sleep om te ordenen"
 }

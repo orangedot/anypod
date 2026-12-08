@@ -22,7 +22,7 @@ export function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
-export async function getUserFromRequest(request, env) {
+export async function getUserFromRequest(request, env, waitUntil = null) {
   if (!env || !env.DB) return null;
 
   const candidateTokens = [];
@@ -40,7 +40,7 @@ export async function getUserFromRequest(request, env) {
     const cookiePairs = cookieHeader.split(';');
     for (const pair of cookiePairs) {
       const [k, ...v] = pair.trim().split('=');
-      if (k === 'podcast_session' || k === 'sessionid') {
+      if (k === 'anypod_session' || k === 'podcast_session' || k === 'sessionid') {
         const val = v.join('=').trim();
         if (val && !candidateTokens.includes(val)) {
           candidateTokens.push(val);
@@ -78,7 +78,7 @@ export async function getUserFromRequest(request, env) {
       let row = null;
       try {
         row = await env.DB.prepare(
-          'SELECT u.id, u.email, u.listener_plan, u.listener_plan_until, u.studio_plan, s.session_hash, s.expires_at FROM user_sessions s JOIN users u ON s.user_id = u.id WHERE s.session_hash = ? AND s.expires_at > ?'
+          'SELECT u.id, u.email, u.listener_plan, u.listener_plan_until, u.studio_plan, u.last_active_at, u.warned_30d_at, u.warned_50d_at, s.session_hash, s.expires_at FROM user_sessions s JOIN users u ON s.user_id = u.id WHERE s.session_hash = ? AND s.expires_at > ?'
         ).bind(sessionHash, now).first();
       } catch (_) {
         row = await env.DB.prepare(
@@ -88,20 +88,25 @@ export async function getUserFromRequest(request, env) {
 
       // Constant-time comparison prevents timing side-channel attacks
       if (row && row.session_hash && timingSafeEqual(row.session_hash, sessionHash)) {
-        // Sliding 30-day session renewal (throttled to write at most once every 10 days)
         if (row.expires_at && row.expires_at < now + 20 * 24 * 60 * 60) {
           const renewedExpiresAt = now + 30 * 24 * 60 * 60;
-          env.DB.prepare('UPDATE user_sessions SET expires_at = ? WHERE session_hash = ?')
+          const renewPromise = env.DB.prepare('UPDATE user_sessions SET expires_at = ? WHERE session_hash = ?')
             .bind(renewedExpiresAt, sessionHash)
             .run()
             .catch(() => {});
+          if (typeof waitUntil === 'function') {
+            waitUntil(renewPromise);
+          }
         }
         return {
           id: row.id,
           email: row.email,
           listener_plan: row.listener_plan || 'free',
           listener_plan_until: row.listener_plan_until || null,
-          studio_plan: row.studio_plan || 'free'
+          studio_plan: row.studio_plan || 'free',
+          last_active_at: row.last_active_at || null,
+          warned_30d_at: row.warned_30d_at || null,
+          warned_50d_at: row.warned_50d_at || null
         };
       }
     } catch (_) {
@@ -111,22 +116,38 @@ export async function getUserFromRequest(request, env) {
   return null;
 }
 
+export function touchUserActivity(db, user, waitUntil = null) {
+  if (!db || !user || !user.id) return;
+  const now = Math.floor(Date.now() / 1000);
+  const isStale = !user.last_active_at || (now - Number(user.last_active_at) > 3600);
+  const hasWarning = Boolean(user.warned_30d_at || user.warned_50d_at);
+  if (!isStale && !hasWarning) return;
+  const p = db.prepare('UPDATE users SET last_active_at = unixepoch(), warned_30d_at = NULL, warned_50d_at = NULL WHERE id = ?')
+    .bind(user.id)
+    .run()
+    .catch(() => {});
+  if (typeof waitUntil === 'function') {
+    waitUntil(p);
+  }
+}
+
 export function isListenerPro(user) {
   if (!user) return false;
-  const email = (user.email || '').toLowerCase().trim();
-  const normalizedEmail = email.replace(/\./g, '');
-  if (
-    normalizedEmail === 'steffenklaue@gmailcom' ||
-    email.includes('steffen.klaue@gmail.com') ||
-    email.includes('steffenklaue@gmail.com')
-  ) {
-    return true;
-  }
   if (user.listener_plan === 'pro') {
     if (!user.listener_plan_until) return true;
     return user.listener_plan_until > Math.floor(Date.now() / 1000);
   }
   return false;
+}
+
+export async function hashGuidSha256(guid) {
+  const normalized = String(guid || '').trim();
+  if (!normalized || typeof crypto === 'undefined' || !crypto.subtle) return '';
+  const bytes = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
 
 export function isValidExternalUrl(urlString) {
@@ -138,7 +159,7 @@ export function isValidExternalUrl(urlString) {
     if (parsed.username || parsed.password) {
       return false;
     }
-    const host = parsed.hostname.toLowerCase();
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
     if (
       !host ||
       host === 'localhost' ||
@@ -176,7 +197,6 @@ export function isValidExternalUrl(urlString) {
       if (octets[0] >= 224) return false; // Multicast & reserved
     }
 
-    // Filter IPv6 loopbacks, link-local, unique-local, multicast, IPv4-mapped & IPv4-compatible addresses
     if (host.startsWith('[') && host.endsWith(']')) {
       const ipv6 = host.slice(1, -1).split('%')[0].toLowerCase();
       if (
@@ -189,7 +209,12 @@ export function isValidExternalUrl(urlString) {
         ipv6.startsWith('fc') ||
         ipv6.startsWith('fd') ||
         ipv6.startsWith('ff') ||
+        ipv6.startsWith('64:ff9b:') ||
+        ipv6.startsWith('0064:ff9b:') ||
+        ipv6.startsWith('100::') ||
+        ipv6.startsWith('0100:0000:') ||
         ipv6.includes('::ffff:') ||
+        /^0*:0*:0*:0*:0*:ffff:/i.test(ipv6) ||
         /^::[0-9a-f.:]+$/i.test(ipv6)
       ) {
         return false;
@@ -209,16 +234,140 @@ export function isValidExternalUrl(urlString) {
   }
 }
 
+export class PayloadTooLargeError extends Error {
+  constructor(message = 'Payload exceeds size limit') {
+    super(message);
+    this.name = 'PayloadTooLargeError';
+    this.status = 413;
+  }
+}
+
+export async function readBodyWithByteLimit(message, maxBytes) {
+  const rawContentLength = message?.headers?.get ? message.headers.get('content-length') : null;
+  if (rawContentLength !== null && rawContentLength !== '') {
+    const contentLength = Number(rawContentLength);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      try { await message.body?.cancel(); } catch (_) {}
+      throw new PayloadTooLargeError(`Payload exceeds ${maxBytes} byte limit`);
+    }
+  }
+  if (!message?.body || typeof message.body.getReader !== 'function') {
+    const ab = await message.arrayBuffer();
+    if (ab.byteLength > maxBytes) {
+      throw new PayloadTooLargeError(`Payload exceeds ${maxBytes} byte limit`);
+    }
+    return new Uint8Array(ab);
+  }
+  const reader = message.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch (_) {}
+        throw new PayloadTooLargeError(`Payload exceeds ${maxBytes} byte limit`);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+  const out = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+export async function readTextWithByteLimit(message, maxBytes) {
+  const bytes = await readBodyWithByteLimit(message, maxBytes);
+  return new TextDecoder().decode(bytes);
+}
+
+export function extractYtInitialData(html) {
+  if (!html) return null;
+  const marker = 'ytInitialData';
+  const markerIdx = html.indexOf(marker);
+  if (markerIdx === -1) return null;
+
+  const equalIdx = html.indexOf('=', markerIdx + marker.length);
+  if (equalIdx === -1 || equalIdx - markerIdx > 20) return null;
+
+  const jsonStart = html.indexOf('{', equalIdx);
+  if (jsonStart === -1 || jsonStart - equalIdx > 10) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = jsonStart; i < html.length; i++) {
+    const char = html[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (char === '\\') {
+      escape = true;
+      continue;
+    }
+    if (char === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (char === '{') depth++;
+      else if (char === '}') {
+        depth--;
+        if (depth === 0) {
+          try {
+            return JSON.parse(html.slice(jsonStart, i + 1));
+          } catch (_) {
+            return null;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+export function withSafeProxyHeaders(headers, contentType) {
+  const out = headers instanceof Headers ? headers : new Headers(headers || {});
+  if (contentType) {
+    out.set('Content-Type', contentType);
+  }
+  out.set('X-Content-Type-Options', 'nosniff');
+  out.set('Content-Security-Policy', "default-src 'none'; sandbox");
+  return out;
+}
+
 export async function safeExternalFetch(urlString, options = {}, maxRedirects = 5) {
   let currentUrl = urlString;
   const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+  let currentHeaders = options.headers ? new Headers(options.headers) : null;
+  const initialOrigin = (() => {
+    try { return new URL(urlString).origin; } catch (_) { return ''; }
+  })();
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
     if (!isValidExternalUrl(currentUrl)) {
       throw new Error('Disallowed external URL');
     }
 
-    const res = await fetch(currentUrl, { ...options, redirect: 'manual' });
+    const fetchOpts = { ...options, redirect: 'manual' };
+    if (currentHeaders) {
+      fetchOpts.headers = currentHeaders;
+    }
+    if (!fetchOpts.signal && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      fetchOpts.signal = AbortSignal.timeout(10000);
+    }
+
+    const res = await fetch(currentUrl, fetchOpts);
     if (!redirectStatuses.has(res.status)) {
       return res;
     }
@@ -228,7 +377,17 @@ export async function safeExternalFetch(urlString, options = {}, maxRedirects = 
       return res;
     }
 
-    currentUrl = new URL(location, currentUrl).toString();
+    try { await res.body?.cancel(); } catch (_) {}
+
+    const nextUrl = new URL(location, currentUrl).toString();
+    try {
+      if (currentHeaders && new URL(nextUrl).origin !== initialOrigin) {
+        currentHeaders.delete('authorization');
+        currentHeaders.delete('cookie');
+        currentHeaders.delete('x-session-token');
+      }
+    } catch (_) {}
+    currentUrl = nextUrl;
   }
 
   throw new Error('Too many upstream redirects');
@@ -243,6 +402,60 @@ export function getCookieDomainAttr(request) {
     }
   } catch (_) {}
   return '';
+}
+
+const ALLOWED_AUTH_HOSTS = new Set([
+  'anypod.org',
+  'www.anypod.org',
+  'studio.anypod.org',
+  'dj.anypod.org',
+  'sets.anypod.org'
+]);
+
+export function isLocalDevRequest(request) {
+  try {
+    if (request.headers.get('cf-ray')) return false;
+    const host = new URL(request.url).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1';
+  } catch (_) {
+    return false;
+  }
+}
+
+export function isAllowedAuthOrigin(originStr, allowLocalDev = false) {
+  if (!originStr || typeof originStr !== 'string') return false;
+  try {
+    const u = new URL(originStr);
+    const host = u.hostname.toLowerCase();
+    if (ALLOWED_AUTH_HOSTS.has(host)) {
+      return u.protocol === 'https:';
+    }
+    if (allowLocalDev && (host === 'localhost' || host === '127.0.0.1')) {
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function isCrossSiteCookieRequest(request) {
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase().trim();
+  if (secFetchSite === 'cross-site') {
+    return true;
+  }
+  const originHeader = request.headers.get('Origin');
+  if (originHeader && !isAllowedAuthOrigin(originHeader, isLocalDevRequest(request))) {
+    return true;
+  }
+  return false;
+}
+
+export function withNoStoreHeaders(headers) {
+  const out = headers instanceof Headers ? headers : new Headers(headers || {});
+  out.set('Cache-Control', 'no-store');
+  out.set('Pragma', 'no-cache');
+  return out;
 }
 
 export function getCorsHeaders(request, allowedMethods = 'GET, POST, OPTIONS') {

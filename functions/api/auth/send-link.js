@@ -1,25 +1,27 @@
-import { hashToken, getCorsHeaders, normalizeEmail } from '../utils.js';
+import {
+  hashToken,
+  getCorsHeaders,
+  normalizeEmail,
+  isLocalDevRequest,
+  isAllowedAuthOrigin,
+  withNoStoreHeaders
+} from '../utils.js';
 
-function isLocalDevRequest(request) {
-  try {
-    const host = new URL(request.url).hostname.toLowerCase();
-    return host === 'localhost' || host === '127.0.0.1';
-  } catch (_) {
-    return false;
-  }
-}
+const IP_RATE_LIMIT_MAX = 30;
+const RATE_WINDOW_SECONDS = 600;
 
 export async function onRequest(context) {
   const { request, env } = context;
-  const corsHeaders = getCorsHeaders(request, 'POST, OPTIONS');
+  const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
+  const baseHeaders = withNoStoreHeaders(getCorsHeaders(request, 'POST, OPTIONS'));
 
   if (request.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders, status: 204 });
+    return new Response(null, { headers: baseHeaders, status: 204 });
   }
 
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      headers: corsHeaders,
+      headers: baseHeaders,
       status: 405
     });
   }
@@ -31,7 +33,7 @@ export async function onRequest(context) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!rawEmail || rawEmail.length > 120 || !emailRegex.test(rawEmail)) {
       return new Response(JSON.stringify({ error: 'Valid email address required.' }), {
-        headers: corsHeaders,
+        headers: baseHeaders,
         status: 400
       });
     }
@@ -41,118 +43,112 @@ export async function onRequest(context) {
 
     const db = env.DB;
     if (!db) {
-      return new Response(JSON.stringify({ error: 'Database binding unconfigured' }), {
-        headers: corsHeaders,
+      return new Response(JSON.stringify({ error: 'Service temporarily unavailable.' }), {
+        headers: baseHeaders,
         status: 500
+      });
+    }
+
+    const clientIp = (request.headers.get('CF-Connecting-IP') || 'unknown').trim();
+    const rateSalt = env.RATE_LIMIT_SALT || env.RESEND_API_KEY || 'anypod-auth-rate-limit';
+    const ipHash = await hashToken(`${rateSalt}:${clientIp}`);
+
+    const ipAttempts = await db.prepare(
+      'SELECT COUNT(*) as count FROM auth_rate_limits WHERE ip_hash = ? AND created_at > (unixepoch() - ?)'
+    ).bind(ipHash, RATE_WINDOW_SECONDS).first('count');
+
+    if (Number(ipAttempts) >= IP_RATE_LIMIT_MAX) {
+      return new Response(JSON.stringify({ error: 'Too many login attempts. Please wait a few minutes before trying again.' }), {
+        headers: baseHeaders,
+        status: 429
       });
     }
 
     const existingUser = await db.prepare('SELECT id, email FROM users WHERE email = ? OR email = ?').bind(normalizedEmail, email).first();
     const recentPendingAttempts = await db.prepare(
-      'SELECT COUNT(*) as count FROM pending_auth_tokens WHERE email = ? AND created_at > (unixepoch() - 600)'
-    ).bind(normalizedEmail).first('count');
-    if (Number(recentPendingAttempts) >= 5) {
+      'SELECT COUNT(*) as count FROM pending_auth_tokens WHERE email = ? AND created_at > (unixepoch() - ?)'
+    ).bind(normalizedEmail, RATE_WINDOW_SECONDS).first('count');
+
+    let recentAuthAttempts = 0;
+    if (existingUser) {
+      recentAuthAttempts = await db.prepare(
+        'SELECT COUNT(*) as count FROM auth_tokens WHERE user_id = ? AND created_at > (unixepoch() - ?)'
+      ).bind(existingUser.id, RATE_WINDOW_SECONDS).first('count');
+    }
+
+    if (Number(recentPendingAttempts) >= 5 || Number(recentAuthAttempts) >= 5) {
       return new Response(JSON.stringify({ error: 'Too many login attempts. Please wait a few minutes before trying again.' }), {
-        headers: corsHeaders,
+        headers: baseHeaders,
         status: 429
       });
-    }
-    if (existingUser) {
-      const recentAuthAttempts = await db.prepare(
-        'SELECT COUNT(*) as count FROM auth_tokens WHERE user_id = ? AND created_at > (unixepoch() - 600)'
-      ).bind(existingUser.id).first('count');
-      if (Number(recentAuthAttempts) >= 5) {
-        return new Response(JSON.stringify({ error: 'Too many login attempts. Please wait a few minutes before trying again.' }), {
-          headers: corsHeaders,
-          status: 429
-        });
-      }
-    } else {
-      const recentPendingSignups = await db.prepare(
-        'SELECT COUNT(DISTINCT email) as count FROM pending_auth_tokens WHERE created_at > (unixepoch() - 600)'
-      ).first('count');
-      if (Number(recentPendingSignups) >= 30) {
-        return new Response(JSON.stringify({ error: 'Registration rate limit reached. Please wait a few minutes before trying again.' }), {
-          headers: corsHeaders,
-          status: 429
-        });
-      }
     }
 
     const tokenBuffer = new Uint8Array(32);
     crypto.getRandomValues(tokenBuffer);
     const rawToken = Array.from(tokenBuffer).map(b => b.toString(16).padStart(2, '0')).join('');
     const tokenHash = await hashToken(rawToken);
-
     const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
 
-    function isAllowedOrigin(originStr) {
-      if (!originStr || typeof originStr !== 'string') return false;
-      try {
-        const u = new URL(originStr);
-        const host = u.hostname.toLowerCase();
-        if (host === 'anypod.org' || host.endsWith('.anypod.org')) {
-          return u.protocol === 'https:' || u.protocol === 'http:';
-        }
-        if (host === 'localhost' || host === '127.0.0.1') {
-          return true;
-        }
-        return false;
-      } catch (_) {
-        return false;
-      }
-    }
-
+    const isLocalDev = isLocalDevRequest(request);
     let appUrl = '';
-    if (body && body.origin && isAllowedOrigin(body.origin)) {
-      appUrl = new URL(body.origin).origin;
-    }
-    if (!appUrl) {
-      const originHeader = request.headers.get('Origin');
-      if (originHeader && isAllowedOrigin(originHeader)) {
-        appUrl = originHeader;
-      }
+    const originHeader = request.headers.get('Origin');
+    if (originHeader && isAllowedAuthOrigin(originHeader, isLocalDev)) {
+      appUrl = new URL(originHeader).origin;
     }
     if (!appUrl) {
       const referer = request.headers.get('Referer');
-      if (referer && isAllowedOrigin(referer)) {
+      if (referer && isAllowedAuthOrigin(referer, isLocalDev)) {
         appUrl = new URL(referer).origin;
       }
     }
     if (!appUrl) {
       try {
         const reqOrigin = new URL(request.url).origin;
-        if (isAllowedOrigin(reqOrigin)) {
+        if (isAllowedAuthOrigin(reqOrigin, isLocalDev)) {
           appUrl = reqOrigin;
         }
-      } catch (e) {}
+      } catch (_) {}
     }
-    if (!appUrl || appUrl === 'null') {
-      appUrl = env.APP_URL || 'https://anypod.org';
+    if (!appUrl && body && body.origin && isAllowedAuthOrigin(body.origin, isLocalDev)) {
+      appUrl = new URL(body.origin).origin;
+    }
+    if (!appUrl && env.APP_URL && isAllowedAuthOrigin(env.APP_URL, isLocalDev)) {
+      appUrl = new URL(env.APP_URL).origin;
+    }
+    if (!appUrl) {
+      appUrl = 'https://anypod.org';
     }
     appUrl = appUrl.replace(/\/$/, '');
 
     const fromEmail = env.FROM_EMAIL || 'onboarding@resend.dev';
     const verifyUrl = `${appUrl}/auth/verify/?token=${rawToken}`;
 
+    await db.batch([
+      db.prepare('INSERT INTO auth_rate_limits (ip_hash, created_at) VALUES (?, unixepoch())').bind(ipHash),
+      db.prepare('INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)').bind(tokenHash, normalizedEmail, expiresAt)
+    ]);
+
+    if (waitUntil) {
+      waitUntil(
+        db.prepare('DELETE FROM auth_rate_limits WHERE created_at <= (unixepoch() - ?)').bind(RATE_WINDOW_SECONDS).run().catch(() => {})
+      );
+    }
+
     const resendKey = env.RESEND_API_KEY;
-    const isLocalDev = isLocalDevRequest(request);
     if (!resendKey) {
       if (isLocalDev) {
-        await db.prepare(
-          'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
-        ).bind(tokenHash, normalizedEmail, expiresAt).run();
         return new Response(JSON.stringify({
           success: true,
           devNotice: 'No RESEND_API_KEY configured. Click link below to sign in locally:',
           verifyUrl
         }), {
-          headers: corsHeaders,
+          headers: baseHeaders,
           status: 200
         });
       }
+      await db.prepare('DELETE FROM pending_auth_tokens WHERE token_hash = ?').bind(tokenHash).run().catch(() => {});
       return new Response(JSON.stringify({ error: 'Email login service temporarily unavailable.' }), {
-        headers: corsHeaders,
+        headers: baseHeaders,
         status: 503
       });
     }
@@ -189,35 +185,33 @@ export async function onRequest(context) {
     });
 
     if (!resendRes.ok) {
-      const errText = await resendRes.text();
+      const errText = await resendRes.text().catch(() => '');
+      console.error('[auth/send-link] Resend failure:', resendRes.status, errText);
       if (isLocalDev) {
-        await db.prepare(
-          'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
-        ).bind(tokenHash, normalizedEmail, expiresAt).run();
         return new Response(JSON.stringify({
           success: true,
           sandboxNotice: 'Local Dev Sandbox Mode:',
           verifyUrl
         }), {
-          headers: corsHeaders,
+          headers: baseHeaders,
           status: 200
         });
       }
-      throw new Error(`Resend email delivery failed (${resendRes.status}): ${errText}`);
+      await db.prepare('DELETE FROM pending_auth_tokens WHERE token_hash = ?').bind(tokenHash).run().catch(() => {});
+      return new Response(JSON.stringify({ error: 'Email delivery failed' }), {
+        headers: baseHeaders,
+        status: 502
+      });
     }
 
-    await db.prepare(
-      'INSERT INTO pending_auth_tokens (token_hash, email, expires_at, used) VALUES (?, ?, ?, 0)'
-    ).bind(tokenHash, normalizedEmail, expiresAt).run();
-
     return new Response(JSON.stringify({ success: true }), {
-      headers: corsHeaders,
+      headers: baseHeaders,
       status: 200
     });
-
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      headers: corsHeaders,
+    console.error('[auth/send-link] Internal error:', err);
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      headers: baseHeaders,
       status: 500
     });
   }

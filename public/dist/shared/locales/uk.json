@@ -363,5 +363,12 @@
   "add.search_placeholder": "пошук назви подкасту чи теми...",
   "add.search_btn": "шукати",
   "add.rss_label": "або вставте прямий url rss-стрічки",
-  "add.rss_btn": "додати url"
+  "add.rss_btn": "додати url",
+  "queue.now_playing": "зараз грає",
+  "queue.up_next": "Далі ({n})",
+  "queue.clear_all": "очистити все",
+  "queue.autoplay_next": "Автовідтворення далі",
+  "queue.play_now": "Відтворити зараз",
+  "queue.remove": "Видалити з черги",
+  "queue.drag_reorder": "Перетягніть для сортування"
 }

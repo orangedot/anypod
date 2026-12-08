@@ -1,17 +1,17 @@
-import { hashToken, getCookieDomainAttr, getCorsHeaders, normalizeEmail } from '../utils.js';
-import { verifyToken } from '../verifyToken.js';
+import { hashToken, getCookieDomainAttr, getCorsHeaders, normalizeEmail, withNoStoreHeaders } from '../utils.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
-  const corsHeaders = getCorsHeaders(request, 'POST, OPTIONS');
+  const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
+  const baseHeaders = withNoStoreHeaders(getCorsHeaders(request, 'POST, OPTIONS'));
 
   if (request.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders, status: 204 });
+    return new Response(null, { headers: baseHeaders, status: 204 });
   }
 
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      headers: corsHeaders,
+      headers: baseHeaders,
       status: 405
     });
   }
@@ -22,15 +22,15 @@ export async function onRequest(context) {
 
     if (!token) {
       return new Response(JSON.stringify({ error: 'Token is required' }), {
-        headers: corsHeaders,
+        headers: baseHeaders,
         status: 400
       });
     }
 
     const db = env.DB;
     if (!db) {
-      return new Response(JSON.stringify({ error: 'Database binding unconfigured' }), {
-        headers: corsHeaders,
+      return new Response(JSON.stringify({ error: 'Service temporarily unavailable.' }), {
+        headers: baseHeaders,
         status: 500
       });
     }
@@ -46,21 +46,6 @@ export async function onRequest(context) {
 
     if (pendingUpdateResult.results && pendingUpdateResult.results.length > 0) {
       pendingEmail = pendingUpdateResult.results[0].email;
-    } else {
-      const existingPending = await db.prepare(
-        'SELECT email, token_hash, used, expires_at FROM pending_auth_tokens WHERE token_hash = ? AND used = 0'
-      ).bind(tokenHash).first();
-
-      if (existingPending && Number(existingPending.used) === 0 && existingPending.token_hash && (await verifyToken(token, existingPending.token_hash))) {
-        if (existingPending.expires_at > Math.floor(Date.now() / 1000)) {
-          const markPendingUsed = await db.prepare(
-            'UPDATE pending_auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0'
-          ).bind(tokenHash).run();
-          if (markPendingUsed?.meta?.changes === undefined || markPendingUsed.meta.changes > 0) {
-            pendingEmail = existingPending.email;
-          }
-        }
-      }
     }
 
     if (pendingEmail) {
@@ -87,56 +72,52 @@ export async function onRequest(context) {
 
       if (updateResult.results && updateResult.results.length > 0) {
         userId = updateResult.results[0].user_id;
-      } else {
-        const existingToken = await db.prepare(
-          'SELECT user_id, token_hash, used, expires_at FROM auth_tokens WHERE token_hash = ? AND used = 0'
-        ).bind(tokenHash).first();
-
-        if (existingToken && Number(existingToken.used) === 0 && existingToken.token_hash && (await verifyToken(token, existingToken.token_hash))) {
-          if (existingToken.expires_at > Math.floor(Date.now() / 1000)) {
-            const markUsed = await db.prepare(
-              'UPDATE auth_tokens SET used = 1 WHERE token_hash = ? AND used = 0'
-            ).bind(tokenHash).run();
-            if (markUsed?.meta?.changes === undefined || markUsed.meta.changes > 0) {
-              userId = existingToken.user_id;
-            }
-          }
-        }
       }
     }
 
     if (!userId) {
       return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
-        headers: corsHeaders,
+        headers: baseHeaders,
         status: 401
       });
     }
-
-    db.prepare('UPDATE users SET last_active_at = unixepoch(), warned_30d_at = NULL, warned_50d_at = NULL WHERE id = ?').bind(userId).run().catch(() => {});
 
     const sessionBuffer = new Uint8Array(32);
     crypto.getRandomValues(sessionBuffer);
     const rawSessionToken = Array.from(sessionBuffer).map(b => b.toString(16).padStart(2, '0')).join('');
     const sessionHash = await hashToken(rawSessionToken);
-
     const sessionExpiresAt = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
 
-    await db.prepare(
-      'INSERT INTO user_sessions (session_hash, user_id, expires_at) VALUES (?, ?, ?)'
-    ).bind(sessionHash, userId, sessionExpiresAt).run();
+    await db.batch([
+      db.prepare('UPDATE users SET last_active_at = unixepoch(), warned_30d_at = NULL, warned_50d_at = NULL WHERE id = ?').bind(userId),
+      db.prepare('INSERT INTO user_sessions (session_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(sessionHash, userId, sessionExpiresAt)
+    ]);
+
+    if (waitUntil) {
+      const cleanupStmts = [
+        db.prepare('DELETE FROM auth_tokens WHERE user_id = ? AND (expires_at <= unixepoch() OR used = 1)').bind(userId)
+      ];
+      if (pendingEmail) {
+        const normEmail = normalizeEmail(pendingEmail);
+        cleanupStmts.push(
+          db.prepare('DELETE FROM pending_auth_tokens WHERE (email = ? OR email = ?) AND (expires_at <= unixepoch() OR used = 1)').bind(normEmail, pendingEmail)
+        );
+      }
+      waitUntil(db.batch(cleanupStmts).catch(() => {}));
+    }
 
     const domainAttr = getCookieDomainAttr(request);
-    const headers = new Headers(corsHeaders);
-    headers.set('Set-Cookie', `podcast_session=${rawSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax${domainAttr}; Max-Age=2592000`);
+    const headers = new Headers(baseHeaders);
+    headers.set('Set-Cookie', `anypod_session=${rawSessionToken}; Path=/; HttpOnly; Secure; SameSite=Lax${domainAttr}; Max-Age=2592000`);
 
     return new Response(JSON.stringify({ success: true, sessionToken: rawSessionToken }), {
       headers,
       status: 200
     });
-
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      headers: corsHeaders,
+    console.error('[auth/verify] Internal error:', err);
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      headers: baseHeaders,
       status: 500
     });
   }

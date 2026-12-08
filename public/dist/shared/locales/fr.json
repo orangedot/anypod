@@ -363,5 +363,12 @@
   "add.search_placeholder": "rechercher un podcast ou un thème...",
   "add.search_btn": "rechercher",
   "add.rss_label": "ou coller l’url directe du flux rss",
-  "add.rss_btn": "ajouter l’url"
+  "add.rss_btn": "ajouter l’url",
+  "queue.now_playing": "en cours",
+  "queue.up_next": "À suivre ({n})",
+  "queue.clear_all": "tout effacer",
+  "queue.autoplay_next": "Lecture auto suivante",
+  "queue.play_now": "Lire maintenant",
+  "queue.remove": "Retirer de la file",
+  "queue.drag_reorder": "Glisser pour réorganiser"
 }

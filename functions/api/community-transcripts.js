@@ -1,3 +1,5 @@
+import { hashGuidSha256 } from './utils.js';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const corsHeaders = {
@@ -149,6 +151,31 @@ export async function onRequest(context) {
           source = excluded.source,
           transcript_url = CASE WHEN excluded.transcript_url != '' THEN excluded.transcript_url ELSE transcript_url END
       `).bind(episodeGuid, feedUrl || '', dur, barsStr, segStr, transcriptUrl || '', src).run();
+
+      if (env && env.PUBLIC_CDN) {
+        const cdnPayload = JSON.stringify({
+          found: true,
+          guid: episodeGuid,
+          duration: dur,
+          bars: safeBars,
+          segments: safeSegments,
+          transcriptUrl: transcriptUrl || '',
+          source: src,
+          createdAt: Math.floor(Date.now() / 1000)
+        });
+        context.waitUntil((async () => {
+          try {
+            const guidHash = await hashGuidSha256(episodeGuid);
+            if (!guidHash) return;
+            await env.PUBLIC_CDN.put(`timelines/${guidHash}.json`, cdnPayload, {
+              httpMetadata: {
+                contentType: 'application/json; charset=utf-8',
+                cacheControl: 'public, max-age=300, stale-while-revalidate=86400'
+              }
+            });
+          } catch (_) {}
+        })());
+      }
 
       return new Response(JSON.stringify({ success: true, guid: episodeGuid }), {
         headers: corsHeaders,

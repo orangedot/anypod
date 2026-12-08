@@ -92,14 +92,16 @@
       "feed": "https://feeds.npr.org/510282/podcast.xml",
       "lang": "en",
       "badge": "EN • Pop Culture",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/29/ca/0b/29ca0bf1-aa5b-3da8-9be0-f357793116a7/mza_16337213754400532987.jpg/100x100bb.jpg"
     },
     {
       "title": "SmartLess",
       "feed": "https://rss.art19.com/smartless",
       "lang": "en",
       "badge": "EN • Comedy",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://image.simplecastcdn.com/images/8436e3c1-2479-4466-ac48-fa58259960bb/0156216b-cc03-4f2c-9fcc-03fd38a2f4e0/3000x3000/sxm-cover-smartless-r2025-3000x3000-final.jpg?aid=rss_feed"
     },
     {
       "title": "How Did This Get Made?",
@@ -130,21 +132,24 @@
       "feed": "https://feeds.megaphone.fm/the-rewatchables",
       "lang": "en",
       "badge": "EN • Classic Movies",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/99/63/f5/9963f58d-1bc5-9bed-b1bb-254711ab4d6b/mza_11356609841155522187.jpg/100x100bb.jpg"
     },
     {
       "title": "The Big Picture (The Ringer)",
       "feed": "https://feeds.megaphone.fm/the-big-picture",
       "lang": "en",
       "badge": "EN • Hollywood",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/c31ba87c-781a-11ea-821b-1fddd08f6464/image/2228f230a71927e99910b49d0e72d423.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Dissect (Spotify)",
       "feed": "https://feeds.megaphone.fm/dissect",
       "lang": "en",
       "badge": "EN • Album Analysis",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3778c73a-4c35-11e9-b965-ef58737e03d4/image/3e6b91b6035100f3480051314e607f1c.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Switched on Pop",
@@ -175,14 +180,16 @@
       "feed": "https://feeds.npr.org/510019/podcast.xml",
       "lang": "en",
       "badge": "EN • Discovery",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/3000x3000+0+0/resize/1400/quality/66/format/jpg/?url=http%3A%2F%2Fnpr-brightspot.s3.amazonaws.com%2Faf%2F5e%2Fcce9847a4c6293486671ce4e36c0%2Fnpr-music-podcast-feed-tile.png"
     },
     {
       "title": "Tiny Desk Concerts - Audio",
       "feed": "https://feeds.npr.org/510306/podcast.xml",
       "lang": "en",
       "badge": "EN • Live Sessions",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://media.npr.org/assets/img/2022/09/26/td-podcast-video_tile_npr-network-01_sq-8bdd10154238be15522bd79a2996c69f05a07c75.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "Tape Notes",
@@ -213,7 +220,8 @@
       "feed": "https://feeds.libsyn.com/39379/rss",
       "lang": "en",
       "badge": "EN • Interviews",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://static.libsyn.com/p/assets/f/7/3/5/f7358181fb10fc21"
     },
     {
       "title": "Office Ladies",
@@ -236,14 +244,16 @@
       "feed": "https://feeds.npr.org/344098539/podcast.xml",
       "lang": "en",
       "badge": "EN • News Quiz",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://media.npr.org/assets/img/2022/09/23/waitwait-don-t-tell-me_tile_npr-network-01_sq-c912ab84bb59df0c4eb2af72886c763ce97f3e3d.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "Judge John Hodgman",
-      "feed": "https://feeds.feedburner.com/todayinthepast",
+      "feed": "https://feeds.simplecast.com/q8x9cVws",
       "lang": "en",
       "badge": "EN • Petty Court",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://image.simplecastcdn.com/images/a653f249-c3f5-443b-8b70-791322de51f0/e017ab47-203a-462a-af11-8462b2ee78ea/3000x3000/jjho-apple-podcast-logo.jpg?aid=rss_feed"
     },
     {
       "title": "My Brother, My Brother and Me",
@@ -255,7 +265,7 @@
     },
     {
       "title": "LeVar Burton Reads",
-      "feed": "http://itstreaming.apple.com/podcasts/filmmaker/standalone/reading_rainbow.xml",
+      "feed": "https://feeds.simplecast.com/LDNgBXht",
       "lang": "en",
       "badge": "EN • Fiction",
       "topic": "pop",
@@ -282,21 +292,24 @@
       "feed": "https://podcasts.files.bbci.co.uk/b006qnmr.rss",
       "lang": "en",
       "badge": "EN • Archive",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0ly9gkf.jpg"
     },
     {
       "title": "Soul Music (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/b008mj7p.rss",
       "lang": "en",
       "badge": "EN • Emotion",
-      "topic": "music"
+      "topic": "music",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/dc/3d/65/dc3d653d-576f-8e81-51ad-b649530954be/mza_16951113418466861190.jpg/100x100bb.jpg"
     },
     {
       "title": "Books and Authors (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/p02nrsfl.rss",
       "lang": "en",
       "badge": "EN • Literature",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0l91p2t.jpg"
     },
     {
       "title": "Slate Culture Gabfest",
@@ -335,7 +348,8 @@
       "feed": "https://baywatch-berlin.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Quatsch",
-      "topic": "comedy"
+      "topic": "comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/33/68/db/3368dbfd-8fb2-7d4e-f842-5821ebb6b6aa/mza_9517713184253614948.jpg/100x100bb.jpg"
     },
     {
       "title": "Das Podcast Ufo",
@@ -382,7 +396,8 @@
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10080.xml",
       "lang": "fr",
       "badge": "FR • Cinéma",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2023/07/c0cf9bb0-0175-4079-9a9f-9ce0995d6f0c/1400x1400_sc_rf_omm_0000006008_ite.jpg"
     },
     {
       "title": "Todopoderosos",
@@ -397,21 +412,24 @@
       "feed": "https://feeds.ivoox.com/feed_fg_f1424117_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Películas",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://static-1.ivoox.com/canales/d/9/2/b/d92ba2a23ef77814866f5b7fbb774849_XXL.jpg"
     },
     {
       "title": "Campamento Krypton",
       "feed": "https://feeds.ivoox.com/feed_fg_f168759_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Freak Culture",
-      "topic": "pop"
+      "topic": "pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/9b/8f/75/9b8f753e-8696-6e4a-3e84-0f7ccb5ebc64/mza_18440427416739166935.jpg/100x100bb.jpg"
     },
     {
       "title": "Kermode on Film",
       "feed": "https://feeds.acast.com/public/shows/kermodeonfilm",
       "lang": "en",
       "badge": "EN • Reviews",
-      "topic": "cinema"
+      "topic": "cinema",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/d5/27/6d/d5276d44-8f11-b664-4a60-6fc4304cdb9d/mza_13881294215139217564.jpg/100x100bb.jpg"
     },
     {
       "title": "Composer of the Week (BBC)",

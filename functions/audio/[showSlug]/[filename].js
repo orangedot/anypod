@@ -1,33 +1,101 @@
+import { hashToken, getUserFromRequest } from '../../api/utils.js';
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-  'Access-Control-Allow-Headers': 'Range, If-Range, If-None-Match, Content-Type',
-  'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges, ETag, Content-Type',
+  'Access-Control-Allow-Headers': 'Range, Content-Type, Authorization',
+  'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, ETag',
   'Access-Control-Max-Age': '86400'
 };
 
-function inferContentType(filename, storedType) {
-  if (storedType) return storedType;
+const SAFE_MIME_PREFIXES = ['audio/'];
+const SAFE_EXACT_MIMES = new Set([
+  'video/mp4',
+  'video/webm',
+  'text/vtt',
+  'application/json',
+  'application/json+chapters',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/octet-stream'
+]);
+
+function isSafePathSegment(seg) {
+  if (!seg || typeof seg !== 'string') return false;
+  if (seg.includes('..') || seg.includes('/') || seg.includes('\\') || seg.includes('\0')) return false;
+  if (/%2f|%5c|%00/i.test(seg)) return false;
+  return seg.length <= 255;
+}
+
+function inferContentType(filename) {
   const lower = String(filename || '').toLowerCase();
   if (lower.endsWith('.mp3')) return 'audio/mpeg';
-  if (lower.endsWith('.m4a') || lower.endsWith('.mp4')) return 'audio/mp4';
-  if (lower.endsWith('.ogg') || lower.endsWith('.oga') || lower.endsWith('.opus')) return 'audio/ogg';
+  if (lower.endsWith('.m4a') || lower.endsWith('.aac')) return 'audio/mp4';
+  if (lower.endsWith('.ogg') || lower.endsWith('.opus')) return 'audio/ogg';
   if (lower.endsWith('.wav')) return 'audio/wav';
-  if (lower.endsWith('.aac')) return 'audio/aac';
+  if (lower.endsWith('.flac')) return 'audio/flac';
+  if (lower.endsWith('.webm')) return 'audio/webm';
   if (lower.endsWith('.vtt')) return 'text/vtt; charset=utf-8';
-  if (lower.endsWith('.json')) return 'application/json+chapters; charset=utf-8';
+  if (lower.endsWith('.json')) return 'application/json; charset=utf-8';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
   return 'application/octet-stream';
+}
+
+function sanitizeServedContentType(rawType, filename) {
+  const candidate = String(rawType || '').trim();
+  const baseMime = candidate.split(';')[0].trim().toLowerCase();
+  const isAllowed =
+    SAFE_MIME_PREFIXES.some((prefix) => baseMime.startsWith(prefix)) ||
+    SAFE_EXACT_MIMES.has(baseMime);
+  if (isAllowed) {
+    return candidate;
+  }
+  return inferContentType(filename);
+}
+
+function parseTokenFromRequest(request) {
+  const url = new URL(request.url);
+  const queryToken = url.searchParams.get('token');
+  if (queryToken) return queryToken.trim();
+  const auth = request.headers.get('Authorization') || '';
+  if (auth.toLowerCase().startsWith('bearer ')) {
+    return auth.slice(7).trim();
+  }
+  return null;
+}
+
+function etagMatches(ifNoneMatch, etag) {
+  if (!ifNoneMatch || !etag) return false;
+  const trimmed = ifNoneMatch.trim();
+  if (trimmed === '*') return true;
+  const normalize = (v) => v.trim().replace(/^W\//i, '').replace(/^"(.*)"$/, '$1');
+  const target = normalize(etag);
+  return trimmed.split(',').some((part) => normalize(part) === target);
+}
+
+function errorResponse(message, status, extraHeaders = {}) {
+  return new Response(message, {
+    status,
+    headers: {
+      ...CORS_HEADERS,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...extraHeaders
+    }
+  });
 }
 
 export function parseByteRangeHeader(rangeHeader, totalSize) {
   if (!rangeHeader || !rangeHeader.startsWith('bytes=')) {
     return null;
   }
-  const spec = rangeHeader.slice(6).trim().split(',')[0].trim();
+  const spec = rangeHeader.slice(6).split(',')[0].trim();
   const dashIdx = spec.indexOf('-');
-  if (dashIdx === -1) {
-    return { invalid: true };
-  }
+  if (dashIdx === -1) return { invalid: true };
 
   const startStr = spec.slice(0, dashIdx).trim();
   const endStr = spec.slice(dashIdx + 1).trim();
@@ -36,209 +104,288 @@ export function parseByteRangeHeader(rangeHeader, totalSize) {
     return { invalid: true };
   }
 
+  let start;
+  let end;
+
   if (startStr === '') {
-    const suffixLength = parseInt(endStr, 10);
-    if (isNaN(suffixLength) || suffixLength <= 0 || totalSize === 0) {
+    const suffixLength = Number(endStr);
+    if (!Number.isInteger(suffixLength) || suffixLength <= 0) {
       return { invalid: true };
     }
-    const length = Math.min(suffixLength, totalSize);
-    const start = totalSize - length;
-    const end = totalSize - 1;
-    return { start, end, length, r2Range: { suffix: length } };
-  }
-
-  const start = parseInt(startStr, 10);
-  if (isNaN(start) || start < 0 || start >= totalSize) {
-    return { invalid: true };
-  }
-
-  let end = totalSize - 1;
-  if (endStr !== '') {
-    const parsedEnd = parseInt(endStr, 10);
-    if (isNaN(parsedEnd) || parsedEnd < start) {
+    start = Math.max(0, totalSize - suffixLength);
+    end = totalSize - 1;
+  } else {
+    start = Number(startStr);
+    if (!Number.isInteger(start) || start < 0) {
       return { invalid: true };
     }
-    end = Math.min(parsedEnd, totalSize - 1);
-  }
-
-  const length = end - start + 1;
-  return { start, end, length, r2Range: { offset: start, length } };
-}
-
-async function hashToken(token) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(token);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function parseTokenFromRequest(request) {
-  const url = new URL(request.url);
-  const queryToken = url.searchParams.get('token');
-  if (queryToken && queryToken.trim()) return queryToken.trim();
-
-  const authHeader = request.headers.get('Authorization') || '';
-  if (authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
-  }
-  if (authHeader.startsWith('Basic ')) {
-    try {
-      const b64 = authHeader.slice(6).trim();
-      const decoded = atob(b64);
-      const colonIdx = decoded.indexOf(':');
-      if (colonIdx !== -1) {
-        const user = decoded.slice(0, colonIdx).trim();
-        const pass = decoded.slice(colonIdx + 1).trim();
-        return pass || user;
+    if (endStr === '') {
+      end = totalSize - 1;
+    } else {
+      end = Number(endStr);
+      if (!Number.isInteger(end) || end < start) {
+        return { invalid: true };
       }
-      return decoded.trim();
-    } catch (_) {}
+      end = Math.min(end, totalSize - 1);
+    }
+  }
+
+  if (start >= totalSize || start > end) {
+    return { unsatisfied: true };
+  }
+
+  return { offset: start, length: end - start + 1, start, end };
+}
+
+async function resolveR2Head(bucket, keys) {
+  for (const key of keys) {
+    const head = await bucket.head(key);
+    if (head) return { key, object: head };
+  }
+  return null;
+}
+
+async function resolveR2Get(bucket, keys, options) {
+  for (const key of keys) {
+    const obj = await bucket.get(key, options);
+    if (obj) return { key, object: obj };
   }
   return null;
 }
 
 export async function onRequestOptions() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS
-  });
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
 export async function onRequest(context) {
   const { request, env, params } = context;
-  const method = request.method.toUpperCase();
 
-  if (method === 'OPTIONS') {
+  if (request.method === 'OPTIONS') {
     return onRequestOptions();
   }
 
-  if (method !== 'GET' && method !== 'HEAD') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-      status: 405,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
-    });
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return errorResponse('Method Not Allowed', 405, { Allow: 'GET, HEAD, OPTIONS' });
   }
 
-  const showSlug = String(params?.showSlug || '').trim();
-  const filename = String(params?.filename || '').trim();
-
-  if (!showSlug || !filename || showSlug.includes('..') || filename.includes('..')) {
-    return new Response(JSON.stringify({ error: 'Invalid audio path' }), {
-      status: 400,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
-    });
+  if (!env || !env.DB || !env.AUDIO_BUCKET) {
+    return errorResponse('Service Unavailable', 503);
   }
 
-  if (!env || !env.AUDIO_BUCKET) {
-    return new Response(JSON.stringify({ error: 'Audio storage bucket is not configured' }), {
-      status: 503,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
-    });
+  const showSlug = String(params && params.showSlug ? params.showSlug : '').trim();
+  const filename = String(params && params.filename ? params.filename : '').trim();
+
+  if (!isSafePathSegment(showSlug) || !isSafePathSegment(filename)) {
+    return errorResponse('Bad Request', 400);
   }
 
-  if (env && env.DB) {
-    const show = await env.DB.prepare('SELECT id, is_private FROM shows WHERE slug = ?').bind(showSlug).first();
-    if (show && show.is_private) {
-      const feedToken = parseTokenFromRequest(request);
-      if (!feedToken) {
-        return new Response(JSON.stringify({ error: 'Unauthorized: Private show audio requires a valid subscriber token' }), {
-          status: 401,
-          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
-        });
-      }
-      const tokenHash = await hashToken(feedToken);
-      const validToken = await env.DB.prepare(
-        'SELECT id FROM show_feed_tokens WHERE show_id = ? AND token_hash = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > unixepoch())'
-      ).bind(show.id, tokenHash).first();
+  const normalizedSlug = showSlug.toLowerCase();
+  const show = await env.DB.prepare(
+    'SELECT id, owner_id, slug, is_private, auth_type, cover_image_url FROM shows WHERE slug = ? LIMIT 1'
+  ).bind(normalizedSlug).first();
 
-      if (!validToken) {
-        return new Response(JSON.stringify({ error: 'Forbidden: Invalid or revoked subscriber token' }), {
-          status: 403,
-          headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
+  if (!show) {
+    return errorResponse('Show Not Found', 404);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  let ownerUser = null;
+  let hasOwnerChecked = false;
+  const getOwner = async () => {
+    if (!hasOwnerChecked) {
+      hasOwnerChecked = true;
+      ownerUser = await getUserFromRequest(request, env);
+    }
+    return ownerUser && String(ownerUser.id) === String(show.owner_id);
+  };
+
+  let isPrivateOrPreview = Boolean(show.is_private);
+
+  if (show.is_private) {
+    const token = parseTokenFromRequest(request);
+    let tokenValid = false;
+    if (token) {
+      const tokenHash = await hashToken(token);
+      const tokenRow = await env.DB.prepare(
+        `SELECT id FROM show_feed_tokens
+         WHERE show_id = ? AND token_hash = ? AND revoked_at IS NULL
+           AND (expires_at IS NULL OR expires_at > ?)
+         LIMIT 1`
+      ).bind(show.id, tokenHash, now).first();
+      tokenValid = Boolean(tokenRow);
+    }
+    if (!tokenValid) {
+      const isOwner = await getOwner();
+      if (!isOwner) {
+        return errorResponse(token ? 'Forbidden' : 'Unauthorized', token ? 403 : 401, {
+          ...(token ? {} : { 'WWW-Authenticate': 'Bearer' })
         });
       }
     }
   }
 
-  const objectKey = `${showSlug}/${filename}`;
-  const headObj = await env.AUDIO_BUCKET.head(objectKey);
+  const primaryKey = `shows/${show.slug}/${filename}`;
+  const legacyKey = `${show.slug}/${filename}`;
+  const candidateKeys = [primaryKey, legacyKey];
 
-  if (!headObj) {
-    return new Response(JSON.stringify({ error: 'Audio object not found' }), {
-      status: 404,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
-    });
+  const coverUrl = String(show.cover_image_url || '');
+  const isCoverAsset =
+    coverUrl === primaryKey ||
+    coverUrl === legacyKey ||
+    coverUrl.endsWith(`/${show.slug}/${filename}`);
+
+  let episode = null;
+  if (!isCoverAsset) {
+    episode = await env.DB.prepare(
+      `SELECT id, status, published_at, audio_content_type
+       FROM episodes
+       WHERE show_id = ?
+         AND (
+           audio_key IN (?, ?)
+           OR transcript_key IN (?, ?)
+           OR chapters_key IN (?, ?)
+         )
+       LIMIT 1`
+    ).bind(
+      show.id,
+      primaryKey,
+      legacyKey,
+      primaryKey,
+      legacyKey,
+      primaryKey,
+      legacyKey
+    ).first();
+
+    const isPublished =
+      episode &&
+      (episode.status === 'published' || episode.status === null) &&
+      episode.published_at !== null &&
+      Number(episode.published_at) <= now;
+
+    if (!isPublished) {
+      const isOwner = await getOwner();
+      if (!isOwner) {
+        return errorResponse(episode ? 'Forbidden' : 'Not Found', episode ? 403 : 404);
+      }
+      isPrivateOrPreview = true;
+    }
   }
 
-  const totalSize = Number(headObj.size || 0);
-  const contentType = inferContentType(filename, headObj.httpMetadata?.contentType);
-  const etag = headObj.httpEtag || `"${headObj.etag || objectKey}"`;
-  const rangeHeader = request.headers.get('Range');
-  const ifRange = request.headers.get('If-Range');
+  const isHead = request.method === 'HEAD';
+  const rangeHeader = request.headers.get('range');
+  const ifNoneMatch = request.headers.get('if-none-match');
+  const cacheControl = isPrivateOrPreview ? 'private, no-store' : 'public, max-age=86400';
 
-  const baseHeaders = {
-    ...CORS_HEADERS,
-    'Content-Type': contentType,
-    'Accept-Ranges': 'bytes',
-    'ETag': etag,
-    'Cache-Control': 'public, max-age=86400'
-  };
+  if (isHead || rangeHeader) {
+    const found = await resolveR2Head(env.AUDIO_BUCKET, candidateKeys);
+    if (!found) {
+      return errorResponse('Audio Object Not Found', 404);
+    }
+    const { key, object: headObj } = found;
+    const totalSize = headObj.size;
+    const contentType = sanitizeServedContentType(
+      (headObj.httpMetadata && headObj.httpMetadata.contentType) || (episode && episode.audio_content_type),
+      filename
+    );
 
-  const honorRange = rangeHeader && (!ifRange || ifRange === etag || ifRange === headObj.etag);
+    const commonHeaders = {
+      ...CORS_HEADERS,
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': cacheControl,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      ...(headObj.httpEtag ? { ETag: headObj.httpEtag } : {}),
+      ...(isPrivateOrPreview ? { Vary: 'Authorization, Cookie' } : {})
+    };
 
-  if (honorRange) {
-    const parsedRange = parseByteRangeHeader(rangeHeader, totalSize);
-    if (parsedRange && parsedRange.invalid) {
+    if (ifNoneMatch && headObj.httpEtag && etagMatches(ifNoneMatch, headObj.httpEtag)) {
+      return new Response(null, { status: 304, headers: commonHeaders });
+    }
+
+    if (isHead && !rangeHeader) {
       return new Response(null, {
-        status: 416,
+        status: 200,
         headers: {
-          ...baseHeaders,
-          'Content-Range': `bytes */${totalSize}`,
-          'Content-Length': '0'
+          ...commonHeaders,
+          'Content-Length': String(totalSize)
         }
       });
     }
 
-    if (parsedRange) {
-      const rangeHeaders = {
-        ...baseHeaders,
-        'Content-Range': `bytes ${parsedRange.start}-${parsedRange.end}/${totalSize}`,
-        'Content-Length': String(parsedRange.length)
-      };
-
-      if (method === 'HEAD') {
-        return new Response(null, { status: 206, headers: rangeHeaders });
-      }
-
-      const rangedObj = await env.AUDIO_BUCKET.get(objectKey, { range: parsedRange.r2Range });
-      if (!rangedObj || !rangedObj.body) {
-        return new Response(null, { status: 404, headers: baseHeaders });
-      }
-
-      return new Response(rangedObj.body, {
-        status: 206,
-        headers: rangeHeaders
+    const parsedRange = parseByteRangeHeader(rangeHeader, totalSize);
+    if (!parsedRange || parsedRange.invalid || parsedRange.unsatisfied) {
+      return new Response('Range Not Satisfiable', {
+        status: 416,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Range': `bytes */${totalSize}`,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff'
+        }
       });
     }
+
+    if (isHead) {
+      return new Response(null, {
+        status: 206,
+        headers: {
+          ...commonHeaders,
+          'Content-Range': `bytes ${parsedRange.start}-${parsedRange.end}/${totalSize}`,
+          'Content-Length': String(parsedRange.length)
+        }
+      });
+    }
+
+    const rangedObject = await env.AUDIO_BUCKET.get(key, {
+      range: { offset: parsedRange.offset, length: parsedRange.length }
+    });
+    if (!rangedObject) {
+      return errorResponse('Audio Object Not Found', 404);
+    }
+
+    return new Response(rangedObject.body, {
+      status: 206,
+      headers: {
+        ...commonHeaders,
+        'Content-Range': `bytes ${parsedRange.start}-${parsedRange.end}/${totalSize}`,
+        'Content-Length': String(parsedRange.length)
+      }
+    });
   }
 
-  const fullHeaders = {
-    ...baseHeaders,
-    'Content-Length': String(totalSize)
+  const found = await resolveR2Get(env.AUDIO_BUCKET, candidateKeys);
+  if (!found) {
+    return errorResponse('Audio Object Not Found', 404);
+  }
+
+  const fullObject = found.object;
+  const contentType = sanitizeServedContentType(
+    (fullObject.httpMetadata && fullObject.httpMetadata.contentType) || (episode && episode.audio_content_type),
+    filename
+  );
+
+  const responseHeaders = {
+    ...CORS_HEADERS,
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': cacheControl,
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+    'Content-Length': String(fullObject.size),
+    ...(fullObject.httpEtag ? { ETag: fullObject.httpEtag } : {}),
+    ...(isPrivateOrPreview ? { Vary: 'Authorization, Cookie' } : {})
   };
 
-  if (method === 'HEAD') {
-    return new Response(null, { status: 200, headers: fullHeaders });
+  if (ifNoneMatch && fullObject.httpEtag && etagMatches(ifNoneMatch, fullObject.httpEtag)) {
+    if (fullObject.body && typeof fullObject.body.cancel === 'function') {
+      await fullObject.body.cancel().catch(() => {});
+    }
+    return new Response(null, { status: 304, headers: responseHeaders });
   }
 
-  const fullObj = await env.AUDIO_BUCKET.get(objectKey);
-  if (!fullObj || !fullObj.body) {
-    return new Response(null, { status: 404, headers: baseHeaders });
-  }
-
-  return new Response(fullObj.body, {
+  return new Response(fullObject.body, {
     status: 200,
-    headers: fullHeaders
+    headers: responseHeaders
   });
 }

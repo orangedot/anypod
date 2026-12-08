@@ -363,5 +363,12 @@
   "add.search_placeholder": "hae podcastin nimeä tai aihetta...",
   "add.search_btn": "hae",
   "add.rss_label": "tai liitä suora rss-syötteen url",
-  "add.rss_btn": "lisää url"
+  "add.rss_btn": "lisää url",
+  "queue.now_playing": "nyt soi",
+  "queue.up_next": "Seuraavaksi ({n})",
+  "queue.clear_all": "tyhjennä kaikki",
+  "queue.autoplay_next": "Automaattitoisto seuraavaksi",
+  "queue.play_now": "Toista nyt",
+  "queue.remove": "Poista jonosta",
+  "queue.drag_reorder": "Järjestä vetämällä"
 }

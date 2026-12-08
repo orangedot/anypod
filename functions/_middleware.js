@@ -8,29 +8,8 @@
  *    dj.anypod.org liefert an der Root '/' direkt /dj.html aus.
  */
 
-let _logTableInitialized = false;
-
-async function ensureLogTable(db) {
-  if (_logTableInitialized) return;
-  try {
-    await db.prepare(`
-      CREATE TABLE IF NOT EXISTS api_request_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        created_at INTEGER NOT NULL,
-        endpoint TEXT NOT NULL,
-        target_param TEXT,
-        status_code INTEGER NOT NULL,
-        duration_ms INTEGER NOT NULL,
-        cache_status TEXT
-      )
-    `).run();
-    _logTableInitialized = true;
-  } catch (_) {}
-}
-
 async function logRequestToD1(db, entry) {
   try {
-    await ensureLogTable(db);
     await db.prepare(`
       INSERT INTO api_request_logs (created_at, endpoint, target_param, status_code, duration_ms, cache_status)
       VALUES (?, ?, ?, ?, ?, ?)
@@ -43,7 +22,6 @@ async function logRequestToD1(db, entry) {
       entry.cacheStatus || 'NONE'
     ).run();
 
-    // 1-in-50 chance auto-prune logs older than 48 hours
     if (Math.random() < 0.02) {
       const cutoff = Math.floor(Date.now() / 1000) - 48 * 3600;
       await db.prepare('DELETE FROM api_request_logs WHERE created_at < ?').bind(cutoff).run();
@@ -63,13 +41,25 @@ function redirectWithHsts(destinationUrl, status = 301) {
   });
 }
 
+function buildSafePrimaryRedirect(url, rootPath) {
+  const dest = new URL('https://anypod.org');
+  const rawPath = (url.pathname === '/' || url.pathname === '') ? rootPath : url.pathname;
+  dest.pathname = rawPath.replace(/\\/g, '/').replace(/^\/+/, '/');
+  dest.search = url.search;
+  if (dest.origin !== 'https://anypod.org') {
+    return `https://anypod.org${rootPath}`;
+  }
+  return dest.toString();
+}
+
 function withHsts(response) {
-  if (!response || response.headers.has('Strict-Transport-Security')) {
+  if (!response || response.status === 101 || response.headers.has('Strict-Transport-Security')) {
     return response;
   }
   const headers = new Headers(response.headers);
   headers.set('Strict-Transport-Security', STAGED_HSTS_HEADER);
-  return new Response(response.body, {
+  const body = (response.status === 204 || response.status === 304) ? null : response.body;
+  return new Response(body, {
     status: response.status,
     statusText: response.statusText,
     headers
@@ -86,47 +76,36 @@ export async function onRequest(context) {
     return redirectWithHsts(url.toString(), 301);
   }
 
-  // 2. Subdomain Redirects to primary origin (ensures unpartitioned IndexedDB / storage access)
   if (hostname === 'dj.anypod.org') {
-    const dest = new URL(url.pathname === '/' || url.pathname === '' ? '/dj' : url.pathname, 'https://anypod.org');
-    dest.search = url.search;
-    return redirectWithHsts(dest.toString(), 301);
+    return redirectWithHsts(buildSafePrimaryRedirect(url, '/dj'), 301);
   }
 
-  // 3. sets.anypod.org & pulse.anypod.org -> anypod.org/sets
   if (hostname === 'sets.anypod.org' || hostname === 'pulse.anypod.org') {
-    const dest = new URL(url.pathname === '/' || url.pathname === '' ? '/sets' : url.pathname, 'https://anypod.org');
-    dest.search = url.search;
-    return redirectWithHsts(dest.toString(), 301);
+    return redirectWithHsts(buildSafePrimaryRedirect(url, '/sets'), 301);
   }
 
   if (hostname === 'studio.anypod.org') {
-    const dest = new URL(url.pathname === '/' || url.pathname === '' ? '/studio' : url.pathname, 'https://anypod.org');
-    dest.search = url.search;
-    return redirectWithHsts(dest.toString(), 301);
+    return redirectWithHsts(buildSafePrimaryRedirect(url, '/studio'), 301);
   }
 
-  // 4. /dj, /dj/, and /dj.html rewrite directly to /dj.html
   if (url.pathname === '/dj' || url.pathname === '/dj/' || url.pathname === '/dj.html') {
     const assetUrl = new URL('/dj.html', url.origin);
-    return withHsts(await context.env.ASSETS.fetch(assetUrl));
+    return withHsts(await context.env.ASSETS.fetch(new Request(assetUrl, context.request)));
   }
 
-  // 5. /sets, /sets/, and /sets.html rewrite directly to /sets.html
   if (url.pathname === '/sets' || url.pathname === '/sets/' || url.pathname === '/sets.html') {
     const assetUrl = new URL('/sets.html', url.origin);
-    return withHsts(await context.env.ASSETS.fetch(assetUrl));
+    return withHsts(await context.env.ASSETS.fetch(new Request(assetUrl, context.request)));
   }
 
-  // 6. /audio and /audio/ rewrite directly to /audio.html
   if (url.pathname === '/audio' || url.pathname === '/audio/') {
     const assetUrl = new URL('/audio.html', url.origin);
-    return withHsts(await context.env.ASSETS.fetch(assetUrl));
+    return withHsts(await context.env.ASSETS.fetch(new Request(assetUrl, context.request)));
   }
 
   if (url.pathname === '/studio' || url.pathname === '/studio/' || url.pathname === '/studio.html') {
     const assetUrl = new URL('/studio.html', url.origin);
-    return withHsts(await context.env.ASSETS.fetch(assetUrl));
+    return withHsts(await context.env.ASSETS.fetch(new Request(assetUrl, context.request)));
   }
 
   const isApi = url.pathname.startsWith('/api/');

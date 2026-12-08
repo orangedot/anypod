@@ -15,7 +15,11 @@ function checkUrlSessionParam() {
   if (sessionParam) {
     state.sessionToken = sessionParam;
     storage.setItem(STORAGE_KEYS.SESSION, sessionParam);
-    window.history.replaceState({}, document.title, window.location.pathname);
+    storage.setItem('anypod_has_session', '1');
+    urlParams.delete('session');
+    const remainingSearch = urlParams.toString();
+    const nextUrl = window.location.pathname + (remainingSearch ? `?${remainingSearch}` : '') + (window.location.hash || '');
+    window.history.replaceState({}, document.title, nextUrl);
   } else {
     state.sessionToken = storage.getItem(STORAGE_KEYS.SESSION) || storage.getItem('podcast_pulse_session_token') || '';
   }
@@ -24,19 +28,7 @@ function checkUrlSessionParam() {
 
 function isUserListenerPro() {
   if (typeof state === 'undefined' || !state) return false;
-  if (state.isListenerPro) return true;
-  const email = (state.userEmail || '').toLowerCase().trim();
-  if (email) {
-    const normalized = email.replace(/\./g, '');
-    if (
-      normalized === 'steffenklaue@gmailcom' ||
-      email.includes('steffen.klaue@gmail.com') ||
-      email.includes('steffenklaue@gmail.com')
-    ) {
-      return true;
-    }
-  }
-  return state.listenerPlan === 'pro';
+  return Boolean(state.isListenerPro || state.listenerPlan === 'pro');
 }
 
 function applyBundledD1State(data) {
@@ -95,10 +87,10 @@ async function checkAuth() {
     return;
   }
 
-  // Skip calling /api/sync/feeds if no session token and no session cookie exists (prevents 401 Worker calls for guests)
+  // Skip calling /api/sync/feeds if no session token and no client session hint exists (prevents 401 Worker calls for guests)
   const rawCookies = typeof document !== 'undefined' ? (document.cookie || '') : '';
-  const hasSessionCookie = rawCookies.includes('podcast_session=') || rawCookies.includes('sessionid=');
-  if (!hasSessionCookie) {
+  const hasSessionHint = storage.getItem('anypod_has_session') === '1' || rawCookies.includes('anypod_session=') || rawCookies.includes('podcast_session=') || rawCookies.includes('sessionid=');
+  if (!hasSessionHint) {
     elements.authModal.classList.add('hidden');
     updateSyncStatusUI('logged in as guest / local device storage', '', false);
     if (state.feeds.length > 0) {
@@ -112,6 +104,7 @@ async function checkAuth() {
   try {
     const res = await fetch('/api/sync/feeds?bundle=1', { credentials: 'include' });
     if (res.status === 401) {
+      try { storage.removeItem('anypod_has_session'); } catch (_) {}
       elements.authModal.classList.add('hidden');
       updateSyncStatusUI('logged in as guest / local device storage', '', false);
       if (state.feeds.length > 0) {
@@ -128,6 +121,11 @@ async function checkAuth() {
         state.sessionToken = data.sessionToken;
         try {
           storage.setItem(STORAGE_KEYS.SESSION, data.sessionToken);
+          storage.setItem('anypod_has_session', '1');
+        } catch (_) {}
+      } else if (data.authenticated) {
+        try {
+          storage.setItem('anypod_has_session', '1');
         } catch (_) {}
       }
       state.userEmail = data.userEmail || '';
@@ -253,9 +251,6 @@ function getWebmailProvider(email) {
   if (['outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'outlook.de'].includes(domain)) {
     return { name: 'Outlook', url: 'https://outlook.live.com/mail/' };
   }
-  if (domain === 'ue-germany.de') {
-    return { name: 'Outlook (UE Germany)', url: 'https://outlook.office.com/mail/' };
-  }
   if (['yahoo.com', 'ymail.com', 'yahoo.de', 'yahoo.fr', 'yahoo.co.uk'].includes(domain)) {
     return { name: 'Yahoo Mail', url: 'https://mail.yahoo.com/' };
   }
@@ -322,13 +317,15 @@ async function submitMagicAuth() {
     let content = '<div style="margin-top: 6px; line-height: 1.45;">';
     content += '<div style="color: #cbd5e1;">Sign-in link sent! Check your email inbox (and spam folder) to complete sign in.</div>';
 
-    if (data.verifyUrl) {
-      content += `<div style="margin-top: 10px;"><span style="color:#22c55e; font-weight: 600;">${escapeHtml(data.sandboxNotice || data.devNotice || 'Direct Login:')}</span> <a href="${escapeHtml(data.verifyUrl)}" style="color:#60a5fa; text-decoration:underline; font-weight: 500;">Click here to sign in instantly</a></div>`;
+    const safeVerifyUrl = data.verifyUrl ? sanitizeExternalUrl(data.verifyUrl, true) : '';
+    if (safeVerifyUrl) {
+      content += `<div style="margin-top: 10px;"><span style="color:#22c55e; font-weight: 600;">${escapeHtml(data.sandboxNotice || data.devNotice || 'Direct Login:')}</span> <a href="${escapeHtml(safeVerifyUrl)}" style="color:#60a5fa; text-decoration:underline; font-weight: 500;">Click here to sign in instantly</a></div>`;
     }
 
-    if (provider) {
+    const safeProviderUrl = provider ? sanitizeExternalUrl(provider.url) : '';
+    if (provider && safeProviderUrl) {
       content += `<div style="margin-top: 12px;">
-        <a href="${escapeHtml(provider.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 9px 16px; font-size: 0.9rem; border-radius: 8px; font-weight: 600;">
+        <a href="${escapeHtml(safeProviderUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 9px 16px; font-size: 0.9rem; border-radius: 8px; font-weight: 600;">
           <span>Open ${escapeHtml(provider.name)}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
         </a>
@@ -356,7 +353,8 @@ function setupSyncRecoveryListeners() {
   _syncRecoveryListenersAttached = true;
 
   const tryAutoRecoverSync = () => {
-    if (!state.sessionToken || state._syncInFlight) return;
+    const hasSession = Boolean(state.sessionToken || storage.getItem('anypod_has_session') === '1');
+    if (!hasSession || state._syncInFlight) return;
     const isDegraded = state._syncState === 'degraded';
     const isStale = !state._lastCloudSyncAt || (Date.now() - state._lastCloudSyncAt > 5 * 60 * 1000);
     if (isDegraded || isStale) {
@@ -365,10 +363,8 @@ function setupSyncRecoveryListeners() {
   };
 
   window.addEventListener('online', tryAutoRecoverSync);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      tryAutoRecoverSync();
-    }
+  window.addEventListener('pagehide', () => {
+    flushPendingPositionUpdates();
   });
 }
 
@@ -439,6 +435,11 @@ async function syncFeedsWithD1(options = {}) {
       state.sessionToken = data.sessionToken;
       try {
         storage.setItem(STORAGE_KEYS.SESSION, data.sessionToken);
+        storage.setItem('anypod_has_session', '1');
+      } catch (_) {}
+    } else if (data.authenticated) {
+      try {
+        storage.setItem('anypod_has_session', '1');
       } catch (_) {}
     }
     if (data.userEmail) {
@@ -473,6 +474,7 @@ async function syncFeedsWithD1(options = {}) {
 }
 
 async function saveFeedToD1(feedUrl, title = '', artwork = '') {
+  if (!state.sessionToken && storage.getItem('anypod_has_session') !== '1') return;
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (state.sessionToken) headers['X-Session-Token'] = state.sessionToken;
@@ -485,7 +487,26 @@ async function saveFeedToD1(feedUrl, title = '', artwork = '') {
   } catch (e) {}
 }
 
+async function saveFeedsBatchToD1(feedsArray) {
+  if (!state.sessionToken && storage.getItem('anypod_has_session') !== '1') return;
+  if (!Array.isArray(feedsArray) || feedsArray.length === 0) return;
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.sessionToken) headers['X-Session-Token'] = state.sessionToken;
+    await fetch('/api/sync/feeds', {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ feeds: feedsArray })
+    });
+  } catch (e) {}
+}
+if (typeof window !== 'undefined') {
+  window.saveFeedsBatchToD1 = saveFeedsBatchToD1;
+}
+
 async function removeFeedFromD1(feedUrl) {
+  if (!state.sessionToken && storage.getItem('anypod_has_session') !== '1') return;
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (state.sessionToken) headers['X-Session-Token'] = state.sessionToken;
@@ -561,8 +582,20 @@ function restoreLastActiveEpisode() {
     if (elements.currentTimeLabel) elements.currentTimeLabel.textContent = formatTime(curSec);
     if (elements.totalDurationLabel && durSec > 0) elements.totalDurationLabel.textContent = formatTime(durSec);
 
-    // Pre-load audio stream & set seek point so hitting play instantly starts audio
-    if (lastEp.audioUrl && elements.audio) {
+    // Pre-load stream metadata or set YouTube engine without downloading full audio on boot
+    const isYt = Boolean(
+      lastEp.isYouTube ||
+      lastEp.videoId ||
+      lastEp.playlistId ||
+      (typeof lastEp.audioUrl === 'string' && (lastEp.audioUrl.includes('youtube.com') || lastEp.audioUrl.includes('youtu.be')))
+    );
+    if (isYt) {
+      lastEp.isYouTube = true;
+      state.activeEngine = 'youtube';
+      if (elements.audio) {
+        elements.audio.removeAttribute('src');
+      }
+    } else if (lastEp.audioUrl && elements.audio) {
       state.activeEngine = 'audio';
       let streamUrl = lastEp.audioUrl;
       const isDownloaded = !!(state.downloadedEpisodes && state.downloadedEpisodes[lastEp.guid]);
@@ -578,7 +611,7 @@ function restoreLastActiveEpisode() {
         elements.audio.removeAttribute('crossorigin');
       }
       state.pendingStartTime = curSec > 0 ? curSec : null;
-      elements.audio.preload = 'auto';
+      elements.audio.preload = 'metadata';
       elements.audio.src = streamUrl;
       elements.audio.playbackRate = state.playbackSpeed || 1.0;
     }
@@ -694,7 +727,8 @@ async function flushPendingPositionUpdates() {
     clearTimeout(_positionBatchTimer);
     _positionBatchTimer = null;
   }
-  if (_pendingPositionUpdates.size === 0 || !state.sessionToken) return;
+  const hasSession = Boolean(state.sessionToken || storage.getItem('anypod_has_session') === '1');
+  if (_pendingPositionUpdates.size === 0 || !hasSession) return;
 
   const updates = Array.from(_pendingPositionUpdates.values());
   _pendingPositionUpdates.clear();
@@ -737,7 +771,8 @@ async function savePlaybackPositionToD1(episodeGuid, positionSeconds, completed 
     }
   }
 
-  if (!state.sessionToken) return;
+  const hasSession = Boolean(state.sessionToken || storage.getItem('anypod_has_session') === '1');
+  if (!hasSession) return;
 
   // 3. Throttle & coalesce remote HTTP sync:
   // - Skip redundant network writes if same episode, completion unchanged, and position changed < 5s

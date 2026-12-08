@@ -404,9 +404,100 @@
     }
   }
 
+  function initSortPicker() {
+    const doc = global.document;
+    const selectEl = doc.getElementById('sort-order');
+    const btn = doc.getElementById('btn-sort-picker');
+    const labelEl = doc.getElementById('sort-picker-label');
+    const menu = doc.getElementById('sort-picker-menu');
+    if (!selectEl || !btn || !labelEl || !menu) return;
+
+    const closeMenu = () => {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    const syncMenu = () => {
+      const currentVal = selectEl.value || 'newest';
+      const options = Array.from(selectEl.options || []);
+      const activeOpt = options.find(o => o.value === currentVal) || options[0];
+      if (activeOpt) labelEl.textContent = activeOpt.textContent;
+
+      menu.innerHTML = options.map(opt => {
+        const isCurrent = opt.value === currentVal;
+        return `
+          <button type="button" class="sort-picker-item${isCurrent ? ' is-active' : ''}" role="menuitem" data-value="${opt.value}">
+            <span>${opt.textContent}</span>
+            <span>${isCurrent ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      menu.querySelectorAll('.sort-picker-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const val = item.dataset.value;
+          if (val && selectEl.value !== val) {
+            selectEl.value = val;
+            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          syncMenu();
+          closeMenu();
+        });
+      });
+    };
+
+    const positionMenuAbove = () => {
+      const rect = btn.getBoundingClientRect();
+      const bottomPx = Math.max(12, global.innerHeight - rect.top + 8);
+      const rightPx = Math.max(12, global.innerWidth - rect.right);
+      menu.style.bottom = `${Math.round(bottomPx)}px`;
+      menu.style.right = `${Math.round(rightPx)}px`;
+      menu.style.top = 'auto';
+      menu.style.left = 'auto';
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        syncMenu();
+        positionMenuAbove();
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMenu();
+      }
+    });
+
+    selectEl.addEventListener('change', syncMenu);
+    doc.addEventListener('click', (e) => {
+      if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        closeMenu();
+      }
+    });
+    doc.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+        closeMenu();
+      }
+    });
+    global.addEventListener('resize', () => {
+      if (!menu.classList.contains('hidden')) positionMenuAbove();
+    });
+
+    if (global.AnypodI18n && typeof global.AnypodI18n.onLanguageChange === 'function') {
+      global.AnypodI18n.onLanguageChange(() => {
+        setTimeout(syncMenu, 0);
+      });
+    }
+
+    syncMenu();
+  }
+
   function init() {
     initActivityDrawer();
     initLanguageSwitcher();
+    initSortPicker();
     initBubbleHelps();
     renderInfoPanels();
   }

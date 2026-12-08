@@ -1,27 +1,41 @@
-import { getUserFromRequest, isListenerPro } from './utils.js';
+import {
+  getUserFromRequest,
+  isListenerPro,
+  getCorsHeaders,
+  safeExternalFetch,
+  readTextWithByteLimit,
+  extractYtInitialData
+} from './utils.js';
 
-// Cloudflare Pages Function: /api/search-youtube
-// Searches YouTube and YouTube Music without requiring API keys.
-// Returns normalized video and music objects compatible with Anypod's player engine.
-// Gated to Listener Pro accounts to protect streaming quotas and IP reputation.
-// Caches results at the Cloudflare edge for 30 minutes for Pro users.
+const ALLOWED_TYPES = new Set(['all', 'video', 'music']);
+const MAX_YT_SEARCH_BYTES = 3 * 1024 * 1024;
+
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...getCorsHeaders(context.request, 'GET, HEAD, OPTIONS'),
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
   const url = new URL(request.url);
   const q = url.searchParams.get('q') || url.searchParams.get('query') || url.searchParams.get('term') || '';
-  const type = url.searchParams.get('type') || 'all'; // 'all' | 'video' | 'music'
-  const limit = Math.min(parseInt(url.searchParams.get('limit') || '30', 10), 50);
+  const rawType = (url.searchParams.get('type') || 'all').toLowerCase().trim();
+  const type = ALLOWED_TYPES.has(rawType) ? rawType : 'all';
+  const parsedLimit = parseInt(url.searchParams.get('limit') || '30', 10);
+  const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 50) : 30;
 
   const corsHeaders = {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token'
+    ...getCorsHeaders(request, 'GET, HEAD, OPTIONS'),
+    'X-Content-Type-Options': 'nosniff'
   };
 
-  // Enforce Listener Pro entitlement
-  const user = await getUserFromRequest(request, env);
+  const user = await getUserFromRequest(request, env, waitUntil);
   if (!isListenerPro(user)) {
     return new Response(JSON.stringify({
       error: 'pro_required',
@@ -31,27 +45,30 @@ export async function onRequestGet(context) {
       results: []
     }), {
       status: 403,
-      headers: corsHeaders
+      headers: { ...corsHeaders, 'Cache-Control': 'no-store' }
     });
   }
 
   if (!q.trim()) {
     return new Response(JSON.stringify({ query: '', results: [] }), {
-      headers: corsHeaders
+      headers: { ...corsHeaders, 'Cache-Control': 'no-store' }
     });
   }
 
-  // 1. Edge cache lookup (normalized key without client cookies/headers)
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
   const normUrl = new URL(url.origin + url.pathname);
   normUrl.searchParams.set('q', q.trim().toLowerCase());
-  normUrl.searchParams.set('type', type.toLowerCase());
+  normUrl.searchParams.set('type', type);
   normUrl.searchParams.set('limit', String(limit));
   const cacheKey = new Request(normUrl.toString(), { method: 'GET' });
   if (cache) {
     try {
       const cached = await cache.match(cacheKey);
-      if (cached) return cached;
+      if (cached) {
+        const hitHeaders = new Headers(corsHeaders);
+        hitHeaders.set('Cache-Control', 'private, max-age=1800');
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
     } catch (_) {}
   }
 
@@ -73,7 +90,6 @@ export async function onRequestGet(context) {
       }
     }
 
-    // Deduplicate by video ID
     const seen = new Set();
     const unique = [];
     for (const item of results) {
@@ -89,21 +105,27 @@ export async function onRequestGet(context) {
       results: unique.slice(0, limit)
     };
 
+    const payload = JSON.stringify(responseData);
     const hasResults = unique.length > 0;
-    const response = new Response(JSON.stringify(responseData), {
-      headers: {
-        ...corsHeaders,
-        'Cache-Control': hasResults ? 'public, max-age=1800, s-maxage=1800' : 'no-store'
-      }
-    });
-
     if (cache && hasResults) {
       try {
-        context.waitUntil(cache.put(cacheKey, response.clone()));
+        context.waitUntil(cache.put(cacheKey, new Response(payload, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': 'public, s-maxage=1800'
+          }
+        })));
       } catch (_) {}
     }
 
-    return response;
+    return new Response(payload, {
+      headers: {
+        ...corsHeaders,
+        'Cache-Control': hasResults ? 'private, max-age=1800' : 'no-store'
+      }
+    });
   } catch (err) {
     return new Response(JSON.stringify({ query: q, results: [], error: err.message }), {
       status: 200,
@@ -117,7 +139,6 @@ export async function onRequestGet(context) {
 
 async function fetchYtSearchResults(query, type = 'youtube', maxCount = 20) {
   const isMusic = type === 'youtube_music';
-  // For music, append audio keywords to favor official tracks & audio streams
   const searchQuery = isMusic ? `${query} audio official` : query;
   const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}&hl=en`;
 
@@ -127,23 +148,19 @@ async function fetchYtSearchResults(query, type = 'youtube', maxCount = 20) {
     'Accept-Language': 'en-US,en;q=0.9'
   };
 
-  const res = await fetch(ytUrl, {
+  const res = await safeExternalFetch(ytUrl, {
     headers,
-    signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(7500) : undefined
+    signal: AbortSignal.timeout(7500)
   });
 
-  if (!res.ok) return [];
-
-  const html = await res.text();
-  const match = html.match(/var ytInitialData\s*=\s*({.+?});<\/script>/s) || html.match(/ytInitialData\s*=\s*({.+?});/s);
-  if (!match) return [];
-
-  let data;
-  try {
-    data = JSON.parse(match[1]);
-  } catch (_) {
+  if (!res.ok) {
+    try { await res.body?.cancel(); } catch (_) {}
     return [];
   }
+
+  const html = await readTextWithByteLimit(res, MAX_YT_SEARCH_BYTES);
+  const data = extractYtInitialData(html);
+  if (!data) return [];
 
   const items = [];
   try {
@@ -162,7 +179,6 @@ async function fetchYtSearchResults(query, type = 'youtube', maxCount = 20) {
         const thumbnail = thumbnails[thumbnails.length - 1]?.url || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
         const viewCount = vr.viewCountText?.simpleText || vr.shortViewCountText?.simpleText || '';
 
-        // Calculate approximate duration in seconds
         let durationSec = 0;
         if (durationStr) {
           const parts = durationStr.split(':').map(p => parseInt(p, 10));
@@ -183,7 +199,7 @@ async function fetchYtSearchResults(query, type = 'youtube', maxCount = 20) {
           durationSec,
           artwork: thumbnail,
           audioUrl: `https://www.youtube.com/watch?v=${videoId}`,
-          type, // 'youtube' | 'youtube_music'
+          type,
           isYouTube: true,
           viewCount,
           pubDate: vr.publishedTimeText?.simpleText || ''

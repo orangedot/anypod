@@ -1,0 +1,52 @@
+{
+  "lang": "sv",
+  "label": "Svenska",
+  "totalShows": 5,
+  "shows": [
+    {
+      "title": "Vetenskapsradion",
+      "feed": "https://api.sr.se/api/rss/pod/itunes/4017",
+      "lang": "sv",
+      "category": "science",
+      "topic": "science",
+      "badge": "SV • Vetenskap",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e726-0a30-7ce3-9271-5c9c54e7f416.jpg?preset=api-itunes-presentation-image"
+    },
+    {
+      "title": "P3 Dokumentär",
+      "feed": "https://api.sr.se/api/rss/pod/3966",
+      "lang": "sv",
+      "category": "history",
+      "topic": "world",
+      "badge": "SV • Dokumentär",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e739-0a47-7959-a267-b0943cc4d5fe.jpg?preset=api-itunes-presentation-image"
+    },
+    {
+      "title": "P1 Dokumentär",
+      "feed": "https://api.sr.se/api/rss/pod/itunes/4013",
+      "lang": "sv",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "SV • Gräv",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e71f-a1dd-7b6e-a19e-81242b4c6059.jpg?preset=api-itunes-presentation-image"
+    },
+    {
+      "title": "Lundströms Bokradio",
+      "feed": "https://api.sr.se/api/rss/pod/itunes/18340",
+      "lang": "sv",
+      "category": "audiobooks",
+      "topic": "classics",
+      "badge": "SV • Litteratur",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e72a-069a-700e-aef1-3f0a618c8cdc.jpg?preset=api-itunes-presentation-image"
+    },
+    {
+      "title": "Gräns",
+      "feed": "https://api.sr.se/api/rss/pod/34795",
+      "lang": "sv",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "SV • Världen",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e726-3bef-79fe-8e68-3c0b989e672e.jpg?preset=api-itunes-presentation-image"
+    }
+  ]
+}

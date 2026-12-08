@@ -27,7 +27,17 @@ CREATE TABLE IF NOT EXISTS pending_auth_tokens (
   used INTEGER DEFAULT 0,
   created_at INTEGER DEFAULT (unixepoch())
 );
+CREATE TABLE IF NOT EXISTS auth_rate_limits (
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_rate_limits_ip_created ON auth_rate_limits(ip_hash, created_at);
 CREATE INDEX IF NOT EXISTS idx_pending_auth_email_created ON pending_auth_tokens(email, created_at);
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_user_created ON auth_tokens(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_favorites_user_id ON favorites(user_id);
+CREATE INDEX IF NOT EXISTS idx_shows_owner_id ON shows(owner_id);
 
 CREATE TABLE IF NOT EXISTS user_sessions (
   session_hash TEXT PRIMARY KEY,
@@ -47,6 +57,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   UNIQUE(user_id, feed_url),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_created ON subscriptions(user_id, created_at ASC);
 
 CREATE TABLE IF NOT EXISTS playback_state (
   id TEXT PRIMARY KEY,
@@ -58,6 +69,7 @@ CREATE TABLE IF NOT EXISTS playback_state (
   UNIQUE(user_id, episode_guid),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS idx_playback_state_user_listened ON playback_state(user_id, last_listened_at);
 
 CREATE TABLE IF NOT EXISTS episode_transcripts (
   episode_guid TEXT PRIMARY KEY,
@@ -85,6 +97,7 @@ CREATE TABLE IF NOT EXISTS favorites (
   UNIQUE(user_id, episode_guid),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS idx_favorites_user_created ON favorites(user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS api_request_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

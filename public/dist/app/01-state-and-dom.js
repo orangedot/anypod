@@ -173,7 +173,7 @@ const CANONICAL_FEED_MIGRATIONS = {
   'https://feeds.acast.com/public/shows/bbc-earth-podcast': 'https://feeds.acast.com/public/shows/63fb67c5-f719-43f7-b264-390cd7edb120', // BBC Earth
   'https://www.planetary.org/feed/podcast': 'https://www.omnycontent.com/d/playlist/d95da206-8ee8-4ba5-ba8d-ad1200b4e5a4/cf13d5f5-6040-458d-ab5a-ad200189747d/b75c9f7f-4a63-438e-b506-ad2001897499/podcast.rss', // Planetary Radio
   'http://www.planetary.org/feed/podcast': 'https://www.omnycontent.com/d/playlist/d95da206-8ee8-4ba5-ba8d-ad1200b4e5a4/cf13d5f5-6040-458d-ab5a-ad200189747d/b75c9f7f-4a63-438e-b506-ad2001897499/podcast.rss',
-  'https://detektor.fm/podcasts/spektrum-der-wissenschaft/feed': 'https://www.spektrum.de/blatt/d_sdwv_podcast_rss&id=851833', // Spektrum der Wissenschaft
+  'https://detektor.fm/podcasts/spektrum-der-wissenschaft/feed': 'https://feedpress.me/detektorfm_spektrum-der-wissenschaft', // Spektrum der Wissenschaft
   'https://api.quantamagazine.org/feed/podcast/': 'https://www.quantamagazine.org/feed/podcast/' // Quanta direct
 };
 
@@ -183,7 +183,7 @@ const CURATED_CATEGORIES = [
     "title": "Audiobooks & Stories",
     "emoji": "",
     "description": "Classic literature read aloud, serialized fiction, short stories, and true tales.",
-    "totalShows": 18,
+    "totalShows": 25,
     "featured": [
       {
         "title": "LibriVox Audiobooks",
@@ -191,7 +191,8 @@ const CURATED_CATEGORIES = [
         "lang": "en",
         "badge": "EN • Classics",
         "topic": "classics",
-        "whyNote": "Public-domain classics, read by volunteers"
+        "whyNote": "Public-domain classics, read by volunteers",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/37/5f/5e/375f5ee4-291f-e69c-b45f-2439a8bc9f94/mza_18055215956703632788.jpg/100x100bb.jpg"
       },
       {
         "title": "Sherlock Holmes Audiobooks",
@@ -199,7 +200,8 @@ const CURATED_CATEGORIES = [
         "lang": "en",
         "badge": "EN • Mystery",
         "topic": "classics",
-        "whyNote": "The complete Conan Doyle canon, read aloud"
+        "whyNote": "The complete Conan Doyle canon, read aloud",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/26/80/a4/2680a445-114f-78e0-2171-66fb4c7dd9c7/mza_1972034176099789324.jpg/100x100bb.jpg"
       },
       {
         "title": "Pride and Prejudice by Jane Austen",
@@ -207,7 +209,8 @@ const CURATED_CATEGORIES = [
         "lang": "en",
         "badge": "EN • Novel",
         "topic": "classics",
-        "whyNote": "A full novel, chapter by chapter"
+        "whyNote": "A full novel, chapter by chapter",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1f/c5/79/1fc579eb-d0d3-6ff0-9a7b-2d857d01912d/mza_2917235603349134592.jpg/100x100bb.jpg"
       },
       {
         "title": "The Classic Tales Podcast",
@@ -215,7 +218,8 @@ const CURATED_CATEGORIES = [
         "lang": "en",
         "badge": "EN • Classics",
         "topic": "classics",
-        "whyNote": "Classic short stories, narrated"
+        "whyNote": "Classic short stories, narrated",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fe/cb/52/fecb5229-badb-583c-d30b-916846880328/mza_14096521703264693443.jpg/100x100bb.jpg"
       },
       {
         "title": "Classic Poetry Aloud",
@@ -223,7 +227,8 @@ const CURATED_CATEGORIES = [
         "lang": "en",
         "badge": "EN • Poetry",
         "topic": "classics",
-        "whyNote": "Timeless poems, read aloud"
+        "whyNote": "Timeless poems, read aloud",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/2b/d7/0b/2bd70b5e-5e90-ca36-160a-6ca7cda205b6/mza_3284807792836783146.jpg/100x100bb.jpg"
       }
     ],
     "subtopics": [
@@ -254,42 +259,47 @@ const CURATED_CATEGORIES = [
     "title": "Science & Cosmos",
     "emoji": "",
     "description": "Planetary science, cosmic mysteries, cutting-edge research, and ecology.",
-    "totalShows": 50,
+    "totalShows": 49,
     "featured": [
       {
         "title": "NASA's Curious Universe",
         "feed": "https://feeds.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION8162188566",
         "badge": "EN • Space",
         "topic": "space",
-        "whyNote": "Explore cosmic wonders with NASA scientists"
+        "whyNote": "Explore cosmic wonders with NASA scientists",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3c25fbae-6a1b-11ef-b25e-33943a7bea28/image/40d679c7583b1f4010567b2d6bf1412e.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "Radiolab",
         "feed": "https://feeds.simplecast.com/EmVW7VGp",
         "badge": "EN • Science",
         "topic": "science",
-        "whyNote": "Investigative curiosity and scientific wonder"
+        "whyNote": "Investigative curiosity and scientific wonder",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/2b/b2/4d/2bb24d28-f3bb-916f-6bf3-9e125ba5219b/mza_4476298389845914795.jpg/100x100bb.jpg"
       },
       {
         "title": "The Climate Question (BBC)",
         "feed": "https://podcasts.files.bbci.co.uk/w13xtvb6.rss",
         "badge": "EN • Climate",
         "topic": "climate",
-        "whyNote": "World-class climate reporting from the BBC"
+        "whyNote": "World-class climate reporting from the BBC",
+        "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0p7qj08.jpg"
       },
       {
         "title": "Science Vs",
         "feed": "https://feeds.megaphone.fm/sciencevs",
         "badge": "EN • Science",
         "topic": "science",
-        "whyNote": "Fads, trends, and what the science really says"
+        "whyNote": "Fads, trends, and what the science really says",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/f521b120-2c30-11e6-b5f3-63ee984ee1a4/image/e7470287efbfa0aff068175bb6c31805.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "Quanta Science Podcast",
         "feed": "https://www.quantamagazine.org/feed/podcast/",
         "badge": "EN • Physics",
         "topic": "science",
-        "whyNote": "Frontier physics, mathematics, and cosmology"
+        "whyNote": "Frontier physics, mathematics, and cosmology",
+        "artwork": "https://www.quantamagazine.org/wp-content/uploads/2025/05/TQP-Cover-scaled.jpg"
       }
     ],
     "subtopics": [
@@ -320,42 +330,31 @@ const CURATED_CATEGORIES = [
     "title": "Democracy & Free Press",
     "emoji": "",
     "description": "Investigative journalism, civics, democratic integrity, and global affairs.",
-    "totalShows": 50,
+    "totalShows": 49,
     "featured": [
-      {
-        "title": "Frontline PBS",
-        "feed": "https://feeds.feedburner.com/pbs/frontline",
-        "badge": "EN • Investigative",
-        "topic": "investigative",
-        "whyNote": "Deep investigative reporting on critical issues"
-      },
       {
         "title": "The Daily",
         "feed": "https://feeds.simplecast.com/54nAGcIl",
         "badge": "EN • Journalism",
         "topic": "press",
-        "whyNote": "Essential news reporting and analysis from NYT"
+        "whyNote": "Essential news reporting and analysis from NYT",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/ab/64/66/ab6466a9-9a7d-e20e-7a3d-bc5be37d29ce/mza_15084852813176276273.jpg/100x100bb.jpg"
       },
       {
         "title": "Global News Podcast (BBC)",
         "feed": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
         "badge": "EN • Global",
         "topic": "global",
-        "whyNote": "Comprehensive world news coverage from the BBC"
-      },
-      {
-        "title": "On the Media (WNYC)",
-        "feed": "https://feeds.simplecast.com/b_x3O7Q_",
-        "badge": "EN • Free Press",
-        "topic": "press",
-        "whyNote": "How media shapes narrative, politics, and democracy"
+        "whyNote": "Comprehensive world news coverage from the BBC",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f1/4f/d1/f14fd1cf-7b5c-0bb7-683d-325c83bb089e/mza_17540730169954302156.jpg/100x100bb.jpg"
       },
       {
         "title": "Hintergrund (DLF)",
         "feed": "https://www.deutschlandfunk.de/hintergrund-102.xml",
         "badge": "DE • Politik",
         "topic": "civics",
-        "whyNote": "Gründliche Analysen zu Politik und Gesellschaft"
+        "whyNote": "Gründliche Analysen zu Politik und Gesellschaft",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/07/7b/07/077b07fd-8ace-6c5e-8ed6-8035b3bea920/mza_899678362926202044.jpg/100x100bb.jpg"
       }
     ],
     "subtopics": [
@@ -393,35 +392,40 @@ const CURATED_CATEGORIES = [
         "feed": "https://www.thisamericanlife.org/podcast/rss.xml",
         "badge": "EN • Storytelling",
         "topic": "stories",
-        "whyNote": "Pioneering journalistic storytelling and human empathy"
+        "whyNote": "Pioneering journalistic storytelling and human empathy",
+        "artwork": "https://thisamericanlife.org/sites/all/themes/thislife/img/tal-logo-3000x3000.png"
       },
       {
         "title": "Heavyweight",
         "feed": "https://feeds.megaphone.fm/heavyweight",
         "badge": "EN • Life",
         "topic": "stories",
-        "whyNote": "Jonathan Goldstein helps people resolve past regrets"
+        "whyNote": "Jonathan Goldstein helps people resolve past regrets",
+        "artwork": "https://www.omnycontent.com/d/programs/e73c998e-6e60-432f-8610-ae210140c5b1/afbd76b8-eff2-442a-b938-b28e0126edad/image.jpg?t=1753291848&size=Large"
       },
       {
         "title": "Hidden Brain",
-        "feed": "https://feeds.simplecast.com/kwSerialization",
+        "feed": "https://feeds.simplecast.com/kwWc0lhf",
         "badge": "EN • Psychology",
         "topic": "psychology",
-        "whyNote": "Exploring unseen patterns that drive human behavior"
+        "whyNote": "Exploring unseen patterns that drive human behavior",
+        "artwork": "https://image.simplecastcdn.com/images/5982e1b7-239c-4b89-81f9-49df1f33fdae/dd71b17c-82bb-441d-a979-e16975aebc1c/3000x3000/hbtilewshankarfinal_rgbsimplecast.jpg?aid=rss_feed"
       },
       {
         "title": "Philosophize This!",
         "feed": "https://philosophizethis.libsyn.com/rss",
         "badge": "EN • Philosophy",
         "topic": "philosophy",
-        "whyNote": "Accessible deep-dives into human thought through the ages"
+        "whyNote": "Accessible deep-dives into human thought through the ages",
+        "artwork": "https://static.libsyn.com/p/assets/1/d/9/4/1d946f34af4d1ee6/logo1.jpg"
       },
       {
         "title": "Invisibilia (NPR)",
         "feed": "https://feeds.npr.org/510307/podcast.xml",
         "badge": "EN • Ideas",
         "topic": "psychology",
-        "whyNote": "Unseeable forces controlling human behavior and beliefs"
+        "whyNote": "Unseeable forces controlling human behavior and beliefs",
+        "artwork": "https://media.npr.org/assets/img/2022/09/23/invisibilia_tile_npr-network-01_sq-94a8b38d9f7ae17255b5ea034778b45ddf5d6f6a.jpg?s=1400&c=66&f=jpg"
       }
     ],
     "subtopics": [
@@ -456,38 +460,43 @@ const CURATED_CATEGORIES = [
     "featured": [
       {
         "title": "Song Exploder",
-        "feed": "https://feeds.simplecast.com/Z6tY_B0X",
+        "feed": "https://feed.songexploder.net/SongExploder",
         "badge": "EN • Music",
         "topic": "music",
-        "whyNote": "Musicians break down the creative anatomy of their songs"
+        "whyNote": "Musicians break down the creative anatomy of their songs",
+        "artwork": "https://f.prxu.org/song-exploder/images/3b97a9c5-fef1-4c84-8038-3c6efa808016/songexploder-logo-2025-with-title.jpg"
       },
       {
         "title": "Conan O'Brien Needs A Friend",
-        "feed": "https://feeds.simplecast.com/dHoohavC",
+        "feed": "https://feeds.simplecast.com/dHoohVNH",
         "badge": "EN • Comedy",
         "topic": "comedy",
-        "whyNote": "Hilarious, heartfelt conversations with extraordinary people"
+        "whyNote": "Hilarious, heartfelt conversations with extraordinary people",
+        "artwork": "https://image.simplecastcdn.com/images/8436e3c1-2479-4466-ac48-fa58259960bb/371e5714-91ee-4e31-9ef3-cdd31ebfb9f5/3000x3000/conanobrienneedsafriend-keyart-sxm-3000x3000.jpg?aid=rss_feed"
       },
       {
         "title": "Kermode & Mayo's Take",
-        "feed": "https://feeds.acast.com/public/shows/kermode-and-mayos-take",
+        "feed": "https://rss.pdrl.fm/a16f7d/feeds.megaphone.fm/kermodeandmayo",
         "badge": "EN • Cinema",
         "topic": "cinema",
-        "whyNote": "The UK's leading cinematic critics and cultural banter"
+        "whyNote": "The UK's leading cinematic critics and cultural banter",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3dead3fa-9fbc-11ec-a343-aba8a0855498/image/K_M_TILE_ART_full_lyr_UPDATED.jpg-2023-12-01_15_59_52.236000.jpeg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "Pop Culture Happy Hour (NPR)",
         "feed": "https://feeds.npr.org/510282/podcast.xml",
         "badge": "EN • Culture",
         "topic": "pop",
-        "whyNote": "Lively, thoughtful examinations of TV, movies, and arts"
+        "whyNote": "Lively, thoughtful examinations of TV, movies, and arts",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/29/ca/0b/29ca0bf1-aa5b-3da8-9be0-f357793116a7/mza_16337213754400532987.jpg/100x100bb.jpg"
       },
       {
         "title": "SmartLess",
         "feed": "https://rss.art19.com/smartless",
         "badge": "EN • Comedy",
         "topic": "comedy",
-        "whyNote": "Surprise guest interviews with Jason, Sean, and Will"
+        "whyNote": "Surprise guest interviews with Jason, Sean, and Will",
+        "artwork": "https://image.simplecastcdn.com/images/8436e3c1-2479-4466-ac48-fa58259960bb/0156216b-cc03-4f2c-9fcc-03fd38a2f4e0/3000x3000/sxm-cover-smartless-r2025-3000x3000-final.jpg?aid=rss_feed"
       }
     ],
     "subtopics": [
@@ -522,38 +531,43 @@ const CURATED_CATEGORIES = [
     "featured": [
       {
         "title": "The Athletic Football Podcast",
-        "feed": "https://feeds.megaphone.fm/theathleticfootball",
+        "feed": "https://feeds.acast.com/public/shows/681cccd63e6644d7a3b3065c",
         "badge": "EN • Football",
         "topic": "football",
-        "whyNote": "Authoritative insider analysis from premier football journalists"
+        "whyNote": "Authoritative insider analysis from premier football journalists",
+        "artwork": "https://assets.pippa.io/shows/681cccd63e6644d7a3b3065c/1796663916127-71a6296f-3841-41db-895f-1783e7e27e86.jpeg"
       },
       {
         "title": "30 for 30 Podcasts (ESPN)",
-        "feed": "https://feeds.megaphone.fm/ESP3845944111",
+        "feed": "https://feeds.megaphone.fm/ESP5765452710",
         "badge": "EN • Documentaries",
         "topic": "analytics",
-        "whyNote": "Cinematic, deeply told stories from sports history"
+        "whyNote": "Cinematic, deeply told stories from sports history",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/5d7d7e80-5fdf-11ea-9cb6-d35079938f3e/image/83dc70002920014e14c767d01f6323ee.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "BBC 5 Live Football Daily",
         "feed": "https://podcasts.files.bbci.co.uk/p02nrsln.rss",
         "badge": "EN • Football",
         "topic": "football",
-        "whyNote": "Daily debate and reactions from the Premier League & Europe"
+        "whyNote": "Daily debate and reactions from the Premier League & Europe",
+        "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0lwqw37.jpg"
       },
       {
         "title": "The Rich Roll Podcast",
-        "feed": "https://feeds.simplecast.com/xlh6L_pL",
+        "feed": "https://feeds.megaphone.fm/the-rich-roll-podcast",
         "badge": "EN • Endurance",
         "topic": "endurance",
-        "whyNote": "Ultra-endurance, nutrition, and wellness mastery"
+        "whyNote": "Ultra-endurance, nutrition, and wellness mastery",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3011357c-8872-11ed-a390-cfc1eb8db0b0/image/1641413209459-d6f3c8e84267319b7bdd418e28e6a6b7.jpeg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "The Race F1 Podcast",
         "feed": "https://feeds.acast.com/public/shows/the-race-f1-podcast",
         "badge": "EN • Formula 1",
         "topic": "motorsport",
-        "whyNote": "Expert insight and technical deep-dives into Grand Prix racing"
+        "whyNote": "Expert insight and technical deep-dives into Grand Prix racing",
+        "artwork": "https://assets.pippa.io/shows/6819ae2bf30c20bff775e8a1/1796290942020-da03e8b4-aa33-449f-bda8-6d0313d96157.jpeg"
       }
     ],
     "subtopics": [
@@ -584,42 +598,47 @@ const CURATED_CATEGORIES = [
     "title": "Technology & Future",
     "emoji": "",
     "description": "Open source, software craftsmanship, artificial intelligence, security, and digital freedom.",
-    "totalShows": 50,
+    "totalShows": 49,
     "featured": [
       {
         "title": "The Changelog",
         "feed": "https://changelog.com/podcast/feed",
         "badge": "EN • Open Source",
         "topic": "opensource",
-        "whyNote": "Conversations with open source creators, hackers, and leaders"
+        "whyNote": "Conversations with open source creators, hackers, and leaders",
+        "artwork": "https://cdn.changelog.com/static/images/podcasts/podcast-original-f16d0363067166f241d080ee2e2d4a28.png"
       },
       {
         "title": "Darknet Diaries",
         "feed": "https://feeds.megaphone.fm/darknetdiaries",
         "badge": "EN • Security",
         "topic": "privacy",
-        "whyNote": "Thrilling true stories from the dark side of the Internet"
+        "whyNote": "Thrilling true stories from the dark side of the Internet",
+        "artwork": "https://f.prxu.org/7057/images/68ff605a-20f3-437f-9ba9-2d17316724b1/uploads_2F1562951997273-pdd2keiryql-99f75240ab90a579e25720d85d3057b2_2Fdarknet-diaries-rss.jpg"
       },
       {
         "title": "Lex Fridman Podcast",
         "feed": "https://lexfridman.com/feed/podcast/",
         "badge": "EN • AI & Tech",
         "topic": "ai",
-        "whyNote": "Deep dialogues on AI, physics, computing, and intelligence"
+        "whyNote": "Deep dialogues on AI, physics, computing, and intelligence",
+        "artwork": "https://lexfridman.com/wordpress/wp-content/uploads/powerpress/lex_fridman_podcast_cover_3000.jpg"
       },
       {
         "title": "Software Engineering Daily",
         "feed": "https://softwareengineeringdaily.com/feed/podcast/",
         "badge": "EN • Architecture",
         "topic": "dev",
-        "whyNote": "Technical interviews on distributed systems and software design"
+        "whyNote": "Technical interviews on distributed systems and software design",
+        "artwork": "https://softwareengineeringdaily.com/wp-content/uploads/2026/07/sed_logo_2026.png"
       },
       {
         "title": "Hard Fork (NYT)",
-        "feed": "https://feeds.simplecast.com/l2i9YnTd",
+        "feed": "https://feeds.simplecast.com/6HKOhNgS",
         "badge": "EN • Future",
         "topic": "ai",
-        "whyNote": "Fast-moving reporting on AI breakthroughs and tech titans"
+        "whyNote": "Fast-moving reporting on AI breakthroughs and tech titans",
+        "artwork": "https://image.simplecastcdn.com/images/4105a47a-42e5-4ccc-887a-832af7989986/23965394-f5e4-4fdb-b150-639f4910353e/3000x3000/nyt-hf-album-art-3000-2.jpg?aid=rss_feed"
       }
     ],
     "subtopics": [
@@ -650,42 +669,47 @@ const CURATED_CATEGORIES = [
     "title": "History & Ideas",
     "emoji": "",
     "description": "Epic historical journeys, archaeology, pivotal events, and intellectual evolution.",
-    "totalShows": 50,
+    "totalShows": 47,
     "featured": [
       {
         "title": "Dan Carlin's Hardcore History",
         "feed": "https://feeds.feedburner.com/dancarlin/history?format=xml",
         "badge": "EN • Epic",
         "topic": "epic",
-        "whyNote": "Epic, intense deep-dives into humanity's most dramatic crucibles"
+        "whyNote": "Epic, intense deep-dives into humanity's most dramatic crucibles",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/49/b7/eb/49b7eb32-8f08-6fac-aadb-2f002131fe5f/mza_15196161972010256532.jpg/100x100bb.jpg"
       },
       {
         "title": "The Rest is History",
-        "feed": "https://feeds.acast.com/public/shows/the-rest-is-history",
+        "feed": "https://feeds.megaphone.fm/GLT4787413333",
         "badge": "EN • Acclaimed",
         "topic": "world",
-        "whyNote": "Tom Holland and Dominic Sandbrook explore history with sharp wit"
+        "whyNote": "Tom Holland and Dominic Sandbrook explore history with sharp wit",
+        "artwork": "https://megaphone-images.spotifycdn.com/podcasts/00c0a118-2426-11ee-b258-73d331d0123b/image/fc1621e5c07895ac8ebabab7c8e2e40d.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
       },
       {
         "title": "Throughline (NPR)",
         "feed": "https://feeds.npr.org/510333/podcast.xml",
         "badge": "EN • Perspectives",
         "topic": "world",
-        "whyNote": "How past events directly created our present dilemmas"
+        "whyNote": "How past events directly created our present dilemmas",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/c1/8e/dac18e58-b4c2-525a-2322-b4ec96ee5008/mza_3318470252564262999.jpg/100x100bb.jpg"
       },
       {
         "title": "In Our Time (BBC)",
         "feed": "https://podcasts.files.bbci.co.uk/b006qykl.rss",
         "badge": "EN • Intellectual",
         "topic": "ideas",
-        "whyNote": "Melvyn Bragg and top scholars dissect the history of ideas"
+        "whyNote": "Melvyn Bragg and top scholars dissect the history of ideas",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f3/12/e7/f312e703-b626-0091-5bdf-73d79cce25c5/mza_16900938594910783199.jpg/100x100bb.jpg"
       },
       {
         "title": "Fall of Civilizations Podcast",
         "feed": "https://feeds.soundcloud.com/users/soundcloud:users:572119410/sounds.rss",
         "badge": "EN • Ancient",
         "topic": "archaeology",
-        "whyNote": "Haunting, beautifully scored stories of societies that collapsed"
+        "whyNote": "Haunting, beautifully scored stories of societies that collapsed",
+        "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/0a/06/85/0a0685c1-86d4-6f5d-27e4-75e1771d0bae/mza_3060333100547218575.jpg/100x100bb.jpg"
       }
     ],
     "subtopics": [
@@ -750,7 +774,7 @@ const CURATED_SCIENCE_FEEDS = [
   { title: "Terra X Podcast (ZDF)", feed: "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/feed.rss", lang: "de", badge: "DE • Natur", topic: "nature" },
   { title: "radiowissen (Bayern 2)", feed: "https://feeds.br.de/radiowissen/feed.xml", lang: "de", badge: "DE • Wissen", topic: "science" },
   { title: "Synapsen (NDR Info)", feed: "https://www.ndr.de/nachrichten/info/podcast2994.xml", lang: "de", badge: "DE • Forschung", topic: "science" },
-  { title: "Spektrum der Wissenschaft", feed: "https://www.spektrum.de/blatt/d_sdwv_podcast_rss&id=851833", lang: "de", badge: "DE • Natur", topic: "nature" },
+  { title: "Spektrum der Wissenschaft", feed: "https://feedpress.me/detektorfm_spektrum-der-wissenschaft", lang: "de", badge: "DE • Natur", topic: "nature" },
   { title: "Das Klima (IPCC)", feed: "https://dasklima.podigee.io/feed/mp3", lang: "de", badge: "DE • Klima", topic: "climate" },
   { title: "Quarks Science-Cops (WDR)", feed: "https://www1.wdr.de/mediathek/audio/quarks-science-cops/science-cops-100.podcast", lang: "de", badge: "DE • Fakten", topic: "science" },
   { title: "Gradmesser (Tagesspiegel)", feed: "https://dergradmesser.podigee.io/feed/mp3", lang: "de", badge: "DE • Klima", topic: "climate" },
@@ -805,6 +829,11 @@ async function loadCuratedArtworks(container) {
     const title = card.dataset.title || card.querySelector('.episode-title, .catalog-card-title')?.textContent?.trim();
     const img = card.querySelector('.feed-art');
     if (!img || !feedUrl || !title || img.dataset.artLoaded === 'true') return;
+    const currentSrc = img.getAttribute('src') || '';
+    if (currentSrc && !currentSrc.startsWith('data:image/svg+xml') && !currentSrc.includes('icon-')) {
+      img.dataset.artLoaded = 'true';
+      return;
+    }
     img.dataset.artLoaded = 'true';
 
     // 1. Return from existing state or persistent localStorage cache (0 network requests!)
@@ -823,6 +852,15 @@ async function loadCuratedArtworks(container) {
       }
       img.src = art;
       return;
+    }
+    if (typeof CURATED_CATEGORIES !== 'undefined') {
+      for (const cat of CURATED_CATEGORIES) {
+        const match = (cat.featured || []).find(f => f.feed === feedUrl && f.artwork);
+        if (match) {
+          img.src = match.artwork;
+          return;
+        }
+      }
     }
 
     // 2. Fetch lightweight responsive artwork (100x100 ~6 KB) directly from iTunes Search API
@@ -968,7 +1006,7 @@ function loadCuratedFeedEpisodes(container = document) {
             _fetchingFeedPreviews.delete(feedUrl);
             const eps = isolatedEpisodes.slice(0, 3);
             if (eps.length > 0) {
-              _previewEpisodesCache.set(feedUrl, eps);
+              _setLruCache(_previewEpisodesCache, feedUrl, eps, 50);
               updateCardWithEpisodes(card, eps, feedUrl);
             }
           }).catch(() => {
@@ -1593,11 +1631,23 @@ const elements = {
   toggleVerboseDiag: document.getElementById('toggle-verbose-diag'),
 };
 window.elements = elements;
+
+function getPublicCdnUrl() {
+  if (typeof window !== 'undefined' && typeof window.VITE_PUBLIC_CDN_URL === 'string') {
+    return window.VITE_PUBLIC_CDN_URL.trim().replace(/\/+$/, '');
+  }
+  const defined = typeof __ANYPOD_PUBLIC_CDN_URL__ !== 'undefined' ? __ANYPOD_PUBLIC_CDN_URL__ : 'https://cdn.anypod.org';
+  return String(defined || '').trim().replace(/\/+$/, '');
+}
+if (typeof window !== 'undefined') {
+  window.getPublicCdnUrl = getPublicCdnUrl;
+}
 document.addEventListener('visibilitychange', () => {
   state.isTabActive = !document.hidden;
 
   if (document.hidden) {
     state._tabHiddenAt = Date.now();
+    state._tabHiddenEpisodeGuid = state.currentEpisode ? state.currentEpisode.guid : null;
     if (typeof activeProbeAbortController !== 'undefined' && activeProbeAbortController) {
       activeProbeAbortController.abort();
       activeProbeAbortController = null;
@@ -1627,10 +1677,15 @@ document.addEventListener('visibilitychange', () => {
 
     // Strict Cloudflare Quota Protection:
     // Only query remote D1 delta if tab was backgrounded for >= 5 mins AND last sync was >= 10 mins ago
-    const hasSession = Boolean(state.sessionToken || (typeof document !== 'undefined' && (document.cookie || '').includes('podcast_session=')));
-    if (hiddenDuration >= 5 * 60 * 1000 && timeSinceSync >= 10 * 60 * 1000 && hasSession) {
-      state._lastPositionSyncTime = Date.now();
-      if (typeof loadPlaybackPositionsFromD1 === 'function') {
+    const hasSession = Boolean(state.sessionToken || storage.getItem('anypod_has_session') === '1');
+    if (hasSession && !state._syncInFlight) {
+      const isDegraded = state._syncState === 'degraded';
+      const isCloudStale = !state._lastCloudSyncAt || (Date.now() - state._lastCloudSyncAt > 5 * 60 * 1000);
+      if ((isDegraded || isCloudStale) && typeof syncFeedsWithD1 === 'function') {
+        state._lastPositionSyncTime = Date.now();
+        syncFeedsWithD1({ silent: true });
+      } else if (hiddenDuration >= 5 * 60 * 1000 && timeSinceSync >= 10 * 60 * 1000 && typeof loadPlaybackPositionsFromD1 === 'function') {
+        state._lastPositionSyncTime = Date.now();
         loadPlaybackPositionsFromD1({ delta: true });
       }
     }
@@ -1640,8 +1695,23 @@ document.addEventListener('visibilitychange', () => {
         startLiveSilenceDetection();
       }
     }
-    if (typeof renderTimeline === 'function') {
-      renderTimeline(true);
+    const currentGuid = state.currentEpisode ? state.currentEpisode.guid : null;
+    const isShortSwitchSameEp = hiddenDuration < 5000 && state._tabHiddenEpisodeGuid === currentGuid;
+
+    if (!isShortSwitchSameEp) {
+      requestAnimationFrame(() => {
+        if (typeof renderTimeline === 'function') {
+          renderTimeline(true);
+        }
+        if (state.currentEpisode) {
+          renderContinueShelf();
+          updateFilterBadges();
+          initOrLoadEpisodeTimeline(state.currentEpisode, (state.currentEpisode.duration ? parseDurationSeconds(state.currentEpisode.duration) : 0));
+          if (state.experimentalSettings.enableVisualizer) {
+            renderWaveformChart();
+          }
+        }
+      });
     }
     if (state.currentEpisode) {
       if (elements.playerTitle) elements.playerTitle.textContent = state.currentEpisode.title;
@@ -1650,16 +1720,10 @@ document.addEventListener('visibilitychange', () => {
       if (elements.miniTitle) elements.miniTitle.textContent = state.currentEpisode.title;
       if (elements.miniPodcast) elements.miniPodcast.textContent = state.currentEpisode.podcastTitle;
       if (elements.miniArtwork) elements.miniArtwork.src = state.currentEpisode.artwork || FALLBACK_ARTWORK;
-      renderContinueShelf();
-      updateFilterBadges();
-      initOrLoadEpisodeTimeline(state.currentEpisode, (state.currentEpisode.duration ? parseDurationSeconds(state.currentEpisode.duration) : 0));
     }
     updateDuration();
     updateProgress();
     syncPlaybackButtons();
-    if (state.currentEpisode && state.experimentalSettings.enableVisualizer) {
-      renderWaveformChart();
-    }
     if (state.experimentalSettings.enableLiveTranscript && typeof liveTranscription !== 'undefined' && liveTranscription && state.playbackStatus === 'playing') {
       liveTranscription.onPlayStateChange(true);
     }
@@ -1668,6 +1732,7 @@ document.addEventListener('visibilitychange', () => {
     if (
       state.activeEngine === 'audio' &&
       !state._userIntentionalPause &&
+      !state._osAudioFocusLost &&
       state.playbackStatus === 'playing' &&
       elements.audio &&
       elements.audio.paused &&
@@ -1811,6 +1876,60 @@ function syncShowNotesPlayButton(ep) {
   }
 
   elements.btnNotesPlay.classList.toggle('is-playing', isPlaying);
+
+  const curPos = isCurrent
+    ? ((state.activeEngine === 'audio' && elements.audio ? elements.audio.currentTime : (state.ytPlayer && state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0)) || (savedPos ? savedPos.position : 0))
+    : (savedPos ? savedPos.position : 0);
+  let totalDur = 0;
+  if (isCurrent) {
+    if (state.activeEngine === 'audio' && elements.audio && Number.isFinite(elements.audio.duration)) {
+      totalDur = elements.audio.duration;
+    } else if (state.activeEngine === 'youtube' && state.ytPlayer && typeof state.ytPlayer.getDuration === 'function') {
+      totalDur = state.ytPlayer.getDuration() || 0;
+    }
+  }
+  if (!totalDur && ep.duration && typeof parseDurationSeconds === 'function') {
+    totalDur = parseDurationSeconds(ep.duration) || 0;
+  }
+
+  const pct = totalDur > 0 ? Math.min(100, Math.max(0, (curPos / totalDur) * 100)) : 0;
+  const fillEl = document.getElementById('notes-scrubber-fill');
+  const elapsedEl = document.getElementById('notes-time-elapsed');
+  const remEl = document.getElementById('notes-time-remaining');
+  const trackEl = document.getElementById('notes-scrubber-track');
+  if (fillEl) fillEl.style.width = `${pct}%`;
+  if (trackEl) trackEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+  if (elapsedEl) elapsedEl.textContent = formatTime(curPos);
+  if (remEl) {
+    const rem = totalDur > 0 ? Math.max(0, totalDur - curPos) : 0;
+    remEl.textContent = `-${formatTime(rem)}`;
+  }
+
+  const notesSpeedBtn = document.getElementById('btn-notes-speed');
+  if (notesSpeedBtn) {
+    const spd = state.playbackSpeed || 1;
+    notesSpeedBtn.textContent = `${Number.isInteger(spd) ? spd + '.0' : spd}x`;
+  }
+  const skipSec = state.skipIntervalSeconds || 15;
+  const skipBackBtn = document.getElementById('btn-notes-skip-back');
+  const skipFwdBtn = document.getElementById('btn-notes-skip-fwd');
+  if (skipBackBtn) {
+    const sub = skipBackBtn.querySelector('.btn-subtext');
+    if (sub) sub.textContent = String(skipSec);
+  }
+  if (skipFwdBtn) {
+    const sub = skipFwdBtn.querySelector('.btn-subtext');
+    if (sub) sub.textContent = String(skipSec);
+  }
+  const qBtn = document.getElementById('btn-notes-queue');
+  if (qBtn && typeof isEpisodeQueued === 'function') {
+    qBtn.classList.toggle('is-active', isEpisodeQueued(ep.guid));
+  }
+  const playedBtn = document.getElementById('btn-notes-mark-played');
+  if (playedBtn) {
+    const isCompleted = savedPos && (savedPos.completed === 1 || savedPos.completed === true);
+    playedBtn.classList.toggle('is-active', Boolean(isCompleted));
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -1958,6 +2077,14 @@ function generatePlayerDiagnosticReport() {
     'END OF REPORT'
   ];
   return lines.join('\n');
+}
+
+function sanitizeDiagnosticReport(raw) {
+  return String(raw || '')
+    .replace(/([?&](?:token|session|sig|auth|key|code|secret)=)[^&\s\n]+/gi, '$1[REDACTED]')
+    .replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi, '$1[REDACTED]')
+    .replace(/(anypod_session|podcast_session|sessionid)=[^;\s\n]+/gi, '$1=[REDACTED]')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]');
 }
 
 // Initialises the YouTube IFrame API player inside #yt-player.
@@ -2264,7 +2391,15 @@ function initNavigationRoute() {
     if (modalClosed) return;
 
     // 2. Apply view from state, query params, or URL hash
-    if (e.state && (e.state.tab !== undefined || e.state.feedUrl !== undefined)) {
+    if (e.state && e.state.modal === 'catalog' && e.state.category) {
+      _applyView({
+        tab: e.state.tab !== undefined ? e.state.tab : 'discover',
+        feedUrl: e.state.feedUrl !== undefined ? e.state.feedUrl : null
+      });
+      if (typeof openCategoryCatalogModal === 'function') {
+        openCategoryCatalogModal(e.state.category, { skipHistoryPush: true });
+      }
+    } else if (e.state && (e.state.tab !== undefined || e.state.feedUrl !== undefined)) {
       _applyView(e.state);
     } else {
       const queryParams = new URLSearchParams(window.location.search);
@@ -2397,7 +2532,19 @@ function setupLayoutMetricsObserver() {
     if (elements.playerBar) observer.observe(elements.playerBar);
     if (elements.bottomActionDock) observer.observe(elements.bottomActionDock);
   }
-  window.addEventListener('resize', syncMetrics, { passive: true });
+  let syncMetricsResizeTimer = null;
+  const scheduleSyncMetrics = () => {
+    clearTimeout(syncMetricsResizeTimer);
+    syncMetricsResizeTimer = setTimeout(() => {
+      syncMetrics();
+      if (typeof window.updatePlayerOffset === 'function') window.updatePlayerOffset();
+    }, 60);
+  };
+  window.addEventListener('resize', scheduleSyncMetrics, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleSyncMetrics, { passive: true });
+    window.visualViewport.addEventListener('scroll', scheduleSyncMetrics, { passive: true });
+  }
 }
 
 function init() {
@@ -2478,5 +2625,65 @@ function checkStoragePermissionAlert() {
   } else {
     elements.storagePermissionBanner.classList.add('hidden');
   }
+}
+
+function sanitizeExternalUrl(url, allowRelative = false) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  if (allowRelative && raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw;
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch (_) {}
+  return '';
+}
+
+function _setLruCache(map, key, value, max = 50) {
+  if (!map) return;
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  while (map.size > max) {
+    const oldestKey = map.keys().next().value;
+    map.delete(oldestKey);
+  }
+}
+
+let _feedEpisodeIndexMap = null;
+let _feedEpisodeIndexSource = null;
+let _feedEpisodeIndexLength = -1;
+
+function getEpisodesByFeed(feedUrl) {
+  if (!feedUrl || !Array.isArray(state.allEpisodes)) return [];
+  if (
+    _feedEpisodeIndexMap === null ||
+    _feedEpisodeIndexSource !== state.allEpisodes ||
+    _feedEpisodeIndexLength !== state.allEpisodes.length
+  ) {
+    const map = new Map();
+    for (let i = 0; i < state.allEpisodes.length; i++) {
+      const ep = state.allEpisodes[i];
+      if (!ep || !ep.feedUrl) continue;
+      let list = map.get(ep.feedUrl);
+      if (!list) {
+        list = [];
+        map.set(ep.feedUrl, list);
+      }
+      list.push(ep);
+    }
+    _feedEpisodeIndexMap = map;
+    _feedEpisodeIndexSource = state.allEpisodes;
+    _feedEpisodeIndexLength = state.allEpisodes.length;
+  }
+  return _feedEpisodeIndexMap.get(feedUrl) || [];
+}
+
+function invalidateFeedEpisodeIndex() {
+  _feedEpisodeIndexMap = null;
+  _feedEpisodeIndexSource = null;
+  _feedEpisodeIndexLength = -1;
 }
 

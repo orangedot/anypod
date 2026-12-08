@@ -68,21 +68,24 @@
       "feed": "https://feeds.megaphone.fm/VMP5705694065",
       "lang": "en",
       "badge": "EN • Politics",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/57/bc/e4/57bce477-b6e7-ba7d-5bca-6289f3f32e26/mza_17986217629149107841.jpeg/100x100bb.jpg"
     },
     {
       "title": "Hintergrund (DLF)",
       "feed": "https://www.deutschlandfunk.de/hintergrund-102.xml",
       "lang": "de",
       "badge": "DE • Politik",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/07/7b/07/077b07fd-8ace-6c5e-8ed6-8035b3bea920/mza_899678362926202044.jpg/100x100bb.jpg"
     },
     {
       "title": "Global News Podcast (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
       "lang": "en",
       "badge": "EN • Global",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f1/4f/d1/f14fd1cf-7b5c-0bb7-683d-325c83bb089e/mza_17540730169954302156.jpg/100x100bb.jpg"
     },
     {
       "title": "Frontline PBS",
@@ -105,28 +108,32 @@
       "feed": "https://feeds.simplecast.com/54nAGcIl",
       "lang": "en",
       "badge": "EN • Journalism",
-      "topic": "press"
+      "topic": "press",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/ab/64/66/ab6466a9-9a7d-e20e-7a3d-bc5be37d29ce/mza_15084852813176276273.jpg/100x100bb.jpg"
     },
     {
       "title": "Inside Europe (DW)",
       "feed": "https://rss.dw.com/xml/podcast_inside-europe",
       "lang": "en",
       "badge": "EN • Europe",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/af/64/d1/af64d163-f401-79d5-8cad-c721a703da21/mza_4247565955847611441.png/100x100bb.jpg"
     },
     {
       "title": "Throughline (NPR)",
       "feed": "https://feeds.npr.org/510333/podcast.xml",
       "lang": "en",
       "badge": "EN • History",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/c1/8e/dac18e58-b4c2-525a-2322-b4ec96ee5008/mza_3318470252564262999.jpg/100x100bb.jpg"
     },
     {
       "title": "Embedded (NPR)",
       "feed": "https://feeds.npr.org/510311/podcast.xml",
       "lang": "en",
       "badge": "EN • Investigative",
-      "topic": "investigative"
+      "topic": "investigative",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/6e/87/e9/6e87e922-bed1-cfa7-60c2-d5e81007f0c1/mza_17231958152946961214.jpeg/100x100bb.jpg"
     },
     {
       "title": "Stay Tuned with Preet",
@@ -157,28 +164,32 @@
       "feed": "https://feeds.simplecast.com/82FI35Px",
       "lang": "en",
       "badge": "EN • Ideas",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/9d/ca/35/9dca35d8-e7d2-7e4f-63b5-c2ff4973a3f5/mza_16891544429738729361.jpg/100x100bb.jpg"
     },
     {
       "title": "Fresh Air (NPR)",
       "feed": "https://feeds.npr.org/381444908/podcast.xml",
       "lang": "en",
       "badge": "EN • Culture",
-      "topic": "press"
+      "topic": "press",
+      "artwork": "https://media.npr.org/assets/img/2022/09/23/fresh-air_tile_npr-network-01_sq-9b42f217746df08ce5a26c500024dd979ff94178.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "The Weeds (Vox)",
       "feed": "https://feeds.megaphone.fm/theweeds",
       "lang": "en",
       "badge": "EN • Policy",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/71/cf/c5/71cfc533-e175-a140-ba2d-7d512fcf7537/mza_14958106228441648440.jpeg/100x100bb.jpg"
     },
     {
       "title": "1A (NPR)",
       "feed": "https://feeds.npr.org/510316/podcast.xml",
       "lang": "en",
       "badge": "EN • Civics",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/d9/ad/cc/d9adccc7-ddec-7197-082d-165db9faf6fd/mza_14849111395689964995.jpg/100x100bb.jpg"
     },
     {
       "title": "Reveal (Center for Investigative Reporting)",
@@ -201,28 +212,32 @@
       "feed": "https://feeds.simplecast.com/l2i9YnTd",
       "lang": "en",
       "badge": "EN • Global",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/41/3b/73/413b73d5-0b9d-667b-23c2-46dcdb379218/mza_7676514152444871967.jpg/100x100bb.jpg"
     },
     {
       "title": "BBC Assignment",
       "feed": "https://podcasts.files.bbci.co.uk/p029399x.rss",
       "lang": "en",
       "badge": "EN • World",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0lr02kn.jpg"
     },
     {
       "title": "BBC HARDtalk",
       "feed": "https://podcasts.files.bbci.co.uk/p004t1s0.rss",
       "lang": "en",
       "badge": "EN • Interviews",
-      "topic": "press"
+      "topic": "press",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0l1426k.jpg"
     },
     {
       "title": "What Next (Slate)",
       "feed": "https://feeds.megaphone.fm/whatnext",
       "lang": "en",
       "badge": "EN • Politics",
-      "topic": "civics"
+      "topic": "civics",
+      "artwork": "https://assets.pippa.io/shows/6960406eea3a5db99ef40043/cover-f5e06cb2-02d6-4b07-9a5a-0b2cc20b676c.jpg"
     },
     {
       "title": "Political Scene (The New Yorker)",
@@ -245,7 +260,8 @@
       "feed": "https://podcasts.files.bbci.co.uk/b00dv9hq.rss",
       "lang": "en",
       "badge": "EN • Media",
-      "topic": "press"
+      "topic": "press",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0m3b660.jpg"
     },
     {
       "title": "The Inquiry (BBC)",
@@ -340,14 +356,16 @@
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10351.xml",
       "lang": "fr",
       "badge": "FR • Monde",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2021/09/adc45af4-6e3a-470c-a1cb-ae6bbf3997e8/1400x1400_rf_omm_0000031295_ite.jpg?1796633215707"
     },
     {
       "title": "Radio Ambulante (NPR)",
       "feed": "https://feeds.npr.org/510315/podcast.xml",
       "lang": "es",
       "badge": "ES • Crónica",
-      "topic": "investigative"
+      "topic": "investigative",
+      "artwork": "https://www.omnycontent.com/d/programs/e73c998e-6e60-432f-8610-ae210140c5b1/b3c9b6e7-72ba-45c4-aff9-b1e7012d213b/image.jpg?t=1771965809&size=Large"
     },
     {
       "title": "Conflict Zone (DW)",
@@ -394,7 +412,8 @@
       "feed": "https://feeds.megaphone.fm/thetake",
       "lang": "en",
       "badge": "EN • News",
-      "topic": "global"
+      "topic": "global",
+      "artwork": "https://megaphone.imgix.net/podcasts/d758ff6e-311a-11ec-a48e-5f60b82d1d3b/image/The_Take_Avatar_1400.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Hoy en EL PAÍS",
@@ -409,15 +428,8 @@
       "feed": "https://radioopensource.org/feed/podcast/",
       "lang": "en",
       "badge": "EN • Culture & Civics",
-      "topic": "civics"
-    },
-    {
-      "title": "Europarl Highlights",
-      "feed": "https://audiovisual.ec.europa.eu/en/podcast",
-      "lang": "en",
-      "badge": "EN • EU",
       "topic": "civics",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/22/1a/be/221abeeb-08f4-ad86-bd11-b896864a1df1/mza_7029756206820650564.png/100x100bb.jpg"
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/5b/28/71/5b2871a6-25fa-f9a7-bbda-52453a7f0170/mza_14272450143881097434.jpg/100x100bb.jpg"
     },
     {
       "title": "Al Jazeera - Inside Story",
@@ -444,5 +456,5 @@
       "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/35/5d/b7/355db7cd-a397-f727-6f04-6b770bd1fcfa/mza_5773205705818600748.jpg/100x100bb.jpg"
     }
   ],
-  "totalShows": 50
+  "totalShows": 49
 }

@@ -12,6 +12,35 @@
 // ─────────────────────────────────────────────────────────────────────────
 
 const TIMELINE_BAR_COUNT = 240;
+const TIMELINE_CACHE_PREFIX = 'anypod_timeline_v6_';
+if (typeof window !== 'undefined') {
+  window.TIMELINE_CACHE_PREFIX = TIMELINE_CACHE_PREFIX;
+}
+
+async function _getLargeCacheItem(key) {
+  if (typeof idbStore !== 'undefined' && idbStore && typeof idbStore.get === 'function') {
+    try {
+      const idbVal = await idbStore.get(key);
+      if (idbVal !== undefined && idbVal !== null) return idbVal;
+    } catch (_) {}
+  }
+  try {
+    const raw = storage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function _setLargeCacheItem(key, value) {
+  if (typeof idbStore !== 'undefined' && idbStore && typeof idbStore.set === 'function') {
+    idbStore.set(key, value).catch(() => {
+      try { storage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    });
+    return;
+  }
+  try { storage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
 
 function loadExperimentalSettings() {
   try {
@@ -23,6 +52,9 @@ function loadExperimentalSettings() {
       }
       if (parsed.autoSkipSpeech !== undefined){
         state.experimentalSettings.autoSkipSpeech = !!parsed.autoSkipSpeech;
+      }
+      if (parsed.enableVisualizer !== undefined) {
+        state.experimentalSettings.enableVisualizer = !!parsed.enableVisualizer;
       }
       if (parsed.enableAudioClassifier !== undefined) {
         state.experimentalSettings.enableAudioClassifier = !!parsed.enableAudioClassifier;
@@ -44,7 +76,6 @@ function loadExperimentalSettings() {
   if (!state.experimentalSettings.enableVoiceBoost) {
     state.voiceBoost = false;
   }
-  state.experimentalSettings.enableVisualizer = true;
   syncExperimentalUI();
 }
 
@@ -276,40 +307,36 @@ function initOrLoadEpisodeTimeline(episode, duration) {
 
   state.episodeTimeline.guid = episode.guid;
   state.episodeTimeline.duration = dur;
-
-  // Check localStorage cache (v6 prefix for classical/acoustic + voice-over-music + 96-slice classifier)
-  const cacheKey = 'anypod_timeline_v6_' + episode.guid;
-  try {
-    const cached = storage.getItem(cacheKey);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed.bars && parsed.bars.length > 0) {
-        state.episodeTimeline.bars = parsed.bars;
-        state.episodeTimeline.segments = parsed.segments || [];
-        state.episodeTimeline.cues = parsed.cues || [];
-        state.episodeTimeline.transcriptSource = (parsed.cues && parsed.cues.length > 0) ? (parsed.transcriptSource || 'Cache') : '';
-        renderWaveformChart();
-        return;
-      }
-    }
-  } catch (_) {}
-
-  // Generate initial baseline bars so scrubber is immediately interactive
   state.episodeTimeline.bars = generateBaselineBars(episode.guid, TIMELINE_BAR_COUNT);
   state.episodeTimeline.segments = deriveSegmentsFromBars(state.episodeTimeline.bars, dur);
   state.episodeTimeline.cues = [];
   state.episodeTimeline.transcriptSource = '';
   renderWaveformChart();
 
-  // Cascading Free-Tier Pipeline: Tier 1 (RSS Transcript) -> Tier 2 (D1 Community Cache) -> Tier 3 (Client Probe)
-  fetchTimelineFromPipeline(episode, dur);
+  const cacheKey = TIMELINE_CACHE_PREFIX + episode.guid;
+  _getLargeCacheItem(cacheKey).then(parsed => {
+    if (state.episodeTimeline.guid !== episode.guid) return;
+    if (parsed && parsed.bars && parsed.bars.length > 0) {
+      state.episodeTimeline.bars = parsed.bars;
+      state.episodeTimeline.segments = parsed.segments || [];
+      state.episodeTimeline.cues = parsed.cues || [];
+      state.episodeTimeline.transcriptSource = (parsed.cues && parsed.cues.length > 0) ? (parsed.transcriptSource || 'Cache') : '';
+      renderWaveformChart();
+      return;
+    }
+    fetchTimelineFromPipeline(episode, dur);
+  }).catch(() => {
+    if (state.episodeTimeline.guid === episode.guid) {
+      fetchTimelineFromPipeline(episode, dur);
+    }
+  });
 }
 
 // ── Cascading Free-Tier Pipeline ────────────────────────────────────────
 
 async function fetchTimelineFromPipeline(episode, duration) {
   if (!episode || !episode.guid) return;
-  const cacheKey = 'anypod_timeline_v6_' + episode.guid;
+  const cacheKey = TIMELINE_CACHE_PREFIX + episode.guid;
 
   const isTranscriptEnabled = state.experimentalSettings && state.experimentalSettings.enableTranscript !== false;
   const isClassifierEnabled = state.experimentalSettings && !!state.experimentalSettings.enableAudioClassifier;
@@ -342,11 +369,14 @@ async function fetchTimelineFromPipeline(episode, duration) {
           const directRes = await fetch(episode.transcriptUrl, {
             signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined
           });
+          if (state.episodeTimeline.guid !== episode.guid) return;
           if (directRes.ok) {
             vttText = await directRes.text();
+            if (state.episodeTimeline.guid !== episode.guid) return;
           }
-        } catch (_) {
-          if (transHost && typeof rememberNoCorsHost === 'function') rememberNoCorsHost(transHost);
+        } catch (err) {
+          if (state.episodeTimeline.guid !== episode.guid) return;
+          if (transHost && typeof rememberNoCorsHost === 'function') rememberNoCorsHost(transHost, err);
         }
       }
 
@@ -354,12 +384,15 @@ async function fetchTimelineFromPipeline(episode, duration) {
       if (!vttText) {
         const proxyUrl = `/api/transcript-proxy?url=${encodeURIComponent(episode.transcriptUrl)}`;
         const res = await fetch(proxyUrl);
+        if (state.episodeTimeline.guid !== episode.guid) return;
         if (res.ok) {
           vttText = await res.text();
+          if (state.episodeTimeline.guid !== episode.guid) return;
         }
       }
 
       if (vttText) {
+        if (state.episodeTimeline.guid !== episode.guid) return;
         const cues = parseVttOrSrtTimestamps(vttText);
         if (cues.length > 5) {
           const bars = deriveBarsFromCues(cues, duration, TIMELINE_BAR_COUNT);
@@ -370,9 +403,7 @@ async function fetchTimelineFromPipeline(episode, duration) {
           state.episodeTimeline.cues = cues;
           state.episodeTimeline.transcriptSource = 'RSS';
 
-          try {
-            storage.setItem(cacheKey, JSON.stringify({ bars, segments, cues, transcriptSource: 'RSS' }));
-          } catch (_) {}
+          _setLargeCacheItem(cacheKey, { bars, segments, cues, transcriptSource: 'RSS' });
 
           renderWaveformChart();
 
@@ -401,19 +432,39 @@ async function fetchTimelineFromPipeline(episode, duration) {
         elements.probeStatusPill.classList.remove('hidden');
       }
 
-      const res = await fetch(`/api/community-transcripts?guid=${encodeURIComponent(episode.guid)}`);
+      let res = null;
+      const cdnBase = (typeof window !== 'undefined' && typeof window.getPublicCdnUrl === 'function')
+        ? window.getPublicCdnUrl()
+        : '';
+      if (cdnBase && typeof crypto !== 'undefined' && crypto.subtle) {
+        try {
+          const normalized = String(episode.guid || '').trim();
+          if (normalized) {
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+            const guidHash = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+            const cdnRes = await fetch(`${cdnBase}/timelines/${guidHash}.json`);
+            if (state.episodeTimeline.guid !== episode.guid) return;
+            if (cdnRes.ok) {
+              res = cdnRes;
+            }
+          }
+        } catch (_) {}
+      }
+      if (!res) {
+        res = await fetch(`/api/community-transcripts?guid=${encodeURIComponent(episode.guid)}`);
+      }
+      if (state.episodeTimeline.guid !== episode.guid) return;
       if (res.ok) {
         const data = await res.json();
+        if (state.episodeTimeline.guid !== episode.guid) return;
         if (data.found && data.bars && data.bars.length > 0 && (data.source === 'transcript' || data.source === 'probe')) {
           state.episodeTimeline.bars = data.bars;
           state.episodeTimeline.segments = data.segments || [];
 
-          try {
-            storage.setItem(cacheKey, JSON.stringify({
-              bars: data.bars,
-              segments: data.segments || []
-            }));
-          } catch (_) {}
+          _setLargeCacheItem(cacheKey, {
+            bars: data.bars,
+            segments: data.segments || []
+          });
 
           renderWaveformChart();
 
@@ -431,13 +482,16 @@ async function fetchTimelineFromPipeline(episode, duration) {
     }
   }
 
-  // TIER 2.5: Free LRCLIB Lyrics API for YouTube songs & music tracks
-  if (isTranscriptEnabled && (episode.isYouTube || episode.videoId || episode.guid?.startsWith('yt:') || !episode.transcriptUrl)) {
+  // TIER 2.5: Free LRCLIB Lyrics API for YouTube songs & music tracks only
+  if (isTranscriptEnabled && (episode.isYouTube || episode.videoId || episode.guid?.startsWith('yt:'))) {
     try {
       const lyricsFound = await fetchLyricsFromLrclib(episode, duration);
+      if (state.episodeTimeline.guid !== episode.guid) return;
       if (lyricsFound) return;
     } catch (_) {}
   }
+
+  if (state.episodeTimeline.guid !== episode.guid) return;
 
   // TIER 3: Fallback to Client-side Probing if Classifier is Enabled
   if (state.experimentalSettings.enableAudioClassifier) {
@@ -507,7 +561,7 @@ function parseLrcToCues(lrcText, totalDuration = 0) {
 
 async function fetchLyricsFromLrclib(episode, duration) {
   if (!episode || !episode.title) return false;
-  const cacheKey = 'anypod_timeline_v6_' + episode.guid;
+  const cacheKey = TIMELINE_CACHE_PREFIX + episode.guid;
 
   const { artist, track, query } = parseMusicTrackInfo(episode.title, episode.podcastTitle);
   if (!query && !track) return false;
@@ -525,8 +579,10 @@ async function fetchLyricsFromLrclib(episode, duration) {
       const durParam = duration && duration > 0 ? `&duration=${Math.round(duration)}` : '';
       const getUrl = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(track)}${durParam}`;
       const res = await fetch(getUrl);
+      if (state.episodeTimeline.guid !== episode.guid) return false;
       if (res.ok) {
         data = await res.json();
+        if (state.episodeTimeline.guid !== episode.guid) return false;
       }
     }
 
@@ -534,8 +590,10 @@ async function fetchLyricsFromLrclib(episode, duration) {
     if (!data || (!data.syncedLyrics && !data.plainLyrics)) {
       const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(query || episode.title)}`;
       const res = await fetch(searchUrl);
+      if (state.episodeTimeline.guid !== episode.guid) return false;
       if (res.ok) {
         const results = await res.json();
+        if (state.episodeTimeline.guid !== episode.guid) return false;
         if (Array.isArray(results) && results.length > 0) {
           // Filter candidates with valid lyrics
           const candidates = results.filter(r => r.syncedLyrics || r.plainLyrics);
@@ -582,14 +640,12 @@ async function fetchLyricsFromLrclib(episode, duration) {
         state.episodeTimeline.cues = cues;
         state.episodeTimeline.transcriptSource = data.syncedLyrics ? 'Lyrics (Synced)' : 'Lyrics';
 
-        try {
-          storage.setItem(cacheKey, JSON.stringify({
-            bars,
-            segments,
-            cues,
-            transcriptSource: state.episodeTimeline.transcriptSource
-          }));
-        } catch (_) {}
+        _setLargeCacheItem(cacheKey, {
+          bars,
+          segments,
+          cues,
+          transcriptSource: state.episodeTimeline.transcriptSource
+        });
 
         renderWaveformChart();
 
@@ -870,7 +926,7 @@ function renderWaveformChart() {
       } else if (showClassifier && b.type === 'speech') {
         color = isPlayed ? '#f97316' : (isLight ? 'rgba(249, 115, 22, 0.40)' : 'rgba(249, 115, 22, 0.35)');
       } else {
-        color = isPlayed ? '#f97316' : (isLight ? 'rgba(24, 24, 27, 0.22)' : 'rgba(255, 255, 255, 0.28)');
+        color = isPlayed ? '#f97316' : (isLight ? 'rgba(24, 24, 27, 0.36)' : 'rgba(255, 255, 255, 0.28)');
       }
 
       ctx.fillStyle = color;
@@ -897,14 +953,20 @@ let _captionDismissed = false;  // user manually closed it
 
 function _showLiveCaption(text) {
   if (state.experimentalSettings.enableTranscript === false) return;
-  console.log('[Caption] _showLiveCaption() called. dismissed=', _captionDismissed, ' text="' + text?.slice(0,50) + '"');
+  if (state.experimentalSettings?.enableVerboseDiagnostics) {
+    console.log('[Caption] _showLiveCaption() called. dismissed=', _captionDismissed, ' text="' + text?.slice(0,50) + '"');
+  }
   if (_captionDismissed) {
-    console.log('[Caption] dismissed by user, skipped.');
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log('[Caption] dismissed by user, skipped.');
+    }
     return;
   }
   const popup   = elements.liveCaptionPopup;
   const textEl  = elements.liveCaptionText;
-  console.log('[Caption] popup el=', popup, '  textEl=', textEl);
+  if (state.experimentalSettings?.enableVerboseDiagnostics) {
+    console.log('[Caption] popup el=', popup, '  textEl=', textEl);
+  }
   if (!popup || !textEl) {
     console.warn('[Caption] DOM elements not found! liveCaptionPopup=', document.getElementById('live-caption-popup'));
     return;
@@ -912,7 +974,9 @@ function _showLiveCaption(text) {
 
   textEl.textContent = text;
   popup.classList.remove('hidden');
-  console.log('[Caption] caption shown. popup classes=', popup.className);
+  if (state.experimentalSettings?.enableVerboseDiagnostics) {
+    console.log('[Caption] caption shown. popup classes=', popup.className);
+  }
 
   // Auto-hide after 8 s of no new cues
   if (_captionHideTimer) clearTimeout(_captionHideTimer);
@@ -954,6 +1018,7 @@ const liveTranscription = (() => {
 
   let mediaRecorder = null;
   let audioStream   = null;
+  let audioStreamElement = null;
   let active        = false;
   let guidForSession = null;
   let chunkStart    = 0;   // audio.currentTime when this chunk started recording
@@ -966,36 +1031,46 @@ const liveTranscription = (() => {
     return 0;
   }
 
-  function _persistCues() {
+  async function _persistCues() {
     if (!guidForSession) return;
+    const targetGuid = guidForSession;
     try {
-      const stored = JSON.parse(storage.getItem('anypod_live_cues_' + guidForSession) || '[]');
+      const stored = (await _getLargeCacheItem('anypod_live_cues_' + targetGuid)) || [];
       const existingStarts = new Set(stored.map(c => c.start));
       const newCues = (state.episodeTimeline.cues || []).filter(c => c.live && !existingStarts.has(c.start));
-      storage.setItem('anypod_live_cues_' + guidForSession, JSON.stringify([...stored, ...newCues]));
+      _setLargeCacheItem('anypod_live_cues_' + targetGuid, [...stored, ...newCues]);
     } catch (_) {}
   }
 
   function _addCue(text, startSec, endSec) {
-    console.log('[LiveTranscript] _addCue() text=', JSON.stringify(text?.slice(0, 60)));
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log('[LiveTranscript] _addCue() text=', JSON.stringify(text?.slice(0, 60)));
+    }
     if (!text || !text.trim()) return;
     const trimmed = text.trim();
     const cues = state.episodeTimeline.cues;
     if (cues.length > 0 && cues[cues.length - 1].text === trimmed) {
-      console.log('[LiveTranscript] _addCue() duplicate, skipped.');
+      if (state.experimentalSettings?.enableVerboseDiagnostics) {
+        console.log('[LiveTranscript] _addCue() duplicate, skipped.');
+      }
       return;
     }
     cues.push({ start: Math.round(startSec), end: Math.round(endSec + 0.5), text: trimmed, live: true });
-    console.log('[LiveTranscript] _addCue() cue added. total=', cues.length);
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log('[LiveTranscript] _addCue() cue added. total=', cues.length);
+    }
     if (state.experimentalSettings.enableTranscript) renderTranscriptView();
     _persistCues();
     _showLiveCaption(trimmed);
   }
 
   // POST recorded blob → /api/transcribe → add cue
-  async function _sendChunk(blob, startSec, endSec) {
+  async function _sendChunk(blob, startSec, endSec, targetGuidOverride) {
+    const targetGuid = targetGuidOverride || guidForSession;
     if (!blob || blob.size < 500) {
-      console.log('[LiveTranscript] chunk too small, skipping:', blob?.size, 'bytes');
+      if (state.experimentalSettings?.enableVerboseDiagnostics) {
+        console.log('[LiveTranscript] chunk too small, skipping:', blob?.size, 'bytes');
+      }
       return;
     }
 
@@ -1004,26 +1079,50 @@ const liveTranscription = (() => {
       const midSec = (startSec + endSec) * 0.5;
       const barIdx = Math.min(state.episodeTimeline.bars.length - 1, Math.max(0, Math.floor((midSec / state.episodeTimeline.duration) * state.episodeTimeline.bars.length)));
       if (state.episodeTimeline.bars[barIdx]?.type === 'music') {
-        console.log(`[LiveTranscript] Skipping Whisper transcription at ${midSec.toFixed(1)}s (classified as music)`);
+        if (state.experimentalSettings?.enableVerboseDiagnostics) {
+          console.log(`[LiveTranscript] Skipping Whisper transcription at ${midSec.toFixed(1)}s (classified as music)`);
+        }
         return;
       }
     }
 
-    console.log(`[LiveTranscript] sending chunk ${blob.size} bytes  [${startSec.toFixed(1)}s → ${endSec.toFixed(1)}s]`);
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log(`[LiveTranscript] sending chunk ${blob.size} bytes  [${startSec.toFixed(1)}s → ${endSec.toFixed(1)}s]`);
+    }
 
     const lang = (state.currentEpisode && state.currentEpisode.language) || 'en';
+    const headers = {
+      'Content-Type': blob.type || 'audio/webm',
+      'X-Episode-Lang': lang
+    };
+    if (state.sessionToken) {
+      headers['X-Session-Token'] = state.sessionToken;
+    }
     try {
       const res = await fetch('/api/transcribe', {
         method: 'POST',
-        headers: {
-          'Content-Type': blob.type || 'audio/webm',
-          'X-Episode-Lang': lang
-        },
+        credentials: 'include',
+        headers,
         body: blob
       });
 
+      if (res.status === 401 || res.status === 403) {
+        active = false;
+        _stopRecording();
+        return;
+      }
+
+      if (targetGuid !== guidForSession || targetGuid !== state.currentEpisode?.guid) {
+        return;
+      }
+
       const data = await res.json();
-      console.log('[LiveTranscript] Whisper response:', data);
+      if (targetGuid !== guidForSession || targetGuid !== state.currentEpisode?.guid) {
+        return;
+      }
+      if (state.experimentalSettings?.enableVerboseDiagnostics) {
+        console.log('[LiveTranscript] Whisper response:', data);
+      }
 
       if (!res.ok) {
         console.warn('[LiveTranscript] /api/transcribe error:', data.error);
@@ -1050,8 +1149,13 @@ const liveTranscription = (() => {
   // Start recording one CHUNK_SEC chunk from the audio element
   function _startChunk() {
     if (!active || !elements.audio || elements.audio.paused) return;
+    if (mediaRecorder && mediaRecorder.state === 'recording') return;
 
-    // Capture the audio element stream
+    if (audioStreamElement !== elements.audio) {
+      audioStream = null;
+      audioStreamElement = elements.audio;
+    }
+
     let stream = audioStream;
     if (!stream) {
       try {
@@ -1074,6 +1178,7 @@ const liveTranscription = (() => {
         return;
       }
       audioStream = stream;
+      audioStreamElement = elements.audio;
     }
 
     // Create new MediaRecorder for this chunk
@@ -1085,6 +1190,8 @@ const liveTranscription = (() => {
     const chunks = [];
     const chunkStartTime = _currentTime();
     chunkStart = chunkStartTime;
+    const capturedGuid = guidForSession;
+    const capturedStart = chunkStart;
 
     try {
       mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
@@ -1099,10 +1206,13 @@ const liveTranscription = (() => {
     };
 
     mediaRecorder.onstop = () => {
+      if (capturedGuid !== guidForSession || capturedGuid !== state.currentEpisode?.guid) return;
       const endTime = _currentTime();
       const blob = new Blob(chunks, { type: mime || 'audio/webm' });
-      console.log(`[LiveTranscript] chunk stopped. ${chunks.length} parts, ${blob.size} bytes`);
-      _sendChunk(blob, chunkStart, endTime);
+      if (state.experimentalSettings?.enableVerboseDiagnostics) {
+        console.log(`[LiveTranscript] chunk stopped. ${chunks.length} parts, ${blob.size} bytes`);
+      }
+      _sendChunk(blob, capturedStart, endTime, capturedGuid);
 
       // Schedule next chunk if still active & playing
       if (active && state.playbackStatus === 'playing') {
@@ -1114,7 +1224,9 @@ const liveTranscription = (() => {
       console.warn('[LiveTranscript] MediaRecorder error:', e.error?.message || e);
     };
 
-    console.log(`[LiveTranscript] ▶ recording chunk, mime="${mime || 'default'}" duration=${CHUNK_SEC}s`);
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log(`[LiveTranscript] ▶ recording chunk, mime="${mime || 'default'}" duration=${CHUNK_SEC}s`);
+    }
     mediaRecorder.start();
 
     // Stop after CHUNK_SEC seconds to send to Whisper
@@ -1137,8 +1249,8 @@ const liveTranscription = (() => {
       try { mediaRecorder.stop(); } catch (_) {}
     }
     mediaRecorder = null;
-    // Don't release the stream — captureStream() is tied to the audio element
     audioStream = null;
+    audioStreamElement = null;
     if (elements.probeStatusPill) elements.probeStatusPill.classList.add('hidden');
   }
 
@@ -1148,15 +1260,14 @@ const liveTranscription = (() => {
     active = true;
     guidForSession = state.currentEpisode ? state.currentEpisode.guid : null;
 
-    // Restore persisted cues from previous session
     if (guidForSession && state.episodeTimeline.cues.length === 0) {
-      try {
-        const stored = JSON.parse(storage.getItem('anypod_live_cues_' + guidForSession) || '[]');
-        if (stored.length > 0) {
+      const targetGuid = guidForSession;
+      _getLargeCacheItem('anypod_live_cues_' + targetGuid).then(stored => {
+        if (targetGuid === guidForSession && Array.isArray(stored) && stored.length > 0 && state.episodeTimeline.cues.length === 0) {
           state.episodeTimeline.cues = stored;
           if (state.experimentalSettings.enableTranscript) renderTranscriptView();
         }
-      } catch (_) {}
+      }).catch(() => {});
     }
 
     if (state.playbackStatus === 'playing') _startChunk();
@@ -1186,15 +1297,14 @@ const liveTranscription = (() => {
     guidForSession = episode ? episode.guid : null;
     chunkStart = 0;
 
-    // Load persisted cues for the new episode
     if (guidForSession && active) {
-      try {
-        const stored = JSON.parse(storage.getItem('anypod_live_cues_' + guidForSession) || '[]');
-        if (stored.length > 0 && state.episodeTimeline.cues.length === 0) {
+      const targetGuid = guidForSession;
+      _getLargeCacheItem('anypod_live_cues_' + targetGuid).then(stored => {
+        if (targetGuid === guidForSession && Array.isArray(stored) && stored.length > 0 && state.episodeTimeline.cues.length === 0) {
           state.episodeTimeline.cues = stored;
           if (state.experimentalSettings.enableTranscript) renderTranscriptView();
         }
-      } catch (_) {}
+      }).catch(() => {});
     }
 
     if (active && state.playbackStatus === 'playing') {
@@ -1327,7 +1437,7 @@ async function probeEpisodeAudio(episode, duration) {
           }
         }
 
-        if (s === 0) {
+        if (s === 0 && state.experimentalSettings?.enableVerboseDiagnostics) {
           const startSec = Math.round((sliceIdx / TOTAL_SLICES) * duration);
           const meta = analysis._meta || {};
           console.log(`[AudioClassifier] Probe ${p + 1}/${NUM_PROBES} (~${Math.floor(startSec / 60)}:${String(startSec % 60).padStart(2, '0')}) -> ${analysis.type.toUpperCase()}`, {
@@ -1349,10 +1459,14 @@ async function probeEpisodeAudio(episode, duration) {
       renderWaveformChart();
     };
 
+    let consecutiveDecodeFailures = 0;
+    let decodedSuccessCount = 0;
+    let decodeAborted = false;
+
     if (useDirectProbe) {
       // Direct CORS mode: probes are fetched directly in browser (0 Cloudflare Worker requests)
       for (let p = 0; p < NUM_PROBES; p++) {
-        if (signal.aborted || document.hidden || !state.isTabActive) break;
+        if (signal.aborted || document.hidden || !state.isTabActive || state.episodeTimeline.guid !== episode.guid) break;
 
         const probePos = p / NUM_PROBES;
         const startByte = Math.max(0, Math.floor(probePos * (totalBytes - CHUNK_SIZE - 2048)));
@@ -1365,11 +1479,25 @@ async function probeEpisodeAudio(episode, duration) {
             headers: { Range: `bytes=${startByte}-${endByte}` },
             signal
           });
+          if (state.episodeTimeline.guid !== episode.guid) return;
           if (chunkRes.ok || chunkRes.status === 206) {
             const buf = await chunkRes.arrayBuffer();
+            if (state.episodeTimeline.guid !== episode.guid) return;
             let audioBuffer = null;
             try { audioBuffer = await offlineCtx.decodeAudioData(buf.slice(0)); } catch (_) {}
-            if (audioBuffer) processDecodedAudioBuffer(audioBuffer, p);
+            if (state.episodeTimeline.guid !== episode.guid) return;
+            if (audioBuffer) {
+              consecutiveDecodeFailures = 0;
+              decodedSuccessCount++;
+              processDecodedAudioBuffer(audioBuffer, p);
+            } else {
+              consecutiveDecodeFailures++;
+              if (decodedSuccessCount === 0 && consecutiveDecodeFailures >= 3) {
+                console.warn('[AudioClassifier] First 3 chunks failed to decode; aborting probe early.');
+                decodeAborted = true;
+                break;
+              }
+            }
           }
         } catch (err) {
           if (signal.aborted) return;
@@ -1382,8 +1510,8 @@ async function probeEpisodeAudio(episode, duration) {
       // Cloudflare Batched Multi-Range Probe Mode:
       // Collapses 48 individual Range probes into 3 batched requests (16 probes/batch)
       const BATCH_SIZE = 16;
-      for (let pStart = 0; pStart < NUM_PROBES; pStart += BATCH_SIZE) {
-        if (signal.aborted || document.hidden || !state.isTabActive) break;
+      for (let pStart = 0; pStart < NUM_PROBES && !decodeAborted; pStart += BATCH_SIZE) {
+        if (signal.aborted || document.hidden || !state.isTabActive || state.episodeTimeline.guid !== episode.guid) break;
 
         const currentBatchCount = Math.min(BATCH_SIZE, NUM_PROBES - pStart);
         const ranges = [];
@@ -1400,6 +1528,7 @@ async function probeEpisodeAudio(episode, duration) {
         let batchHandled = false;
         try {
           const batchRes = await fetch(`/api/audio-proxy?url=${encodeURIComponent(episode.audioUrl)}&ranges=${ranges.join(',')}`, { signal });
+          if (state.episodeTimeline.guid !== episode.guid) return;
           if (batchRes.ok) {
             const tb = batchRes.headers.get('x-total-bytes');
             if (tb && parseInt(tb, 10) > 100000) {
@@ -1408,10 +1537,11 @@ async function probeEpisodeAudio(episode, duration) {
             const lengthsHeader = batchRes.headers.get('x-batch-lengths') || '';
             const lengths = lengthsHeader.split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n));
             const packedBuf = await batchRes.arrayBuffer();
+            if (state.episodeTimeline.guid !== episode.guid) return;
 
             let offset = 0;
             for (let i = 0; i < lengths.length; i++) {
-              if (signal.aborted || document.hidden || !state.isTabActive) break;
+              if (signal.aborted || document.hidden || !state.isTabActive || state.episodeTimeline.guid !== episode.guid) break;
               const len = lengths[i];
               const p = pStart + i;
               if (len > 0) {
@@ -1421,8 +1551,18 @@ async function probeEpisodeAudio(episode, duration) {
                 try {
                   audioBuffer = await offlineCtx.decodeAudioData(sliceBuf);
                 } catch (_) {}
+                if (state.episodeTimeline.guid !== episode.guid) return;
                 if (audioBuffer) {
+                  consecutiveDecodeFailures = 0;
+                  decodedSuccessCount++;
                   processDecodedAudioBuffer(audioBuffer, p);
+                } else {
+                  consecutiveDecodeFailures++;
+                  if (decodedSuccessCount === 0 && consecutiveDecodeFailures >= 3) {
+                    console.warn('[AudioClassifier] First 3 chunks failed to decode; aborting probe early.');
+                    decodeAborted = true;
+                    break;
+                  }
                 }
               }
               updateProgressUI(p + 1);
@@ -1434,9 +1574,9 @@ async function probeEpisodeAudio(episode, duration) {
         }
 
         // Fallback to single requests if batch endpoint fails
-        if (!batchHandled) {
+        if (!batchHandled && !decodeAborted) {
           for (let i = 0; i < currentBatchCount; i++) {
-            if (signal.aborted || document.hidden || !state.isTabActive) break;
+            if (signal.aborted || document.hidden || !state.isTabActive || state.episodeTimeline.guid !== episode.guid) break;
             const p = pStart + i;
             const probePos = p / NUM_PROBES;
             const startByte = Math.max(0, Math.floor(probePos * (totalBytes - CHUNK_SIZE - 2048)));
@@ -1448,11 +1588,25 @@ async function probeEpisodeAudio(episode, duration) {
                 headers: { Range: `bytes=${startByte}-${endByte}` },
                 signal
               });
+              if (state.episodeTimeline.guid !== episode.guid) return;
               if (chunkRes.ok || chunkRes.status === 206) {
                 const buf = await chunkRes.arrayBuffer();
+                if (state.episodeTimeline.guid !== episode.guid) return;
                 let audioBuffer = null;
                 try { audioBuffer = await offlineCtx.decodeAudioData(buf.slice(0)); } catch (_) {}
-                if (audioBuffer) processDecodedAudioBuffer(audioBuffer, p);
+                if (state.episodeTimeline.guid !== episode.guid) return;
+                if (audioBuffer) {
+                  consecutiveDecodeFailures = 0;
+                  decodedSuccessCount++;
+                  processDecodedAudioBuffer(audioBuffer, p);
+                } else {
+                  consecutiveDecodeFailures++;
+                  if (decodedSuccessCount === 0 && consecutiveDecodeFailures >= 3) {
+                    console.warn('[AudioClassifier] First 3 chunks failed to decode; aborting probe early.');
+                    decodeAborted = true;
+                    break;
+                  }
+                }
               }
             } catch (_) {
               if (signal.aborted) return;
@@ -1463,6 +1617,8 @@ async function probeEpisodeAudio(episode, duration) {
         }
       }
     }
+
+    if (state.episodeTimeline.guid !== episode.guid) return;
 
     // ── Post-Probe Temporal Smoothing & Chapter Boundary Stabilization ──
     // Preserves genuine musical excerpts and spoken commentary (even 2-slice / ~35s chapters)
@@ -1509,14 +1665,16 @@ async function probeEpisodeAudio(episode, duration) {
     }
 
     state.episodeTimeline.segments = deriveSegmentsFromBars(state.episodeTimeline.bars, duration);
-    console.log(`[AudioClassifier] Episode analysis complete. Consolidated segments:`);
-    if (console.table) {
-      console.table(state.episodeTimeline.segments.map(s => ({
-        type: s.type,
-        start: `${Math.floor(s.start / 60)}:${String(s.start % 60).padStart(2, '0')}`,
-        end: `${Math.floor(s.end / 60)}:${String(s.end % 60).padStart(2, '0')}`,
-        duration: `${Math.round(s.end - s.start)}s`
-      })));
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      console.log(`[AudioClassifier] Episode analysis complete. Consolidated segments:`);
+      if (console.table) {
+        console.table(state.episodeTimeline.segments.map(s => ({
+          type: s.type,
+          start: `${Math.floor(s.start / 60)}:${String(s.start % 60).padStart(2, '0')}`,
+          end: `${Math.floor(s.end / 60)}:${String(s.end % 60).padStart(2, '0')}`,
+          duration: `${Math.round(s.end - s.start)}s`
+        })));
+      }
     }
 
     // Hide scan progress bar
@@ -1528,12 +1686,10 @@ async function probeEpisodeAudio(episode, duration) {
       if (scanFillDone) scanFillDone.style.width = '0%';
     }, 600);
 
-    try {
-      storage.setItem('anypod_timeline_v6_' + episode.guid, JSON.stringify({
-        bars: state.episodeTimeline.bars,
-        segments: state.episodeTimeline.segments
-      }));
-    } catch (_) {}
+    _setLargeCacheItem(TIMELINE_CACHE_PREFIX + episode.guid, {
+      bars: state.episodeTimeline.bars,
+      segments: state.episodeTimeline.segments
+    });
 
     saveTimelineToCommunityCache(episode, duration, state.episodeTimeline.bars, state.episodeTimeline.segments, 'probe');
 
@@ -2104,6 +2260,7 @@ function setupWaveformInteractivity() {
   if (!wrap) return;
 
   let isDragging = false;
+  let didDrag = false;
   let cachedWrapRect = null;
   let seekDebounceTimer = null;
   let lastTargetSec = 0;
@@ -2166,20 +2323,27 @@ function setupWaveformInteractivity() {
   wrap.addEventListener('mousedown', (e) => {
     if (e.target && (e.target.id === 'total-duration' || e.target.id === 'current-time')) return;
     isDragging = true;
+    didDrag = false;
     cachedWrapRect = wrap.getBoundingClientRect();
     // Single tap / initial click jumps directly!
     seekToPoint(e.clientX, true);
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (isDragging) seekToPoint(e.clientX, false);
+    if (isDragging) {
+      didDrag = true;
+      seekToPoint(e.clientX, false);
+    }
   });
 
   window.addEventListener('mouseup', () => {
     if (isDragging) {
       isDragging = false;
       clearTimeout(seekDebounceTimer);
-      applySeekToEngine(lastTargetSec);
+      if (didDrag) {
+        applySeekToEngine(lastTargetSec);
+      }
+      didDrag = false;
     }
     cachedWrapRect = null;
   });
@@ -2189,6 +2353,7 @@ function setupWaveformInteractivity() {
     if (e.target && (e.target.id === 'total-duration' || e.target.id === 'current-time')) return;
     if (e.touches && e.touches[0]) {
       isDragging = true;
+      didDrag = false;
       cachedWrapRect = wrap.getBoundingClientRect();
       // Single tap jumps directly!
       seekToPoint(e.touches[0].clientX, true);
@@ -2198,6 +2363,7 @@ function setupWaveformInteractivity() {
   wrap.addEventListener('touchmove', (e) => {
     if (isDragging && e.touches && e.touches[0]) {
       if (e.cancelable) e.preventDefault(); // Prevents vertical page scroll while scrubbing waveform
+      didDrag = true;
       seekToPoint(e.touches[0].clientX, false);
     }
   }, { passive: false });
@@ -2206,7 +2372,10 @@ function setupWaveformInteractivity() {
     if (isDragging) {
       isDragging = false;
       clearTimeout(seekDebounceTimer);
-      applySeekToEngine(lastTargetSec);
+      if (didDrag) {
+        applySeekToEngine(lastTargetSec);
+      }
+      didDrag = false;
     }
     cachedWrapRect = null;
   });
@@ -2292,26 +2461,17 @@ function setupWaveformInteractivity() {
   wireDoubleTapJumpButton(elements.btnJumpMusic, 'music');
 
   // Resize observer / window resize for responsive canvas
+  let waveformResizeTimer = null;
   window.addEventListener('resize', () => {
-    renderWaveformChart();
-  });
+    clearTimeout(waveformResizeTimer);
+    waveformResizeTimer = setTimeout(() => {
+      renderWaveformChart();
+    }, 120);
+  }, { passive: true });
 }
 
 // ── Hook into audio engine ──────────────────────────────────────────────
 
 function hookVisualizerToAudio() {
   setupWaveformInteractivity();
-
-  const audio = elements.audio;
-  audio.addEventListener('loadedmetadata', () => {
-    if (audio.duration && state.currentEpisode && !document.hidden && state.isTabActive) {
-      initOrLoadEpisodeTimeline(state.currentEpisode, audio.duration);
-    }
-  });
-
-  audio.addEventListener('durationchange', () => {
-    if (audio.duration && state.currentEpisode && !document.hidden && state.isTabActive) {        
-      initOrLoadEpisodeTimeline(state.currentEpisode, audio.duration);
-    }
-  });
 }

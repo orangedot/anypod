@@ -29,7 +29,14 @@
   align-items: center;
   justify-content: center;
   z-index: 200;
+  overscroll-behavior: contain;
   animation: modalOverlayFade 0.18s ease-out;
+}
+
+html:has(.modal-overlay:not(.hidden)),
+body:has(.modal-overlay:not(.hidden)) {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 [data-theme="light"] .modal-overlay {
@@ -52,6 +59,7 @@
   padding: 1.75rem;
   width: 100%;
   max-width: 480px;
+  overscroll-behavior: contain;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -460,6 +468,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  overscroll-behavior: contain;
 }
 
 .modal-body input[type="url"] {
@@ -763,6 +772,7 @@
 .activity-log-scroll {
   max-height: 240px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .activity-empty {
   font-size: 13px;

@@ -1,0 +1,70 @@
+{
+  "lang": "uk",
+  "label": "Українська",
+  "totalShows": 7,
+  "shows": [
+    {
+      "title": "Radio NV",
+      "feed": "https://nv.ua/rss/podcasts/radio_podcasts.xml",
+      "lang": "uk",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "UK • Новини",
+      "artwork": "https://nv.ua/images/Radio-NV-all-2023-3000.png"
+    },
+    {
+      "title": "УП-2 (Українська правда)",
+      "feed": "https://feeds.captivate.fm/up2/",
+      "lang": "uk",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "UK • Політика",
+      "artwork": "https://artwork.captivate.fm/f207414e-5704-49e9-8067-7d5df4aca930/O9TWGdpGihrGxomfhbSzlmi1.jpg"
+    },
+    {
+      "title": "Суспільне Розслідування",
+      "feed": "https://anchor.fm/s/5810b35c/podcast/rss",
+      "lang": "uk",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "UK • Розслідування",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/14674895/14674895-1656676183028-6027c65c323df.jpg"
+    },
+    {
+      "title": "Локальна історія",
+      "feed": "https://anchor.fm/s/3c808428/podcast/rss",
+      "lang": "uk",
+      "category": "history",
+      "topic": "world",
+      "badge": "UK • Історія",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/10050554/10050554-1618920770007-8f113c4ce2221.jpg"
+    },
+    {
+      "title": "Чорнобиль – 35 (Суспільне Мовлення)",
+      "feed": "https://anchor.fm/s/646e6554/podcast/rss",
+      "lang": "uk",
+      "category": "history",
+      "topic": "world",
+      "badge": "UK • Історія",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/16749565/16749565-1626527875267-d90dea9c48abe.jpg"
+    },
+    {
+      "title": "Культура всього",
+      "feed": "https://feeds.captivate.fm/culture-of-everything/",
+      "lang": "uk",
+      "category": "entertainment",
+      "topic": "pop",
+      "badge": "UK • Культура",
+      "artwork": "https://artwork.captivate.fm/7415ff3d-cb84-4fa7-82c8-53d213756f05/y39RU4K5Oln9dz7YlH0m5xD3.png"
+    },
+    {
+      "title": "Завези мене (Ukraїner)",
+      "feed": "https://anchor.fm/s/772f3268/podcast/rss",
+      "lang": "uk",
+      "category": "social",
+      "topic": "stories",
+      "badge": "UK • Історії",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/19895818/19895818-1638448193528-f75974a9b57ad.jpg"
+    }
+  ]
+}

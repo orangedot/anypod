@@ -27,6 +27,7 @@
       let pauseRetryCount = 0;
       let lastRetryPos = 0;
       let fallbackProxyApplied = false;
+      let loadEpoch = 0;
       let pendingTransition = null;
       let autoSkipsCount = 0;
       let trackLoadStartTime = 0;
@@ -376,6 +377,8 @@
       // ─────────────────────────────────────────────────────────────────────────
       function loadTrack(index, autoPlay = true, reason = 'manual') {
         if (index < 0 || index >= playlist.length) return;
+        loadEpoch++;
+        const expectedEpoch = loadEpoch;
         currentIndex = index;
         const track = playlist[currentIndex];
         fallbackProxyApplied = false;
@@ -412,9 +415,8 @@
         }
         syncMediaSession(track, true, false);
 
-        // 2. Assign audio.src without calling pause()
+        // 2. Assign audio.src without calling pause() or load()
         audio.src = streamUrl;
-        audio.load();
 
         trackLoadStartTime = Date.now();
         clearTimeout(trackLoadTimeoutTimer);
@@ -435,7 +437,7 @@
         const skipSec = readSetting('skipToEndSec');
         if (skipSec > 0) {
           const onMeta = () => {
-            audio.removeEventListener('loadedmetadata', onMeta);
+            if (expectedEpoch !== loadEpoch) return;
             const lead = readSetting('nearEndSec');
             const totalLead = (lead > 0) ? (skipSec + lead) : skipSec;
             if (audio.duration && audio.duration > totalLead + 2) {
@@ -453,7 +455,7 @@
               logEvent('soak.skiptoend', `Jumped track to ${jumpTo.toFixed(1)}s (leaves ${skipSec}s play window before ${lead}s nearend trigger)`, 'tag-wait', 'SKIP');
             }
           };
-          audio.addEventListener('loadedmetadata', onMeta);
+          audio.addEventListener('loadedmetadata', onMeta, { once: true });
         }
 
         if (autoPlay) {
@@ -741,7 +743,7 @@
         metricBuffer.textContent = `${aheadSec.toFixed(1)}s (ranges: ${audio.buffered.length})`;
 
         // Throttled MediaSession setPositionState
-        if ('setPositionState' in navigator.mediaSession && dur > 0 && cur <= dur) {
+        if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && dur > 0 && cur <= dur) {
           const now = Date.now();
           if (now - lastPositionUpdate >= 3000) {
             lastPositionUpdate = now;
@@ -850,7 +852,7 @@
             stats.pauseRetries++;
             updateSoakMetrics();
             logEvent('audio.pause.spurious', `Unexpected BG pause at ${audio.currentTime.toFixed(2)}s -> retry ${pauseRetryCount}/${maxRetries}`, 'tag-wait', 'RETRY');
-            if (pauseRetryCount > readSetting('proxyFallbackAfter') && toggleProxy.checked && !fallbackProxyApplied) {
+            if (pauseRetryCount > readSetting('proxyFallbackAfter') && !toggleProxy.checked && !fallbackProxyApplied) {
               fallbackProxyApplied = true;
               logEvent('audio.proxy.fallback', 'Switching to proxy after repeated spurious pauses', 'tag-wait', 'RETRY');
               const pos = audio.currentTime;

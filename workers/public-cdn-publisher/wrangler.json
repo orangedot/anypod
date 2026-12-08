@@ -1,0 +1,29 @@
+{
+  "name": "anypod-public-cdn-publisher",
+  "main": "index.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "triggers": {
+    "crons": [
+      "*/30 * * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "podany-db",
+      "database_id": "a75faccd-ee65-42dd-9db8-e70c7c43ab4e"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PUBLIC_CDN",
+      "bucket_name": "anypod-public-cdn"
+    }
+  ],
+  "vars": {
+    "CATALOG_ORIGIN": "https://anypod.org"
+  }
+}

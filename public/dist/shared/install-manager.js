@@ -40,9 +40,15 @@
     const installPill = document.getElementById('btn-install-app');
     const settingsBtn = document.getElementById('btn-settings-install');
     const settingsStatus = document.getElementById('install-app-status');
+    const mobileBanner = document.getElementById('mobile-install-banner');
+    let bannerDismissed = false;
+    try {
+      bannerDismissed = global.localStorage && global.localStorage.getItem('anypod_install_banner_dismissed') === '1';
+    } catch (_) {}
 
     if (state.isStandalone) {
       if (installPill) installPill.classList.add('hidden');
+      if (mobileBanner) mobileBanner.classList.add('hidden');
       const installCard = document.getElementById('card-install-app');
       if (installCard) installCard.classList.add('is-installed-compact');
       if (settingsBtn) {
@@ -52,12 +58,19 @@
       return;
     }
 
-    // Show header install button if native prompt is ready OR on iOS Safari
     if (installPill) {
       if (state.canPromptNative || state.isIOS) {
         installPill.classList.remove('hidden');
       } else {
         installPill.classList.add('hidden');
+      }
+    }
+
+    if (mobileBanner) {
+      if ((state.canPromptNative || state.isIOS) && !bannerDismissed) {
+        mobileBanner.classList.remove('hidden');
+      } else {
+        mobileBanner.classList.add('hidden');
       }
     }
 
@@ -189,6 +202,26 @@
         settingsBtn.addEventListener('click', function (e) {
           e.preventDefault();
           promptInstall();
+        });
+      }
+
+      const bannerInstallBtn = document.getElementById('btn-banner-install');
+      if (bannerInstallBtn) {
+        bannerInstallBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          promptInstall();
+        });
+      }
+
+      const bannerDismissBtn = document.getElementById('btn-banner-dismiss');
+      if (bannerDismissBtn) {
+        bannerDismissBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          try {
+            if (global.localStorage) global.localStorage.setItem('anypod_install_banner_dismissed', '1');
+          } catch (_) {}
+          const mobileBanner = document.getElementById('mobile-install-banner');
+          if (mobileBanner) mobileBanner.classList.add('hidden');
         });
       }
 

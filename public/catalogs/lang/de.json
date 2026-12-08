@@ -1,0 +1,547 @@
+{
+  "lang": "de",
+  "label": "Deutsch",
+  "totalShows": 60,
+  "shows": [
+    {
+      "title": "Freispiel (DLF Kultur)",
+      "feed": "https://www.hoerspielundfeature.de/hoerspiel-118.xml",
+      "lang": "de",
+      "category": "audiobooks",
+      "topic": "fiction",
+      "badge": "DE • Hörspiel",
+      "artwork": "https://bilder.deutschlandfunk.de/FI/LE/_d/1c/FILE_d1c5fc7de137cd5ec28c81b1ad9f57e9/hoerspiel-podcast-100-1920x1920.jpg"
+    },
+    {
+      "title": "Kriminalhörspiel (DLF)",
+      "feed": "https://www.hoerspielundfeature.de/krimi-hoerspiel-100.xml",
+      "lang": "de",
+      "category": "audiobooks",
+      "topic": "fiction",
+      "badge": "DE • Krimi",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ff/72/c8/ff72c8d1-624d-7aa5-88f8-e47a8686d258/mza_1395836256681427195.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "ZEIT WISSEN: Woher weißt du das?",
+      "feed": "https://feeds.simplecast.com/NM3_bR51",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Wissen",
+      "artwork": "https://image.simplecastcdn.com/images/a285da86-7be8-4859-bbb0-60bbf28425fb/aa3facde-47dc-4217-a21f-630128f8daaa/3000x3000/woher-weisst-du-das.jpg?aid=rss_feed"
+    },
+    {
+      "title": "Forschung aktuell (DLF)",
+      "feed": "https://www.deutschlandfunk.de/forschung-aktuell-102.xml",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Wissen",
+      "artwork": "https://bilder.deutschlandfunk.de/91/e0/1a/6b/91e01a6b-19e8-4dd2-8e7f-00ae5e806205/hintergrund-wissen-und-bildung-cover-100-1920x1920.jpg"
+    },
+    {
+      "title": "ARD Klima-Update",
+      "feed": "https://www.ndr.de/nachrichten/info/podcast4696.xml",
+      "lang": "de",
+      "category": "science",
+      "topic": "climate",
+      "badge": "DE • Klima",
+      "artwork": "https://images.ndr.de/image/3c1c4b92-0d1b-49f7-9238-1cd8bf4c2476/AAABmdLJaMU/AAABnSStX0g/1x1-big/klimaupdate-108.jpg?width=3000"
+    },
+    {
+      "title": "Terra X Podcast (ZDF)",
+      "feed": "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/feed.rss",
+      "lang": "de",
+      "category": "science",
+      "topic": "nature",
+      "badge": "DE • Natur",
+      "artwork": "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/1350_cover.jpg?v=2"
+    },
+    {
+      "title": "radiowissen (Bayern 2)",
+      "feed": "https://feeds.br.de/radiowissen/feed.xml",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Wissen",
+      "artwork": "https://img.br.de/d929eac0-bfca-4039-b6c5-4f4cba5137f0.jpeg?fm=jpg"
+    },
+    {
+      "title": "Synapsen (NDR Info)",
+      "feed": "https://www.ndr.de/nachrichten/info/podcast2994.xml",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Forschung",
+      "artwork": "https://images.ndr.de/image/cd3941da-5f31-42c9-b3be-41c979d05093/AAABnWI8wmc/AAABnSStX0g/1x1-big/ardsounds-sendereihe-204.jpg?width=3000"
+    },
+    {
+      "title": "Spektrum der Wissenschaft",
+      "feed": "https://feedpress.me/detektorfm_spektrum-der-wissenschaft",
+      "lang": "de",
+      "category": "science",
+      "topic": "nature",
+      "badge": "DE • Natur",
+      "artwork": "https://detektor.fm/wp-content/uploads/2026/07/show-cover-spektrum-podcast2400px.jpg"
+    },
+    {
+      "title": "Quarks Science-Cops (WDR)",
+      "feed": "https://www1.wdr.de/mediathek/audio/quarks-science-cops/science-cops-100.podcast",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Fakten",
+      "artwork": "https://www1.wdr.de/mediathek/audio/sendereihen-bilder/quarks-science-cops-3-100~_v-Podcast.jpg"
+    },
+    {
+      "title": "Gradmesser (Tagesspiegel)",
+      "feed": "https://dergradmesser.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "science",
+      "topic": "climate",
+      "badge": "DE • Klima",
+      "artwork": "https://images.podigee-cdn.net/0x,sDRVJCd2nhVgj9PobfsUHltAzn6ViYii0gsScwmoo4tM=/https://main.podigee-cdn.net/uploads/u1661/c8046676-9c60-4bdc-a51f-4c6e83103518.jpg"
+    },
+    {
+      "title": "Das Klima (IPCC)",
+      "feed": "https://dasklima.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "science",
+      "topic": "climate",
+      "badge": "DE • Klima",
+      "artwork": "https://images.podigee-cdn.net/0x,svQPWVGK4aUnCTxqWo_9jvFvG_90T5JKwH_PjVBTxAmc=/https://main.podigee-cdn.net/uploads/u4340/bccdea76-e35e-469b-abec-9f516227d822.jpg"
+    },
+    {
+      "title": "Sternengeschichten",
+      "feed": "https://sternengeschichten.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "science",
+      "topic": "space",
+      "badge": "DE • Raumfahrt",
+      "artwork": "https://images.podigee-cdn.net/0x,sdKDv5JgzCYubAQQ6apzLmR-MwPu8fBF-yF8RakvH-z4=/https://main.podigee-cdn.net/uploads/u4340/da452cf3-4bcc-4d33-a399-714e1497d3bb.jpg"
+    },
+    {
+      "title": "Quarks Daily (WDR)",
+      "feed": "https://www1.wdr.de/mediathek/audio/daily-quarks/daily-quarks-podcast-104.podcast",
+      "lang": "de",
+      "category": "science",
+      "topic": "science",
+      "badge": "DE • Wissen",
+      "artwork": "https://www1.wdr.de/mediathek/audio/sendereihen-bilder/quarks-daily-podcast-cover-102~_v-Podcast.jpg"
+    },
+    {
+      "title": "Hintergrund (DLF)",
+      "feed": "https://www.deutschlandfunk.de/hintergrund-102.xml",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "DE • Politik",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/07/7b/07/077b07fd-8ace-6c5e-8ed6-8035b3bea920/mza_899678362926202044.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Der Tag (DLF)",
+      "feed": "https://www.deutschlandfunk.de/podcast-104.xml",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "DE • Nachrichten",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ab/c3/55/abc3559e-3820-f436-3911-4a99c4c6ad30/mza_12286003691346138071.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Servus. Grüezi. Hallo. (ZEIT)",
+      "feed": "https://feeds.simplecast.com/br4J_MDH",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "DE • Alpen",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/16/8b/3c/168b3c6e-ef2b-66a1-3bb6-f3057ed53533/mza_16132793331886015299.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Das Politikteil (ZEIT)",
+      "feed": "https://feeds.simplecast.com/yEFOt1A_",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "DE • Debatte",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/70/06/86/700686f8-eab4-05dd-6d94-22dc06df5389/mza_1531918669163599599.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Das Feature (DLF Kultur)",
+      "feed": "https://www.deutschlandfunkkultur.de/zeitfragen-feature-130.xml",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "DE • Doku",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e7/c5/f3/e7c5f3a4-6c56-9b39-5ed9-d0a9ffa183ab/mza_15093743478263228109.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Lage der Nation",
+      "feed": "https://feeds.lagedernation.org/feeds/ldn-mp3.xml",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "DE • Politik",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/da/72/0b/da720b3e-9cb3-0239-fad9-0f80d5daff10/mza_7473842586054974690.png/100x100bb.jpg"
+    },
+    {
+      "title": "11KM: der tagesschau-Podcast",
+      "feed": "https://www.tagesschau.de/multimedia/podcasts/11km/index~podcast.xml",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "DE • Recherche",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/da/cd/3c/dacd3c03-20e7-e0a2-db59-c80bb013fce6/mza_13975641150493506875.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Jung & Naiv Audio",
+      "feed": "https://jung-naiv.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "DE • Politik",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/a4/85/f9/a485f959-2830-aaf6-2ae3-b852999b6363/mza_555782440306166436.png/100x100bb.jpg"
+    },
+    {
+      "title": "Geschichten aus der Geschichte",
+      "feed": "https://geschichten-aus-der-geschichte.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Anekdoten",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/85/1a/a0/851aa005-ab82-58db-77ee-e72334245c6a/mza_16313729734616176279.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Eine Stunde History (DLF Nova)",
+      "feed": "https://www.deutschlandfunknova.de/podcast/eine-stunde-history",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Ereignisse",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/1b/9e/52/1b9e524b-f1ee-596b-e99f-3df400c33e66/mza_10215663682020021233.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "WDR ZeitZeichen",
+      "feed": "https://www1.wdr.de/mediathek/audio/zeitzeichen/zeitzeichen-podcast-100.podcast",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Kalender",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f3/cc/1e/f3cc1eb1-65a2-e02a-c1a9-cd6e177830c2/mza_14964422425283453059.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Tatort Geschichte (Bayern 2)",
+      "feed": "https://feeds.br.de/tatort-geschichte-true-crime-meets-history/feed.xml",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Verbrechen",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/36/c8/60/36c86000-4962-3eb0-f6bc-f10a6bf0c0a4/mza_7386006514433424232.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "SWR2 Wissen: Geschichte",
+      "feed": "https://www.swr.de/~podcast/swrkultur/programm/podcast-swr-das-wissen-102.xml",
+      "lang": "de",
+      "category": "history",
+      "topic": "ideas",
+      "badge": "DE • Epochen",
+      "artwork": "https://images.swr.de/image/a9b052a7-154b-4992-b92a-bdf182c099f2/AAABnfJmgW8/AAABknVFoS4/1x1-XL/das-wissen-swr-podcast-104.jpg"
+    },
+    {
+      "title": "ARD Radiofeature",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr/ard-radiofeature/radiofeature-110.podcast",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Doku",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/90/a4/67/90a467d1-0bf1-01de-9940-c99a900d698e/mza_6128799353228827405.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Zeitkapsel (Irene Bluche)",
+      "feed": "https://www.ndr.de/kultur/podcast-336.xml",
+      "lang": "de",
+      "category": "history",
+      "topic": "world",
+      "badge": "DE • Briefe",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/5c/f7/ce/5cf7ceeb-214e-18d2-d616-45ce643de09c/mza_3418690173971276237.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Gemischtes Hack",
+      "feed": "https://feeds.megaphone.fm/GLT8390938385",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "comedy",
+      "badge": "DE • Comedy",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/dc/37/50/dc3750de-5c3b-6446-f32d-eaaf399f0b8c/mza_12821350567191789117.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Fest & Flauschig",
+      "feed": "https://feeds.megaphone.fm/GLT4060321204",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "comedy",
+      "badge": "DE • Unterhaltung",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/7e/c9/59/7ec95967-879f-e67f-5088-56fa9f6055e1/mza_13387026936660092084.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Baywatch Berlin",
+      "feed": "https://baywatch-berlin.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "comedy",
+      "badge": "DE • Quatsch",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/33/68/db/3368dbfd-8fb2-7d4e-f842-5821ebb6b6aa/mza_9517713184253614948.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Das Podcast Ufo",
+      "feed": "https://feeds.acast.com/public/shows/0301869f-de1f-4fac-97f9-ed5bf6faab23",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "comedy",
+      "badge": "DE • Absurd",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/90/88/4f/90884fa8-70f1-dd2c-cb73-e5c77b193027/mza_10315453205819727260.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Kalk & Welk (ARD)",
+      "feed": "https://www.radioeins.de/archiv/podcast/kalk_welk.xml/feed=podcast.xml",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "pop",
+      "badge": "DE • Fernsehen",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/45/85/80/4585806e-94f2-4b14-1613-fca3c47f0eaa/mza_16510429749696926930.png/100x100bb.jpg"
+    },
+    {
+      "title": "Kino oder Couch",
+      "feed": "https://kino-oder-couch.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "cinema",
+      "badge": "DE • Film",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/20/fa/43/20fa432a-3e57-a446-3f51-be841887224c/mza_13742551675218377141.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Deutschland3000",
+      "feed": "https://www.ndr.de/n-joy/podcast/podcast4504.xml",
+      "lang": "de",
+      "category": "entertainment",
+      "topic": "pop",
+      "badge": "DE • Popkultur",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/88/2a/ff/882affb6-b264-de73-3053-3b4db578c78b/mza_18426088969369528303.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Rasenfunk – Bundesliga | Frauen",
+      "feed": "https://rasenfunk-bundesliga-f.podigee.io/feed/aac",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Fußball",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/cc/e0/f0/cce0f0db-2d95-6c04-cc10-848590fefca6/mza_1360004467776236103.png/100x100bb.jpg"
+    },
+    {
+      "title": "Rasenfunk (Indie Fußball)",
+      "feed": "https://schlusskonferenz.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Bundesliga",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/1f/9a/6b/1f9a6b92-acac-15ff-96e4-1e3bfd01e5a1/mza_14583196142092165160.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Bohndesliga (Rocket Beans)",
+      "feed": "https://rocketbeans.tv/podcasts/bohndesliga.xml",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Fußball",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/7486fe5e-8a44-11f0-8bba-ebe10fe0f386/image/da6a6ed3db6d52013a6dd2e5c5a42458.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
+    },
+    {
+      "title": "Kicker Meets DAZN",
+      "feed": "https://kickermeetsdazn.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Bundesliga",
+      "artwork": "https://images.podigee-cdn.net/0x,sXnFsusB-MVGgzMblxj1nfrGgHumzL2JSwqDV2cJzJ-8=/https://main.podigee-cdn.net/uploads/u67786/643a5aae-088e-4f6a-be29-34936364befb.jpg"
+    },
+    {
+      "title": "Calcio Berlin",
+      "feed": "https://calcioberlin.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Taktik",
+      "artwork": "https://cdn.audiorella.com/podcasts/1779-calcio-berlin/1779_cover.jpg?v=2"
+    },
+    {
+      "title": "Stammplatz (BILD Sport)",
+      "feed": "https://stammplatz.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • Sport",
+      "artwork": "https://images.podigee-cdn.net/0x,s2RHzjtYD9sPINcLAP6y_qDSRXcUpLUP8qYbrxQCD9ic=/https://main.podigee-cdn.net/uploads/u37133/495bf01d-6fc7-4556-8353-081cd05a3370.jpg"
+    },
+    {
+      "title": "Sportschau Bundesliga-Update",
+      "feed": "https://www.sportschau.de/podcasts/sportschau-fussball-podcast/index~podcast.xml",
+      "lang": "de",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DE • ARD",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/00/c4/f5/00c4f5e4-9f67-721f-fdfc-15d4c7710ea4/mza_10929924929261246023.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Sport Inside (WDR)",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/sport-inside/sport-inside-168.podcast",
+      "lang": "de",
+      "category": "sports",
+      "topic": "analytics",
+      "badge": "DE • Reportage",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8b/b7/ef/8bb7efb9-d381-5515-087b-af211c06fbca/mza_17828180054492404195.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Pfostenrettet (Handball)",
+      "feed": "https://feeds.megaphone.fm/PFOSTENRETTETGBR1897474610",
+      "lang": "de",
+      "category": "sports",
+      "topic": "analytics",
+      "badge": "DE • Handball",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/ecf8d554-6fbf-11f1-8bc3-7b198ca46c93/image/86c87d5de9eb26afe0e012584d179bbc.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
+    },
+    {
+      "title": "Logbuch:Netzpolitik",
+      "feed": "https://feeds.metaebene.me/lnp/mp3",
+      "lang": "de",
+      "category": "technology",
+      "topic": "privacy",
+      "badge": "DE • Netzpolitik",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts4/v4/73/ae/d5/73aed511-3266-3a5c-b2d1-6c5093ee275a/mza_3826130949345842894.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Freak Show",
+      "feed": "https://feeds.metaebene.me/freakshow/mp3",
+      "lang": "de",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "DE • Geek",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/95/a1/21/95a121f4-ee0a-6a0d-3a1c-82d3cb414dba/mza_6937321306689989721.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "CRE: Technik & Kultur",
+      "feed": "https://cre.fm/feed/m4a",
+      "lang": "de",
+      "category": "technology",
+      "topic": "opensource",
+      "badge": "DE • Monolog",
+      "artwork": "https://media.metaebene.me/media/cre/cre-logo-3000x3000.jpg"
+    },
+    {
+      "title": "heise show",
+      "feed": "https://heiseshow.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "DE • IT",
+      "artwork": "https://images.podigee-cdn.net/0x,sofS33kVttxaryO1vvX0VCOCQ6SxCC63SxM5tH3HZJnw=/https://main.podigee-cdn.net/uploads/u13959/6cc6666f-8f07-4468-b14c-612691b0045b.jpg"
+    },
+    {
+      "title": "c't uplink",
+      "feed": "https://ct-uplink.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "DE • Computer",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/cf/0d/d4/cf0dd4ec-5f4a-c3aa-63b3-224e00c922e6/mza_16407384585057966232.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Doppelgänger Tech Talk",
+      "feed": "https://anchor.fm/s/125ec9ac/podcast/rss",
+      "lang": "de",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "DE • Business",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/75/93/3f/75933f21-c6cd-2b72-0caf-fa2c0781859e/mza_17697899847819050356.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Clean Code Podcast",
+      "feed": "https://api.substack.com/feed/podcast/1974096.rss",
+      "lang": "de",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "DE • Architektur",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0b/a6/a5/0ba6a53c-d432-aca9-00f6-edabe7096450/mza_1310635777662609880.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Future Histories",
+      "feed": "https://feed.podbean.com/futurehistories/feed.xml",
+      "lang": "de",
+      "category": "technology",
+      "topic": "ai",
+      "badge": "DE • Zukunft",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/97/1f/f8/971ff83b-f429-84a6-03c6-9b15696813e0/mza_1979657249654083730.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Hotel Matze",
+      "feed": "https://hotelmatze.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "social",
+      "topic": "stories",
+      "badge": "DE • Gespräche",
+      "artwork": "https://images.podigee-cdn.net/0x,sFeeS30LY6yEO44oRHDY5c0JukOCBg3tOx9MBuNEyHm4=/https://main.podigee-cdn.net/uploads/u58014/7a70eef1-8d14-4346-942a-d4c1d4a1d345.jpg"
+    },
+    {
+      "title": "Alles gesagt? (ZEIT)",
+      "feed": "https://feeds.simplecast.com/Y_bRXaw2",
+      "lang": "de",
+      "category": "social",
+      "topic": "culture",
+      "badge": "DE • Ausdauer",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/93/48/bd/9348bd26-13b4-3c05-5ec0-9357353b4511/mza_14275433299560167497.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Betreutes Fühlen",
+      "feed": "https://betreutesfuehlen.podigee.io/feed/mp3",
+      "lang": "de",
+      "category": "social",
+      "topic": "psychology",
+      "badge": "DE • Gefühle",
+      "artwork": "https://images.podigee-cdn.net/0x,s6KvqFckjTEQFDvyaqzsPVtmfsX0kTmW4RuQPdx6DkQI=/https://main.podigee-cdn.net/uploads/u8836/2c40b90b-2793-48a4-a939-bc4cdd268a9c.jpg"
+    },
+    {
+      "title": "Zeit Verbrechen",
+      "feed": "https://feeds.simplecast.com/dnJhzmyN",
+      "lang": "de",
+      "category": "social",
+      "topic": "stories",
+      "badge": "DE • Justiz",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/22/24/be2224ef-7d33-ad2a-a466-0cad62b4dcd3/mza_1379870103000080830.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Hörsaal (DLF Nova)",
+      "feed": "https://www.deutschlandfunknova.de/podcast/hoersaal-der-podcast",
+      "lang": "de",
+      "category": "social",
+      "topic": "philosophy",
+      "badge": "DE • Universität",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/5d/7e/a3/5d7ea312-df7b-272e-a9e8-3681a27ab231/mza_17856136290425808668.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Das philosophische Radio (WDR 5)",
+      "feed": "https://www1.wdr.de/mediathek/audio/wdr5/wdr5-das-philosophische-radio/dasphilosophischeradio100.podcast",
+      "lang": "de",
+      "category": "social",
+      "topic": "philosophy",
+      "badge": "DE • Denken",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/2d/32/c5/2d32c5c6-dfa4-fbcc-c708-0d64eb140345/mza_13880059099559200735.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Sein und Streit (DLF Kultur)",
+      "feed": "https://www.deutschlandfunkkultur.de/sein-und-streit-das-philosophiemagazin-102.xml",
+      "lang": "de",
+      "category": "social",
+      "topic": "philosophy",
+      "badge": "DE • Philosophie",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b7/be/c2/b7bec26b-6c77-bb56-4dbb-3590234eaee6/mza_13175346140396344143.jpg/100x100bb.jpg"
+    }
+  ]
+}

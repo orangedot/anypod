@@ -1,0 +1,52 @@
+{
+  "lang": "no",
+  "label": "Norsk",
+  "totalShows": 5,
+  "shows": [
+    {
+      "title": "Abels tårn",
+      "feed": "https://podkast.nrk.no/program/abels_taarn.rss",
+      "lang": "no",
+      "category": "science",
+      "topic": "science",
+      "badge": "NO • Vitenskap",
+      "artwork": "https://gfx.nrk.no/cvcBxxMTH8eVin9Ez6izvQn1QPtdpI3Qu1YD-lHBcXVA.png"
+    },
+    {
+      "title": "Oppdatert",
+      "feed": "https://podkast.nrk.no/program/oppdatert.rss",
+      "lang": "no",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "NO • Nyheter",
+      "artwork": "https://gfx.nrk.no/UGQHLYWz1e8XK3qXKtHWewaw1gTPg_wQVrWhr6FswKZg.png"
+    },
+    {
+      "title": "Hele historien",
+      "feed": "https://podkast.nrk.no/program/hele_historien.rss",
+      "lang": "no",
+      "category": "history",
+      "topic": "world",
+      "badge": "NO • Historie",
+      "artwork": "https://gfx.nrk.no/wM8w6df7yfRCjHL7511M7Ao4U3v1XlA8b2BmsZzQzuVg.png"
+    },
+    {
+      "title": "Ekko – et aktuelt samfunnsprogram",
+      "feed": "https://podkast.nrk.no/program/ekko_-_et_aktuelt_samfunnsprogram.rss",
+      "lang": "no",
+      "category": "social",
+      "topic": "culture",
+      "badge": "NO • Samfunn",
+      "artwork": "https://gfx.nrk.no/_TUMk5WBhOoBXF1T7dxxYwtbWCU7awY6un6HtNP94X0A.png"
+    },
+    {
+      "title": "Sommer i P2",
+      "feed": "https://podkast.nrk.no/program/sommer_i_p2.rss",
+      "lang": "no",
+      "category": "social",
+      "topic": "stories",
+      "badge": "NO • Historier",
+      "artwork": "https://gfx.nrk.no/kExtkkWtKq0psJSEdUlNiwH4anEKWaePdXtIMqoLW1jA.png"
+    }
+  ]
+}

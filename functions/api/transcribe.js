@@ -1,94 +1,81 @@
-/**
- * /api/transcribe  —  Cloudflare Pages Function
- *
- * Accepts a raw audio blob (webm/opus or mp4/aac, typically 5–10 s)
- * from the client MediaRecorder, runs it through @cf/openai/whisper,
- * and returns { text, segments }.
- *
- * Binding required in wrangler.json:
- *   "ai": { "binding": "AI" }
- *
- * Client sends:
- *   POST /api/transcribe
- *   Content-Type: audio/webm  (or audio/mp4)
- *   X-Session-Token: <token>     (optional auth)
- *   X-Episode-Lang: en           (optional BCP-47 hint)
- *   body: raw audio blob
- */
-
 import { enforceStudioRateLimit } from '../../workers/studio-core/index.js';
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token, X-Episode-Lang'
-};
+import { getUserFromRequest, isListenerPro, getCorsHeaders, readBodyWithByteLimit } from './utils.js';
 
 const MAX_TRANSCRIBE_BYTES = 2 * 1024 * 1024;
 
-function json(data, status = 200) {
+function buildTranscribeHeaders(request) {
+  const cors = getCorsHeaders(request, 'POST, OPTIONS');
+  cors['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Session-Token, X-Episode-Lang';
+  cors['X-Content-Type-Options'] = 'nosniff';
+  cors['Cache-Control'] = 'no-store';
+  return cors;
+}
+
+function json(request, data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json' }
+    headers: buildTranscribeHeaders(request)
   });
 }
 
 export async function onRequest(context) {
   const { request, env } = context;
+  const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
 
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS });
+    return new Response(null, { status: 204, headers: buildTranscribeHeaders(request) });
   }
 
   if (request.method !== 'POST') {
-    return json({ error: 'POST only' }, 405);
+    return json(request, { error: 'POST only' }, 405);
+  }
+
+  const user = await getUserFromRequest(request, env, waitUntil);
+  if (!user) {
+    return json(request, { error: 'Authentication required' }, 401);
+  }
+  if (!isListenerPro(user)) {
+    return json(request, { error: 'pro_required', message: 'Live Whisper transcription requires a Listener Pro account.' }, 403);
   }
 
   const clientIp = request.headers.get('CF-Connecting-IP') || 'anon';
-  const rateCheck = enforceStudioRateLimit(`transcribe:${clientIp}`, 30);
+  const rateCheck = enforceStudioRateLimit(`transcribe:${user.id}:${clientIp}`, 30);
   if (!rateCheck.allowed) {
-    return json({ error: 'Transcription rate limit exceeded' }, 429);
+    return json(request, { error: 'Transcription rate limit exceeded' }, 429);
   }
 
-  // Check AI binding is available
   if (!env.AI) {
-    return json({ error: 'AI binding not configured. Add "ai": {"binding":"AI"} to wrangler.json' }, 503);
+    return json(request, { error: 'AI binding not configured. Add "ai": {"binding":"AI"} to wrangler.json' }, 503);
   }
 
-  // Read audio body
-  let audioBuffer;
+  let audioBytes;
   try {
-    audioBuffer = await request.arrayBuffer();
+    audioBytes = await readBodyWithByteLimit(request, MAX_TRANSCRIBE_BYTES);
   } catch (e) {
-    return json({ error: 'Failed to read audio body: ' + e.message }, 400);
+    if (e?.status === 413) {
+      return json(request, { error: 'Audio chunk exceeds 2 MB limit' }, 413);
+    }
+    return json(request, { error: 'Failed to read audio body: ' + e.message }, 400);
   }
 
-  if (!audioBuffer || audioBuffer.byteLength < 1000) {
-    return json({ error: 'Audio too short or empty', byteLength: audioBuffer?.byteLength }, 400);
+  if (!audioBytes || audioBytes.byteLength < 1000) {
+    return json(request, { error: 'Audio too short or empty', byteLength: audioBytes?.byteLength }, 400);
   }
 
-  if (audioBuffer.byteLength > MAX_TRANSCRIBE_BYTES) {
-    return json({ error: 'Audio chunk exceeds 2 MB limit' }, 413);
-  }
-
-  // Optional language hint from client
-  const lang = request.headers.get('X-Episode-Lang') || 'en';
+  const rawLang = (request.headers.get('X-Episode-Lang') || '').trim().toLowerCase();
+  const lang = /^[a-z]{2,3}$/.test(rawLang) ? rawLang : undefined;
 
   try {
-    // @cf/openai/whisper expects a Uint8Array / ArrayBuffer
-    const result = await env.AI.run('@cf/openai/whisper', {
-      audio: [...new Uint8Array(audioBuffer)],  // CF AI SDK wants plain array
-    });
+    const aiInput = { audio: audioBytes };
+    if (lang) aiInput.language = lang;
+    const result = await env.AI.run('@cf/openai/whisper', aiInput);
 
-    // result = { text: string, segments?: [{start,end,text}...] }
-    return json({
+    return json(request, {
       text: result.text || '',
       segments: result.segments || [],
-      byteLength: audioBuffer.byteLength
+      byteLength: audioBytes.byteLength
     });
-
   } catch (e) {
-    console.error('[transcribe] Whisper error:', e);
-    return json({ error: e.message || 'Whisper failed' }, 500);
+    return json(request, { error: e.message || 'Whisper failed' }, 500);
   }
 }

@@ -278,7 +278,18 @@
           <button type="button" class="btn btn-sm btn-secondary" id="btn-dismiss-storage">continue in memory</button>
         </div>
       </aside>
-      
+
+      <aside class="mobile-install-banner hidden" id="mobile-install-banner" role="region" aria-label="Install Anypod">
+        <div class="mobile-install-banner-text">
+          <strong>Install Anypod</strong>
+          <span>Add to your home screen for offline playback and lock screen controls.</span>
+        </div>
+        <div class="mobile-install-banner-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-banner-install">Install</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-banner-dismiss" aria-label="Dismiss install banner">Dismiss</button>
+        </div>
+      </aside>
+
       <section class="tab-panel" id="panel-timeline">
         <div class="status-banner hidden" id="status-banner"></div>
         <div class="continue-shelf hidden" id="continue-shelf">
@@ -377,8 +388,8 @@
         </div>
 
         <div class="settings-card" id="card-install-app">
-          <h3 data-i18n="settings.install_title">install on device</h3>
-          <p id="install-app-status" data-i18n="settings.install_desc">add anypod to your home screen or desktop for offline listening, lock screen controls, and faster loading.</p>
+          <h3 data-i18n="settings.install_title">Install on Device</h3>
+          <p id="install-app-status" data-i18n="settings.install_desc">Add Anypod to your home screen or desktop for offline listening, lock screen controls, and faster loading.</p>
           <div class="settings-actions">
             <button class="btn btn-secondary" id="btn-settings-install">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px">
@@ -386,38 +397,65 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span data-i18n="settings.install_btn">install app</span>
+              <span data-i18n="settings.install_btn">Install App</span>
             </button>
           </div>
         </div>
 
-        <div class="settings-card">
-          <h3 data-i18n="settings.appearance_title">appearance</h3>
-          <p data-i18n="settings.appearance_desc">choose interface theme or match your system preferences.</p>
-          <div class="theme-switch-group">
-            <button class="btn btn-secondary btn-theme" data-theme-val="system" data-i18n="settings.theme_system">system</button>
-            <button class="btn btn-secondary btn-theme" data-theme-val="dark" data-i18n="settings.theme_dark">dark</button>
-            <button class="btn btn-secondary btn-theme" data-theme-val="light" data-i18n="settings.theme_light">light</button>
+        <div class="settings-card" id="card-playback-prefs">
+          <h3>Playback Preferences</h3>
+          <p>Set your default playback speed and skip button intervals.</p>
+          <div class="settings-prefs-grid">
+            <label class="settings-pref-row" for="select-default-speed">
+              <span>Default Speed</span>
+              <select id="select-default-speed" class="settings-select">
+                <option value="0.8">0.8x</option>
+                <option value="1">1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2.0x</option>
+              </select>
+            </label>
+            <label class="settings-pref-row" for="select-skip-interval">
+              <span>Skip Interval</span>
+              <select id="select-skip-interval" class="settings-select">
+                <option value="10">10s</option>
+                <option value="15">15s</option>
+                <option value="30">30s</option>
+                <option value="45">45s</option>
+              </select>
+            </label>
           </div>
         </div>
 
         <div class="settings-card">
-          <h3 data-i18n="settings.sync_title">cloud sync status</h3>
-          <p id="user-sync-status" data-i18n="settings.sync_guest">logged in as guest / local state.</p>
-          <button class="btn btn-secondary" id="btn-show-login" data-i18n="settings.sync_btn">account / magic login</button>
+          <h3 data-i18n="settings.appearance_title">Appearance</h3>
+          <p data-i18n="settings.appearance_desc">Choose interface theme or match your system preferences.</p>
+          <div class="theme-switch-group">
+            <button class="btn btn-secondary btn-theme" data-theme-val="system" data-i18n="settings.theme_system">System</button>
+            <button class="btn btn-secondary btn-theme" data-theme-val="dark" data-i18n="settings.theme_dark">Dark</button>
+            <button class="btn btn-secondary btn-theme" data-theme-val="light" data-i18n="settings.theme_light">Light</button>
+          </div>
         </div>
 
         <div class="settings-card">
-          <h3 data-i18n="settings.opml_title">import / export feeds (opml)</h3>
-          <p data-i18n="settings.opml_desc">easily transfer subscriptions from apple podcasts, pocket casts, or antennapod using opml.</p>
+          <h3 data-i18n="settings.sync_title">Cloud Sync Status</h3>
+          <p id="user-sync-status" data-i18n="settings.sync_guest">Logged in as guest / local state.</p>
+          <button class="btn btn-secondary" id="btn-show-login" data-i18n="settings.sync_btn">Account / Magic Login</button>
+        </div>
+
+        <div class="settings-card">
+          <h3 data-i18n="settings.opml_title">Import / Export Feeds (OPML)</h3>
+          <p data-i18n="settings.opml_desc">Easily transfer subscriptions from Apple Podcasts, Pocket Casts, or AntennaPod using OPML.</p>
           <div class="settings-actions">
             <label for="opml-file-input" class="btn btn-secondary" data-i18n="settings.opml_import">
-              import opml file
+              Import OPML File
             </label>
             <input type="file" id="opml-file-input" accept=".opml,.xml" style="display: none;">
 
             <button class="btn btn-secondary" id="btn-export-opml" data-i18n="settings.opml_export">
-              export subscriptions (opml)
+              Export Subscriptions (OPML)
             </button>
           </div>
         </div>
@@ -425,17 +463,17 @@
 
         <div class="settings-card experimental-card">
           <div class="experimental-card-header">
-            <h3 data-i18n="settings.exp_title">experimental features</h3>
-            <span class="experimental-badge">beta</span>
+            <h3 data-i18n="settings.exp_title">Experimental Features</h3>
+            <span class="experimental-badge">Beta</span>
           </div>
-          <p data-i18n="settings.exp_desc">enable audio analysis and visualizer features. these are experimental and may not work with all podcast streams due to cors restrictions.</p>
+          <p data-i18n="settings.exp_desc">Enable audio analysis and visualizer features. These are experimental and may not work with all podcast streams due to CORS restrictions.</p>
 
 
           <div class="experimental-row">
             <label class="experimental-toggle-label" for="toggle-classifier">
               <div>
-                <strong data-i18n="settings.exp_classifier">audio classifier</strong>
-                <span data-i18n="settings.exp_classifier_desc">detect speech vs. music segments via FFT spectral analysis</span>
+                <strong data-i18n="settings.exp_classifier">Audio Classifier</strong>
+                <span data-i18n="settings.exp_classifier_desc">Detect speech vs. music segments via FFT spectral analysis</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-classifier" role="switch">
@@ -447,8 +485,8 @@
           <div class="experimental-row" id="row-live-transcript" style="display:none;">
             <label class="experimental-toggle-label" for="toggle-live-transcript">
               <div>
-                <strong data-i18n="settings.exp_transcript_live">live transcription</strong>
-                <span data-i18n="settings.exp_transcript_live_desc">speech-to-text as you listen — builds timestamped transcript in real-time (Chrome/Edge/Safari)</span>
+                <strong data-i18n="settings.exp_transcript_live">Live Transcription</strong>
+                <span data-i18n="settings.exp_transcript_live_desc">Speech-to-text as you listen — builds timestamped transcript in real-time (Chrome/Edge/Safari)</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-live-transcript" role="switch">
@@ -460,8 +498,8 @@
           <div class="experimental-row">
             <label class="experimental-toggle-label" for="toggle-jump-buttons">
               <div>
-                <strong data-i18n="settings.exp_jump">speech &amp; music player buttons</strong>
-                <span data-i18n="settings.exp_jump_desc">display talk &amp; music jump buttons in the player bar</span>
+                <strong data-i18n="settings.exp_jump">Speech &amp; Music Player Buttons</strong>
+                <span data-i18n="settings.exp_jump_desc">Display talk &amp; music jump buttons in the player bar</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-jump-buttons">
@@ -473,8 +511,8 @@
           <div class="experimental-row">
             <label class="experimental-toggle-label" for="toggle-voice-boost">
               <div>
-                <strong data-i18n="settings.exp_voice_boost">voice boost button</strong>
-                <span data-i18n="settings.exp_voice_boost_desc">display voice boost (speech normalization) button in the player bar</span>
+                <strong data-i18n="settings.exp_voice_boost">Voice Boost Button</strong>
+                <span data-i18n="settings.exp_voice_boost_desc">Display Voice Boost (speech normalization) button in the player bar</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-voice-boost" role="switch">
@@ -486,8 +524,8 @@
           <div class="experimental-row">
             <label class="experimental-toggle-label" for="toggle-transcript">
               <div>
-                <strong data-i18n="settings.exp_transcript">interactive transcripts</strong>
-                <span data-i18n="settings.exp_transcript_desc">enable transcript viewer, karaoke auto-scroll, and transcript buttons</span>
+                <strong data-i18n="settings.exp_transcript">Interactive Transcripts</strong>
+                <span data-i18n="settings.exp_transcript_desc">Enable transcript viewer, karaoke auto-scroll, and transcript buttons</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-transcript" role="switch">
@@ -500,17 +538,18 @@
         </div>
 
         <div class="settings-card" id="card-diagnostics">
-          <h3 data-i18n="settings.diag_title">diagnostics &amp; live session logs</h3>
-          <p data-i18n="settings.diag_desc">record real-time audio pipeline events, player holds, background transitions, and stream errors. copy the report with one tap to debug playback issues.</p>
+          <h3 data-i18n="settings.diag_title">Diagnostics &amp; Live Session Logs</h3>
+          <p data-i18n="settings.diag_desc">Record real-time audio pipeline events, player holds, background transitions, and stream errors. Copy the report with one tap to debug playback issues.</p>
           <div class="diagnostics-telemetry" id="settings-telemetry" style="margin: 0.75rem 0; padding: 0.75rem; background: var(--bg-surface-elevated, rgba(255,255,255,0.03)); border: 1px solid var(--border-light, rgba(255,255,255,0.08)); border-radius: var(--radius-sm, 8px); font-size: 0.75rem; font-family: monospace; line-height: 1.5; color: var(--text-secondary, #94a3b8);">
             <div><strong>Engine:</strong> <span id="diag-engine">idle</span> | <strong>Status:</strong> <span id="diag-status">idle</span></div>
             <div><strong>Active Track:</strong> <span id="diag-track">none</span></div>
             <div><strong>Buffer Ahead:</strong> <span id="diag-buffer">0.0s</span> | <strong>Lockscreen:</strong> <span id="diag-mediasession">ready</span></div>
+          </div>
           <div class="experimental-row" style="margin: 0.75rem 0; border-top: 1px solid var(--border-light, rgba(255,255,255,0.08)); border-bottom: 1px solid var(--border-light, rgba(255,255,255,0.08)); padding: 0.6rem 0;">
             <label class="experimental-toggle-label" for="toggle-verbose-diag" style="display:flex; justify-content:space-between; align-items:center; width:100%; cursor:pointer;">
               <div>
-                <strong data-i18n="settings.diag_verbose">verbose player diagnostic logs</strong>
-                <span style="display:block; font-size:0.75rem; color:var(--text-secondary,#94a3b8); margin-top:0.2rem;" data-i18n="settings.diag_verbose_desc">record high-frequency buffer, play, and telemetry events (persists when enabled)</span>
+                <strong data-i18n="settings.diag_verbose">Verbose Player Diagnostic Logs</strong>
+                <span style="display:block; font-size:0.75rem; color:var(--text-secondary,#94a3b8); margin-top:0.2rem;" data-i18n="settings.diag_verbose_desc">Record high-frequency buffer, play, and telemetry events (persists when enabled)</span>
               </div>
               <div class="toggle-switch">
                 <input type="checkbox" id="toggle-verbose-diag" role="switch">
@@ -521,43 +560,57 @@
           <div class="settings-actions" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
             <button type="button" class="btn btn-primary" id="btn-copy-diag-report" style="display:inline-flex; align-items:center; gap:0.5rem;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              <span data-i18n="settings.diag_copy">copy diagnostic report</span>
+              <span data-i18n="settings.diag_copy">Copy Diagnostic Report</span>
             </button>
-            <button type="button" class="btn btn-secondary" id="btn-clear-diag-logs" data-i18n="settings.diag_clear">clear logs</button>
+            <button type="button" class="btn btn-secondary" id="btn-report-bug">Report a Bug</button>
+            <button type="button" class="btn btn-secondary" id="btn-clear-diag-logs" data-i18n="settings.diag_clear">Clear Logs</button>
             <a href="/audio" class="btn btn-secondary" id="btn-open-audio-test" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-              <span data-i18n="settings.diag_testbed">audio.html testbed</span>
+              <span data-i18n="settings.diag_testbed">audio.html Testbed</span>
             </a>
           </div>
         </div>
 
-        <div class="settings-card danger-zone">
-          <h3 data-i18n="settings.cache_title">cache &amp; storage management</h3>
-          <p data-i18n="settings.cache_desc">reload app bundle &amp; update cache without losing your account login or subscriptions.</p>
+        <div class="settings-card danger-zone" id="card-cache-storage">
+          <h3 data-i18n="settings.cache_title">Cache &amp; Storage Management</h3>
+          <p data-i18n="settings.cache_desc">Reload app bundle &amp; update cache without losing your account login or subscriptions.</p>
+          <div class="settings-storage-quota" id="settings-storage-quota">Checking storage usage...</div>
           <div class="settings-actions">
-            <button class="btn btn-secondary" id="btn-refresh-all-feeds" style="border-color: var(--accent); color: var(--accent);" data-i18n="settings.cache_refresh">refresh all feeds &amp; metadata</button>
-            <button class="btn btn-secondary" id="btn-reload-cache" style="border-color: var(--accent-orange); color: var(--accent-orange);" data-i18n="settings.cache_reload">reload app &amp; update cache</button>
-            <button class="btn btn-danger" id="btn-clear-storage" data-i18n="settings.cache_reset">reset all local storage</button>
+            <button class="btn btn-secondary" id="btn-refresh-all-feeds" style="border-color: var(--accent); color: var(--accent);" data-i18n="settings.cache_refresh">Refresh All Feeds &amp; Metadata</button>
+            <button class="btn btn-secondary" id="btn-reload-cache" style="border-color: var(--accent-orange); color: var(--accent-orange);" data-i18n="settings.cache_reload">Reload App &amp; Update Cache</button>
+            <button class="btn btn-danger" id="btn-clear-storage" data-i18n="settings.cache_reset">Reset All Local Storage</button>
           </div>
         </div>
 
         <div class="settings-card danger-zone" id="card-delete-account" style="display: none;">
-          <h3 data-i18n="settings.delete_title">delete cloud account</h3>
-          <p data-i18n="settings.delete_desc">permanently wipe your account email, synced subscriptions, playback history, and cloud sessions from the database.</p>
-          <button class="btn btn-danger" id="btn-delete-account" data-i18n="settings.delete_btn">delete account &amp; wipe cloud data</button>
+          <h3 data-i18n="settings.delete_title">Delete Cloud Account</h3>
+          <p data-i18n="settings.delete_desc">Permanently wipe your account email, synced subscriptions, playback history, and cloud sessions from the database.</p>
+          <button class="btn btn-danger" id="btn-delete-account" data-i18n="settings.delete_btn">Delete Account &amp; Wipe Cloud Data</button>
+        </div>
+
+        <div class="settings-card" id="card-keyboard-shortcuts">
+          <h3>Keyboard Shortcuts</h3>
+          <p>Quick navigation and playback controls on desktop and external keyboards.</p>
+          <div class="shortcuts-grid">
+            <div class="shortcut-item"><span>Play / Pause</span><span class="shortcut-keys"><kbd>Space</kbd></span></div>
+            <div class="shortcut-item"><span>Seek backward / forward</span><span class="shortcut-keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span></div>
+            <div class="shortcut-item"><span>Volume up / down</span><span class="shortcut-keys"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></span></div>
+            <div class="shortcut-item"><span>Focus search</span><span class="shortcut-keys"><kbd>/</kbd></span></div>
+            <div class="shortcut-item"><span>Close modal / overlay</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>
+          </div>
         </div>
 
         <div class="settings-card" id="card-studio-hosting">
-          <h3 data-i18n="settings.studio_title">anypod studio (podcast hosting)</h3>
-          <p data-i18n="settings.studio_desc">host your podcast on cloudflare r2 with zero egress fees, podcasting 2.0 rss feeds, and automated web audio chapters.</p>
+          <h3 data-i18n="settings.studio_title">Anypod Studio (Podcast Hosting)</h3>
+          <p data-i18n="settings.studio_desc">Host your podcast on Cloudflare R2 with zero egress fees, Podcasting 2.0 RSS feeds, and automated Web Audio chapters.</p>
           <div class="settings-actions">
             <a href="/studio" class="btn btn-primary" data-i18n="settings.studio_btn">Open Creator Studio</a>
           </div>
         </div>
 
         <div class="settings-card" id="card-open-source">
-          <h3 data-i18n="settings.oss_title">open source &amp; contact</h3>
-          <p data-i18n="settings.oss_desc">anypod is local-first, privacy-respecting open-source software licensed under the gnu agplv3.</p>
+          <h3 data-i18n="settings.oss_title">Open Source &amp; Contact</h3>
+          <p data-i18n="settings.oss_desc">Anypod is local-first, privacy-respecting open-source software licensed under the GNU AGPLv3.</p>
           <div class="settings-actions">
             <a href="https://github.com/orangedot/anypod" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="settings.oss_github">GitHub (Open Source)</a>
             <a href="https://github.com/orangedot/anypod/issues" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="settings.oss_issue">Report an Issue</a>
@@ -771,26 +824,49 @@
             </button>
             <h2 class="show-notes-episode-title" id="show-notes-episode-title">episode title</h2>
             <div class="show-notes-meta" id="show-notes-meta"></div>
-            <!-- Prominent Apple-style Play / Resume Button -->
             <div class="show-notes-actions">
-              <button type="button" class="show-notes-play-btn" id="btn-notes-play">
-                <span class="notes-play-icon" id="notes-play-icon">
-                  <!-- Default Play icon -->
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-                </span>
-                <span class="notes-play-label" id="notes-play-label" data-i18n="notes.play">Play Episode</span>
-              </button>
+              <div class="notes-scrubber-wrap" id="notes-scrubber-wrap">
+                <div class="notes-scrubber-track" id="notes-scrubber-track" role="slider" aria-label="Episode playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="notes-scrubber-fill" id="notes-scrubber-fill"></div>
+                </div>
+                <div class="notes-scrubber-times">
+                  <span id="notes-time-elapsed">0:00</span>
+                  <span id="notes-time-remaining">-0:00</span>
+                </div>
+              </div>
+              <div class="notes-transport-row">
+                <button type="button" class="notes-speed-pill" id="btn-notes-speed" title="Playback speed">1.0x</button>
+                <button type="button" class="notes-icon-btn" id="btn-notes-skip-back" title="Skip back">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+                  <span class="btn-subtext">15</span>
+                </button>
+                <button type="button" class="notes-play-circle-btn" id="btn-notes-play" aria-label="Play or pause">
+                  <span class="notes-play-icon" id="notes-play-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                  </span>
+                </button>
+                <button type="button" class="notes-icon-btn" id="btn-notes-skip-fwd" title="Skip forward">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                  <span class="btn-subtext">15</span>
+                </button>
+                <button type="button" class="notes-icon-btn" id="btn-notes-queue" title="Add to Up Next queue" aria-label="Queue">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"></path><path d="M18 15v6M15 18h6"></path></svg>
+                </button>
+                <button type="button" class="notes-icon-btn" id="btn-notes-mark-played" title="Mark as listened" aria-label="Mark as listened">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="16 9 11 14 8 11"></polyline></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-        <div class="modal-tabs show-notes-tabs">
-          <button class="modal-tab-btn active" id="tab-btn-notes" type="button" data-i18n="notes.tab_notes">show notes</button>
+        <div class="modal-tabs show-notes-tabs hidden" id="show-notes-tabs">
+          <button class="modal-tab-btn active" id="tab-btn-notes" type="button" data-i18n="notes.tab_notes">Show Notes</button>
           <button class="modal-tab-btn hidden" id="tab-btn-chapters" type="button">
-            <span data-i18n="notes.tab_chapters">chapters</span>
+            <span data-i18n="notes.tab_chapters">Chapters</span>
             <span class="transcript-source-pill hidden" id="chapters-source-pill">0</span>
           </button>
           <button class="modal-tab-btn" id="tab-btn-transcript" type="button">
-            <span data-i18n="notes.tab_transcript">transcript</span>
+            <span data-i18n="notes.tab_transcript">Transcript</span>
             <span class="transcript-source-pill hidden" id="transcript-source-pill">rss</span>
           </button>
         </div>
@@ -828,7 +904,7 @@
         <button class="chip-filter" data-filter="all" data-i18n="filter.all_episodes">All Episodes</button>
       </div>
       <div class="dock-divider"></div>
-      <select id="sort-order" aria-label="Sort order">
+      <select id="sort-order" aria-label="Sort order" hidden>
         <option value="newest" data-i18n="sort.newest">Latest to oldest</option>
         <option value="oldest" data-i18n="sort.oldest">Oldest to latest</option>
         <option value="title-asc" data-i18n="sort.title_asc">Title (A to Z)</option>
@@ -837,8 +913,15 @@
         <option value="duration-asc" data-i18n="sort.duration_asc">Shortest first</option>
         <option value="duration-desc" data-i18n="sort.duration_desc">Longest first</option>
       </select>
+      <button type="button" class="sort-picker-btn" id="btn-sort-picker" aria-haspopup="menu" aria-expanded="false">
+        <span class="sort-picker-label" id="sort-picker-label" data-i18n="sort.newest">Latest to oldest</span>
+        <svg class="sort-picker-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      </button>
       <!-- <button class="btn btn-secondary btn-sm btn-dock-refresh" id="btn-refresh-all" title="refresh all feeds">refresh</button> -->
     </aside>
+    <div class="sort-picker-menu hidden" id="sort-picker-menu" role="menu"></div>
 
     <!-- iOS Install Guidance Modal -->
     <div class="modal-overlay hidden" id="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">

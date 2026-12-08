@@ -68,351 +68,393 @@
       "feed": "https://feeds.megaphone.fm/NATIONALAERONAUTICSANDSPACEADMINISTRATION8162188566",
       "lang": "en",
       "badge": "EN • Space",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3c25fbae-6a1b-11ef-b25e-33943a7bea28/image/40d679c7583b1f4010567b2d6bf1412e.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Science Vs",
       "feed": "https://feeds.megaphone.fm/sciencevs",
       "lang": "en",
       "badge": "EN • Science",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/f521b120-2c30-11e6-b5f3-63ee984ee1a4/image/e7470287efbfa0aff068175bb6c31805.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Ologies with Alie Ward",
       "feed": "https://feeds.simplecast.com/FO6kxYGj",
       "lang": "en",
       "badge": "EN • Nature",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://image.simplecastcdn.com/images/89060b63-e603-4297-b6e8-5a654e50244e/f9713c33-7eca-4512-8d96-7a668e274cb2/3000x3000/image.jpg?aid=rss_feed"
     },
     {
       "title": "Radiolab",
       "feed": "https://feeds.simplecast.com/EmVW7VGp",
       "lang": "en",
       "badge": "EN • Science",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/2b/b2/4d/2bb24d28-f3bb-916f-6bf3-9e125ba5219b/mza_4476298389845914795.jpg/100x100bb.jpg"
     },
     {
       "title": "Nature Podcast",
       "feed": "https://feeds.acast.com/public/shows/nature",
       "lang": "en",
       "badge": "EN • Research",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://assets.pippa.io/shows/61b9f3b71a8cbe675f3cedcb/1768403592746-2c5f9e78-ae15-499a-9d0a-ae6ca82bb9ca.jpeg"
     },
     {
       "title": "The Climate Question (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/w13xtvb6.rss",
       "lang": "en",
       "badge": "EN • Climate",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0p7qj08.jpg"
     },
     {
       "title": "BBC Earth Podcast",
       "feed": "https://feeds.acast.com/public/shows/63fb67c5-f719-43f7-b264-390cd7edb120",
       "lang": "en",
       "badge": "EN • Planet",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://assets.pippa.io/shows/622606ce118c54ceee94e009/1664441207691-b12093cc1cdb6dec743b5a95fb8583ef.jpeg"
     },
     {
       "title": "Costing the Earth (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/b006r4wn.rss",
       "lang": "en",
       "badge": "EN • Ecology",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0c99rxd.jpg"
     },
     {
       "title": "StarTalk Radio",
       "feed": "https://feeds.simplecast.com/4T39_jAj",
       "lang": "en",
       "badge": "EN • Space",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://image.simplecastcdn.com/images/5b7d8c77-15ba-4eff-a999-2e725db21db5/2b201827-3634-43a1-aa2d-394a4304280f/3000x3000/ii-lpimppkh1.jpg?aid=rss_feed"
     },
     {
       "title": "Future Ecologies",
       "feed": "https://feeds.captivate.fm/future-ecologies/",
       "lang": "en",
       "badge": "EN • Ecology",
-      "topic": "nature"
-    },
-    {
-      "title": "TED Climate",
-      "feed": "https://feeds.feedburner.com/tedtalks_audio",
-      "lang": "en",
-      "badge": "EN • Climate",
-      "topic": "climate"
+      "topic": "nature",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/9a/a1/b8/9aa1b815-bd25-0de2-c09e-43c5cd8c6d27/mza_15035880005042223256.jpg/100x100bb.jpg"
     },
     {
       "title": "Science Friday",
       "feed": "https://feeds.simplecast.com/h18ZIZD_",
       "lang": "en",
       "badge": "EN • Science",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://image.simplecastcdn.com/images/b99b6401-4efd-485f-b744-84da8d6c14f6/88d16dd9-fbeb-4b94-acd3-e9871b5060cc/3000x3000/sciencefriday-showsquare-2025-3000x3000.jpg?aid=rss_feed"
     },
     {
       "title": "The Infinite Monkey Cage (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
       "lang": "en",
       "badge": "EN • Science",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0pfwmbx.jpg"
     },
     {
       "title": "Living on Earth (PRI)",
       "feed": "https://feeds.megaphone.fm/livingonearth",
       "lang": "en",
       "badge": "EN • Environment",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/51879760-d50d-11eb-97be-2b6f345c3a68/image/loe-podcast-logo-temp.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Huberman Lab",
       "feed": "https://feeds.megaphone.fm/hubermanlab",
       "lang": "en",
       "badge": "EN • Biology",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/042e6144-725e-11ec-a75d-c38f702aecad/image/ee4f0b7b466ca35620792970d9bce2d2.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Planetary Radio",
       "feed": "https://www.omnycontent.com/d/playlist/d95da206-8ee8-4ba5-ba8d-ad1200b4e5a4/cf13d5f5-6040-458d-ab5a-ad200189747d/b75c9f7f-4a63-438e-b506-ad2001897499/podcast.rss",
       "lang": "en",
       "badge": "EN • Space",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://www.omnycontent.com/d/playlist/d95da206-8ee8-4ba5-ba8d-ad1200b4e5a4/cf13d5f5-6040-458d-ab5a-ad200189747d/b75c9f7f-4a63-438e-b506-ad2001897499/image.jpg?t=1695057498&size=Large"
     },
     {
       "title": "Short Wave (NPR)",
       "feed": "https://feeds.npr.org/510351/podcast.xml",
       "lang": "en",
       "badge": "EN • Science",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://media.npr.org/assets/img/2022/09/23/short-wave_tile_npr-network-01_sq-c268cdb6be92867b01c6ef7e65aed8d605525779.jpg?s=1400&c=66&f=jpg"
     },
     {
       "title": "Mongabay Newscast",
       "feed": "https://mongabay.libsyn.com/rss",
       "lang": "en",
       "badge": "EN • Forests",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://static.libsyn.com/p/assets/4/c/d/c/4cdc832cf66d86d5d959afa2a1bf1c87/Mongabay_Podcast_Newscast_Profile-20250224-7tybromzji.png"
     },
     {
       "title": "Gastropod",
       "feed": "https://feeds.megaphone.fm/VMP6255701211",
       "lang": "en",
       "badge": "EN • Food Sci",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/97d6d85e-e320-11eb-be6b-3ff4d7cb8782/image/3af290d77dd48789f45dcd5a93483cd1.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "CrowdScience (BBC)",
       "feed": "https://podcasts.files.bbci.co.uk/p04d42rc.rss",
       "lang": "en",
       "badge": "EN • Global",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://ichef.bbci.co.uk/images/ic/3000x3000/p0p7qtn7.jpg"
     },
     {
       "title": "Quanta Science Podcast",
       "feed": "https://www.quantamagazine.org/feed/podcast/",
       "lang": "en",
       "badge": "EN • Physics",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://www.quantamagazine.org/wp-content/uploads/2025/05/TQP-Cover-scaled.jpg"
     },
     {
       "title": "Climate One",
       "feed": "https://feeds.megaphone.fm/CCC9544803627",
       "lang": "en",
       "badge": "EN • Climate",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/e2400f68-6022-11eb-8467-4b03ba1c3f23/image/4b5f05eb17b43a5878b6e7d57718a021.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Volts (Clean Energy)",
       "feed": "https://api.substack.com/feed/podcast/193024.rss",
       "lang": "en",
       "badge": "EN • Energy",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://substackcdn.com/feed/podcast/193024/9759d6c6bdb48d0b6d52469456f303bf.jpg"
     },
     {
       "title": "Outrage + Optimism",
       "feed": "https://feeds.acast.com/public/shows/outrage-optimism",
       "lang": "en",
       "badge": "EN • Climate",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://assets.pippa.io/shows/6781112bec40818e0b501b6a/1736877203978-2bd90694-6bee-4d3e-8909-2db83f3951a1.jpeg"
     },
     {
       "title": "ZEIT WISSEN: Woher weißt du das?",
       "feed": "https://feeds.simplecast.com/NM3_bR51",
       "lang": "de",
       "badge": "DE • Wissen",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://image.simplecastcdn.com/images/a285da86-7be8-4859-bbb0-60bbf28425fb/aa3facde-47dc-4217-a21f-630128f8daaa/3000x3000/woher-weisst-du-das.jpg?aid=rss_feed"
     },
     {
       "title": "Forschung aktuell (DLF)",
       "feed": "https://www.deutschlandfunk.de/forschung-aktuell-102.xml",
       "lang": "de",
       "badge": "DE • Wissen",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://bilder.deutschlandfunk.de/91/e0/1a/6b/91e01a6b-19e8-4dd2-8e7f-00ae5e806205/hintergrund-wissen-und-bildung-cover-100-1920x1920.jpg"
     },
     {
       "title": "ARD Klima-Update",
       "feed": "https://www.ndr.de/nachrichten/info/podcast4696.xml",
       "lang": "de",
       "badge": "DE • Klima",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://images.ndr.de/image/3c1c4b92-0d1b-49f7-9238-1cd8bf4c2476/AAABmdLJaMU/AAABnSStX0g/1x1-big/klimaupdate-108.jpg?width=3000"
     },
     {
       "title": "Terra X Podcast (ZDF)",
       "feed": "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/feed.rss",
       "lang": "de",
       "badge": "DE • Natur",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://cdn.julephosting.de/podcasts/1350-terra-x-der-podcast/1350_cover.jpg?v=2"
     },
     {
       "title": "radiowissen (Bayern 2)",
       "feed": "https://feeds.br.de/radiowissen/feed.xml",
       "lang": "de",
       "badge": "DE • Wissen",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://img.br.de/d929eac0-bfca-4039-b6c5-4f4cba5137f0.jpeg?fm=jpg"
     },
     {
       "title": "The Energy Gang",
       "feed": "https://rss.art19.com/the-energy-gang",
       "lang": "en",
       "badge": "EN • Energy",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://content.production.cdn.art19.com/images/eb/77/cd/8a/eb77cd8a-67ce-411b-bf0e-c526711bc1aa/3c13de2a603359e3c72edb66785394ca3cd8d31691034f741cce62e4014c8c528ce94e6791256bba4882574c2084270cc5b6d84e7d332025e5434515d4927872.jpeg"
     },
     {
       "title": "Synapsen (NDR Info)",
       "feed": "https://www.ndr.de/nachrichten/info/podcast2994.xml",
       "lang": "de",
       "badge": "DE • Forschung",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://images.ndr.de/image/cd3941da-5f31-42c9-b3be-41c979d05093/AAABnWI8wmc/AAABnSStX0g/1x1-big/ardsounds-sendereihe-204.jpg?width=3000"
     },
     {
       "title": "Spektrum der Wissenschaft",
-      "feed": "https://www.spektrum.de/blatt/d_sdwv_podcast_rss&id=851833",
+      "feed": "https://feedpress.me/detektorfm_spektrum-der-wissenschaft",
       "lang": "de",
       "badge": "DE • Natur",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://detektor.fm/wp-content/uploads/2026/07/show-cover-spektrum-podcast2400px.jpg"
     },
     {
       "title": "Quarks Science-Cops (WDR)",
       "feed": "https://www1.wdr.de/mediathek/audio/quarks-science-cops/science-cops-100.podcast",
       "lang": "de",
       "badge": "DE • Fakten",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://www1.wdr.de/mediathek/audio/sendereihen-bilder/quarks-science-cops-3-100~_v-Podcast.jpg"
     },
     {
       "title": "Gradmesser (Tagesspiegel)",
       "feed": "https://dergradmesser.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Klima",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://images.podigee-cdn.net/0x,sDRVJCd2nhVgj9PobfsUHltAzn6ViYii0gsScwmoo4tM=/https://main.podigee-cdn.net/uploads/u1661/c8046676-9c60-4bdc-a51f-4c6e83103518.jpg"
     },
     {
       "title": "Das Klima (IPCC)",
       "feed": "https://dasklima.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Klima",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://images.podigee-cdn.net/0x,svQPWVGK4aUnCTxqWo_9jvFvG_90T5JKwH_PjVBTxAmc=/https://main.podigee-cdn.net/uploads/u4340/bccdea76-e35e-469b-abec-9f516227d822.jpg"
     },
     {
       "title": "Sternengeschichten",
       "feed": "https://sternengeschichten.podigee.io/feed/mp3",
       "lang": "de",
       "badge": "DE • Raumfahrt",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://images.podigee-cdn.net/0x,sdKDv5JgzCYubAQQ6apzLmR-MwPu8fBF-yF8RakvH-z4=/https://main.podigee-cdn.net/uploads/u4340/da452cf3-4bcc-4d33-a399-714e1497d3bb.jpg"
     },
     {
       "title": "Chaleur Humaine (Le Monde)",
       "feed": "https://feeds.acast.com/public/shows/68db9a016d92c33f9c2eff83",
       "lang": "fr",
       "badge": "FR • Climat",
-      "topic": "climate"
+      "topic": "climate",
+      "artwork": "https://assets.pippa.io/shows/68db9a016d92c33f9c2eff83/show-cover.jpg"
     },
     {
       "title": "Quarks Daily (WDR)",
       "feed": "https://www1.wdr.de/mediathek/audio/daily-quarks/daily-quarks-podcast-104.podcast",
       "lang": "de",
       "badge": "DE • Wissen",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://www1.wdr.de/mediathek/audio/sendereihen-bilder/quarks-daily-podcast-cover-102~_v-Podcast.jpg"
     },
     {
       "title": "La Terre au carré (France Inter)",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10078.xml",
       "lang": "fr",
       "badge": "FR • Écologie",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2022/06/a7fc766f-3e49-45a0-a41f-5512d5c0f8c1/1400x1400_les-pieds-sur-terre.jpg?1796684474705"
     },
     {
       "title": "Sixième Science (20 Minutes)",
       "feed": "https://feeds.acast.com/public/shows/sixieme-science",
       "lang": "fr",
       "badge": "FR • Sciences",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://assets.pippa.io/shows/611d237d06c05e1d9ef406ca/1738664112974-ef0a2a76-99b9-4a08-8b28-f45ee7433eaa.jpeg"
     },
     {
       "title": "La Science, CQFD (France Culture)",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_10076.xml",
       "lang": "fr",
       "badge": "FR • Sciences",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2026/03/d8dd4d3d-0d36-4b42-acf1-e99d7b29be8e/1400x1400_sc_sc-sc-le-cours-de-l-histoire.jpg?1796679675532"
     },
     {
       "title": "Baleine sous gravillon",
       "feed": "https://feed.ausha.co/BNxwOTwv2gLX",
       "lang": "fr",
       "badge": "FR • Vivant",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://image.ausha.co/CQMRa8hZ950ZAamQlgLxjsA38VuxGAXyvYCZXFXK_1400x1400.jpeg?t=1676299768"
     },
     {
       "title": "A Hombros de Gigantes (RNE)",
       "feed": "https://api.rtve.es/api/programas/1873/audios.rss",
       "lang": "es",
       "badge": "ES • Divulgación",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://img.rtve.es/imagenes/a-hombros-de-gigantes/01756714534585.jpg"
     },
     {
       "title": "Catástrofe Ultravioleta",
       "feed": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/podcast.rss",
       "lang": "es",
       "badge": "ES • Ciencia",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/image.jpg?t=1748949596&size=Large"
     },
     {
       "title": "Sur les épaules de Darwin",
       "feed": "https://radiofrance-podcast.net/podcast09/rss_11553.xml",
       "lang": "fr",
       "badge": "FR • Évolution",
-      "topic": "nature"
+      "topic": "nature",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2022/01/04f722eb-ed54-439f-9be6-532ecad002c9/1400x1400_radio-france-avatar.jpg"
     },
     {
       "title": "Aparici en Órbita",
       "feed": "https://feeds.ivoox.com/feed_fg_f1646895_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Cosmos",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://static-1.ivoox.com/canales/4/5/7/8/6631545668754_XXL.jpg"
     },
     {
       "title": "Coffee Break: Señal y Ruido",
       "feed": "https://feeds.ivoox.com/feed_fg_f1172991_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Cosmos",
-      "topic": "space"
+      "topic": "space",
+      "artwork": "https://static-1.ivoox.com/img/web/comunidad-r25.jpg"
     },
     {
       "title": "Materia Oscura",
       "feed": "https://feeds.ivoox.com/feed_fg_f1772652_filtro_1.xml",
       "lang": "es",
       "badge": "ES • Ciencia",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/498141/498141-1603034886257-9dbcc2b05fe48.jpg"
     },
     {
       "title": "Ci vuole una scienza (Il Post)",
       "feed": "https://feeds.megaphone.fm/IPS8073667277",
       "lang": "it",
       "badge": "IT • Scienza",
-      "topic": "science"
+      "topic": "science",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3d1627b4-3088-11ee-8a8a-6fec5534ce4f/image/7c16bbf827890b5ef521b1d6483bb4cf.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
-      "title": "Vetenskapsradion Klotet (SR)",
-      "feed": "https://api.sr.se/api/rss/pod/3966",
+      "title": "Vetenskapsradion (SR)",
+      "feed": "https://api.sr.se/api/rss/pod/itunes/4017",
       "lang": "sv",
-      "badge": "SV • Miljö & Klimat",
-      "topic": "climate"
+      "badge": "SV • Vetenskap",
+      "topic": "science",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e726-0a30-7ce3-9271-5c9c54e7f416.jpg?preset=api-itunes-presentation-image"
     }
   ],
-  "totalShows": 50
+  "totalShows": 49
 }

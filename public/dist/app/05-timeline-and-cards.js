@@ -247,7 +247,7 @@ function toggleMarkPlayed(ep) {
   }
   renderContinueShelf();
 
-  const cards = document.querySelectorAll(`.episode-card[data-guid="${ep.guid}"]`);
+  const cards = document.querySelectorAll(`.episode-card[data-guid="${CSS.escape(ep.guid)}"]`);
   cards.forEach(card => {
     card.classList.toggle('is-played', !isCompleted);
     const checkBtn = card.querySelector('.btn-mark-played');
@@ -255,6 +255,13 @@ function toggleMarkPlayed(ep) {
       checkBtn.classList.toggle('is-completed', !isCompleted);
       checkBtn.innerHTML = !isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK;
       checkBtn.title = !isCompleted ? 'Mark as Unplayed' : 'Mark as Played';
+    }
+    const mobileMarkBtn = card.querySelector('.ep-more-item--mobile-only[data-proxy=".btn-mark-played"]');
+    if (mobileMarkBtn) {
+      const mIcon = mobileMarkBtn.querySelector('.ep-more-item-icon');
+      const mLabel = mobileMarkBtn.querySelector('.ep-more-item-label');
+      if (mIcon) mIcon.innerHTML = !isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK;
+      if (mLabel) mLabel.textContent = !isCompleted ? 'Mark as Unplayed' : 'Mark as Played';
     }
   });
 
@@ -274,60 +281,128 @@ function toggleMarkPlayed(ep) {
 function formatShowNotesHtml(rawInput) {
   if (!rawInput) return '<p>No show notes available for this episode.</p>';
 
-  let processed = rawInput;
-  const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(processed);
+  const ALLOWED_TAGS = new Set([
+    'P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL',
+    'A', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'CODE',
+    'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'IMG', 'SPAN', 'DIV',
+    'SUB', 'SUP', 'SMALL', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD',
+    'FIGURE', 'FIGCAPTION'
+  ]);
+  const DROP_CONTENT_TAGS = new Set([
+    'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT',
+    'BUTTON', 'APPLET', 'META', 'LINK', 'BASE', 'SVG', 'MATH', 'TEMPLATE',
+    'TEXTAREA', 'SELECT', 'OPTION'
+  ]);
+  const ALLOWED_ATTRS = {
+    A: new Set(['href', 'title', 'target', 'rel']),
+    IMG: new Set(['src', 'alt', 'title', 'width', 'height', 'loading'])
+  };
+
+  let htmlString = rawInput;
+  const hasHtmlTags = /<\/?[a-z][\s\S]*>/i.test(htmlString);
 
   if (!hasHtmlTags) {
-    processed = escapeHtml(processed);
-    processed = processed.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-    processed = processed.split(/\r?\n\r?\n/).map(p => `<p>${p.replace(/\r?\n/g, '<br>')}</p>`).join('');
-  } else {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(`<div>${processed}</div>`, 'text/html');
-    const container = doc.body.firstElementChild || doc.body;
+    htmlString = escapeHtml(htmlString);
+    htmlString = htmlString.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    htmlString = htmlString.split(/\r?\n\r?\n/).map(p => `<p>${p.replace(/\r?\n/g, '<br>')}</p>`).join('');
+  }
 
-    const dangerous = container.querySelectorAll('script, style, iframe, object, embed, form, input, button, applet, meta, link');
-    dangerous.forEach(el => el.remove());
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(`<div>${htmlString}</div>`, 'text/html');
+  const container = doc.body.firstElementChild || doc.body;
 
-    // Scrub all inline event handlers (onerror, onload, onclick, etc.) and dangerous URI schemes
-    container.querySelectorAll('*').forEach(el => {
+  if (hasHtmlTags) {
+    const allNodes = Array.from(container.querySelectorAll('*'));
+    for (let i = allNodes.length - 1; i >= 0; i--) {
+      const el = allNodes[i];
+      const tag = el.tagName.toUpperCase();
+      if (DROP_CONTENT_TAGS.has(tag)) {
+        el.remove();
+        continue;
+      }
+      if (!ALLOWED_TAGS.has(tag)) {
+        const frag = doc.createDocumentFragment();
+        while (el.firstChild) frag.appendChild(el.firstChild);
+        el.replaceWith(frag);
+        continue;
+      }
+      const allowedForTag = ALLOWED_ATTRS[tag];
       for (const attr of Array.from(el.attributes)) {
-        if (attr.name.toLowerCase().startsWith('on')) {
+        const nameLower = attr.name.toLowerCase();
+        if (nameLower === 'title') continue;
+        if (!allowedForTag || !allowedForTag.has(nameLower)) {
           el.removeAttribute(attr.name);
         }
       }
-      if (el.hasAttribute('href')) {
-        const href = (el.getAttribute('href') || '').trim();
-        if (/^(?:javascript|vbscript|data):/i.test(href)) {
+      if (tag === 'A') {
+        const safeHref = sanitizeExternalUrl(el.getAttribute('href'));
+        if (safeHref) {
+          el.setAttribute('href', safeHref);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        } else {
           el.removeAttribute('href');
+          el.removeAttribute('target');
+          el.removeAttribute('rel');
+        }
+      } else if (tag === 'IMG') {
+        const safeSrc = sanitizeExternalUrl(el.getAttribute('src'));
+        if (safeSrc) {
+          el.setAttribute('src', safeSrc);
+        } else {
+          el.remove();
         }
       }
-      if (el.hasAttribute('src')) {
-        const src = (el.getAttribute('src') || '').trim();
-        if (/^(?:javascript|vbscript):/i.test(src)) {
-          el.removeAttribute('src');
-        }
-      }
-    });
-
-    const links = container.querySelectorAll('a');
-    links.forEach(a => {
-      a.setAttribute('target', '_blank');
-      a.setAttribute('rel', 'noopener noreferrer');
-    });
-
-    processed = container.innerHTML;
+    }
   }
 
-  processed = processed.replace(/\b(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)\b/g, (match, h, m, s) => {
-    const hours = h ? parseInt(h, 10) : 0;
-    const mins = parseInt(m, 10);
-    const secs = parseInt(s, 10);
-    const totalSec = (hours * 3600) + (mins * 60) + secs;
-    return `<button type="button" class="note-timestamp" data-seconds="${totalSec}">${match}</button>`;
-  });
+  const walker = doc.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let currentNode;
+  while ((currentNode = walker.nextNode())) {
+    if (!currentNode.nodeValue || !/\b(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)\b/.test(currentNode.nodeValue)) continue;
+    let ancestor = currentNode.parentElement;
+    let skip = false;
+    while (ancestor && ancestor !== container) {
+      if (ancestor.tagName === 'A' || ancestor.tagName === 'BUTTON') {
+        skip = true;
+        break;
+      }
+      ancestor = ancestor.parentElement;
+    }
+    if (!skip) textNodes.push(currentNode);
+  }
 
-  return processed;
+  const timeRegex = /\b(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)\b/g;
+  for (const textNode of textNodes) {
+    const val = textNode.nodeValue;
+    const frag = doc.createDocumentFragment();
+    let lastIndex = 0;
+    timeRegex.lastIndex = 0;
+    let match;
+    while ((match = timeRegex.exec(val)) !== null) {
+      if (match.index > lastIndex) {
+        frag.appendChild(doc.createTextNode(val.slice(lastIndex, match.index)));
+      }
+      const hours = match[1] ? parseInt(match[1], 10) : 0;
+      const mins = parseInt(match[2], 10);
+      const secs = parseInt(match[3], 10);
+      const totalSec = (hours * 3600) + (mins * 60) + secs;
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'note-timestamp';
+      btn.setAttribute('data-seconds', String(totalSec));
+      btn.textContent = match[0];
+      frag.appendChild(btn);
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < val.length) {
+      frag.appendChild(doc.createTextNode(val.slice(lastIndex)));
+    }
+    textNode.replaceWith(frag);
+  }
+
+  return container.innerHTML;
 }
 
 function seekToExactTime(seconds) {
@@ -404,14 +479,7 @@ function _renderInlineAnalysisSection(container) {
       `;
     }
   } else {
-    // Features are disabled — show a friendly nudge
-    const isTransOn = state.experimentalSettings.enableTranscript !== false;
-    innerHtml += `
-      <div class="notes-enable-hint">
-        <strong>${typeof t === 'function' ? t('notes.analysis_inactive') : 'Audio Analysis not active'}</strong><br>
-        <button type="button" class="inline-link" id="inline-goto-settings">${typeof t === 'function' ? t('notes.enable_analysis') : `Enable Audio Classifier or ${isTransOn ? 'Live Transcript' : 'Interactive Transcripts'} in Experimental Settings →`}</button>
-      </div>
-    `;
+    return;
   }
 
   section.innerHTML = innerHtml;
@@ -424,7 +492,7 @@ function _renderInlineAnalysisSection(container) {
       const sec = parseFloat(btn.dataset.seconds);
       if (!isNaN(sec)) {
         seekToExactTime(sec);
-        if (state.playbackStatus !== 'playing') resumeCurrentEngine();
+        if (state.playbackStatus !== 'playing') playCurrentEngine();
       }
     });
   });
@@ -445,6 +513,21 @@ function _renderInlineAnalysisSection(container) {
       if (settingsTab) settingsTab.click();
     });
   }
+}
+
+function updateShowNotesTabsVisibility(ep) {
+  const tabsWrap = document.getElementById('show-notes-tabs');
+  if (!tabsWrap) return;
+  const hasChapters = Boolean(elements.tabBtnChapters && !elements.tabBtnChapters.classList.contains('hidden'));
+  const hasTranscript = Boolean(
+    state.experimentalSettings.enableTranscript !== false &&
+    ep &&
+    (ep.transcriptUrl || (state.currentEpisode && state.currentEpisode.guid === ep.guid && state.episodeTimeline && Array.isArray(state.episodeTimeline.cues) && state.episodeTimeline.cues.length > 0))
+  );
+  if (elements.tabBtnTranscript) {
+    elements.tabBtnTranscript.style.display = hasTranscript ? '' : 'none';
+  }
+  tabsWrap.classList.toggle('hidden', !hasChapters && !hasTranscript);
 }
 
 function switchShowNotesTab(tab = 'notes') {
@@ -590,7 +673,7 @@ function renderTranscriptView(filterText = '') {
         const sec = parseFloat(btn.dataset.seconds);
         if (!isNaN(sec)) {
           seekToExactTime(sec);
-          if (state.playbackStatus !== 'playing') resumeCurrentEngine();
+          if (state.playbackStatus !== 'playing') playCurrentEngine();
         }
       });
     });
@@ -664,8 +747,12 @@ function renderTranscriptView(filterText = '') {
   const btnClearLyrics = cuesList.querySelector('#btn-clear-lyrics');
   if (btnClearLyrics && ep) {
     btnClearLyrics.addEventListener('click', () => {
-      const cacheKey = 'anypod_timeline_v4_' + ep.guid;
+      const cachePrefix = (typeof window !== 'undefined' && window.TIMELINE_CACHE_PREFIX) || 'anypod_timeline_v6_';
+      const cacheKey = cachePrefix + ep.guid;
       try { storage.removeItem(cacheKey); } catch (_) {}
+      if (typeof idbStore !== 'undefined' && idbStore && typeof idbStore.delete === 'function') {
+        idbStore.delete(cacheKey).catch(() => {});
+      }
       state.episodeTimeline.cues = [];
       state.episodeTimeline.transcriptSource = '';
       renderWaveformChart();
@@ -680,7 +767,7 @@ function renderTranscriptView(filterText = '') {
       const sec = parseFloat(btn.dataset.seconds);
       if (!isNaN(sec)) {
         seekToExactTime(sec);
-        if (state.playbackStatus !== 'playing') resumeCurrentEngine();
+        if (state.playbackStatus !== 'playing') playCurrentEngine();
       }
     });
   });
@@ -712,9 +799,17 @@ function openShowNotes(targetEp, defaultTab = 'notes') {
     elements.showNotesPodcastTitle.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      closeShowNotes();
+      state.activeNotesEpisode = null;
+      if (elements.showNotesModal) elements.showNotesModal.classList.add('hidden');
       if (ep.feedUrl) {
-        openFeedDetail(ep.feedUrl);
+        if (window.history.state && window.history.state.modal === 'showNotes') {
+          window.history.replaceState({ tab: null, feedUrl: ep.feedUrl }, '', '#feed=' + encodeURIComponent(ep.feedUrl));
+          openFeedDetail(ep.feedUrl, false);
+        } else {
+          openFeedDetail(ep.feedUrl);
+        }
+      } else if (window.history.state && window.history.state.modal === 'showNotes') {
+        window.history.back();
       }
     };
   }
@@ -788,7 +883,7 @@ function openShowNotes(targetEp, defaultTab = 'notes') {
         if (isNaN(sec)) return;
         if (state.currentEpisode && state.currentEpisode.guid === ep.guid) {
           seekToExactTime(sec);
-          if (state.playbackStatus !== 'playing') resumeCurrentEngine();
+          if (state.playbackStatus !== 'playing') playCurrentEngine();
         } else {
           playEpisode(ep);
           setTimeout(() => seekToExactTime(sec), 300);
@@ -810,7 +905,7 @@ function openShowNotes(targetEp, defaultTab = 'notes') {
         .then(data => {
           if (data && data.content && data.content.length > (ep.description || '').length) {
             ep.content = data.content;
-            if (state.activeShowNotesEpisode && state.activeShowNotesEpisode.guid === ep.guid) {
+            if (state.activeNotesEpisode && state.activeNotesEpisode.guid === ep.guid) {
               renderNotesHtmlIntoModal(ep.content);
               loadEpisodeChapters(ep);
             }
@@ -832,7 +927,117 @@ function openShowNotes(targetEp, defaultTab = 'notes') {
     };
   }
 
+  const notesSpeedBtn = document.getElementById('btn-notes-speed');
+  if (notesSpeedBtn) {
+    notesSpeedBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof cyclePlaybackSpeed === 'function') {
+        cyclePlaybackSpeed();
+      } else {
+        const speeds = [1.0, 1.25, 1.5, 1.75, 2.0, 0.8];
+        let idx = speeds.indexOf(state.playbackSpeed) + 1;
+        if (idx >= speeds.length) idx = 0;
+        state.playbackSpeed = speeds[idx];
+        storage.setItem('anypod_default_speed', String(state.playbackSpeed));
+        if (elements.audio) elements.audio.playbackRate = state.playbackSpeed;
+      }
+      syncShowNotesPlayButton(ep);
+    };
+  }
+
+  const notesSkipBack = document.getElementById('btn-notes-skip-back');
+  if (notesSkipBack) {
+    notesSkipBack.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const skipSec = state.skipIntervalSeconds || 15;
+      const isCurrent = state.currentEpisode && state.currentEpisode.guid === ep.guid;
+      if (isCurrent && state.activeEngine === 'audio' && elements.audio) {
+        elements.audio.currentTime = Math.max(0, (elements.audio.currentTime || 0) - skipSec);
+      } else {
+        const saved = state.playbackPositions[ep.guid];
+        const nextPos = Math.max(0, (saved ? saved.position : 0) - skipSec);
+        state.playbackPositions[ep.guid] = { ...(saved || {}), position: nextPos, updatedAt: Date.now() };
+      }
+      syncShowNotesPlayButton(ep);
+    };
+  }
+
+  const notesSkipFwd = document.getElementById('btn-notes-skip-fwd');
+  if (notesSkipFwd) {
+    notesSkipFwd.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const skipSec = state.skipIntervalSeconds || 15;
+      const isCurrent = state.currentEpisode && state.currentEpisode.guid === ep.guid;
+      if (isCurrent && state.activeEngine === 'audio' && elements.audio) {
+        const dur = elements.audio.duration || Infinity;
+        elements.audio.currentTime = Math.min(dur, (elements.audio.currentTime || 0) + skipSec);
+      } else {
+        const saved = state.playbackPositions[ep.guid];
+        const nextPos = (saved ? saved.position : 0) + skipSec;
+        state.playbackPositions[ep.guid] = { ...(saved || {}), position: nextPos, updatedAt: Date.now() };
+      }
+      syncShowNotesPlayButton(ep);
+    };
+  }
+
+  const notesQueueBtn = document.getElementById('btn-notes-queue');
+  if (notesQueueBtn) {
+    notesQueueBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof isEpisodeQueued === 'function' && isEpisodeQueued(ep.guid)) {
+        if (typeof removeFromQueue === 'function') removeFromQueue(ep.guid);
+      } else if (typeof addToQueue === 'function') {
+        addToQueue(ep);
+      }
+      syncShowNotesPlayButton(ep);
+    };
+  }
+
+  const notesPlayedBtn = document.getElementById('btn-notes-mark-played');
+  if (notesPlayedBtn) {
+    notesPlayedBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof toggleEpisodePlayed === 'function') {
+        toggleEpisodePlayed(ep);
+      }
+      syncShowNotesPlayButton(ep);
+    };
+  }
+
+  const scrubberTrack = document.getElementById('notes-scrubber-track');
+  if (scrubberTrack) {
+    scrubberTrack.onclick = (e) => {
+      e.stopPropagation();
+      const rect = scrubberTrack.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const isCurrent = state.currentEpisode && state.currentEpisode.guid === ep.guid;
+      let dur = 0;
+      if (isCurrent && state.activeEngine === 'audio' && elements.audio && Number.isFinite(elements.audio.duration)) {
+        dur = elements.audio.duration;
+      } else if (ep.duration && typeof parseDurationSeconds === 'function') {
+        dur = parseDurationSeconds(ep.duration) || 0;
+      }
+      if (dur > 0) {
+        const targetSec = ratio * dur;
+        if (isCurrent && state.activeEngine === 'audio' && elements.audio) {
+          elements.audio.currentTime = targetSec;
+        } else {
+          state.playbackPositions[ep.guid] = { position: targetSec, completed: false, updatedAt: Date.now() };
+          toggleEpisodePlayback(ep);
+        }
+        syncShowNotesPlayButton(ep);
+      }
+    };
+  }
+
   loadEpisodeChapters(ep);
+  updateShowNotesTabsVisibility(ep);
   switchShowNotesTab(defaultTab);
   elements.showNotesModal.classList.remove('hidden');
   window.history.pushState({ modal: 'showNotes' }, '', window.location.hash);
@@ -991,11 +1196,24 @@ function parseId3v2Chapters(buffer) {
   return chapters;
 }
 
+let _chaptersLoadRequestId = 0;
+
 async function loadEpisodeChapters(episode) {
   if (!episode) return;
-  state.episodeChapters = [];
-  state.currentChapter = null;
-  if (elements.playerChapterBar) elements.playerChapterBar.classList.add('hidden');
+  const reqId = ++_chaptersLoadRequestId;
+  const isStillRelevant = () => {
+    if (reqId !== _chaptersLoadRequestId) return false;
+    const isPlayingMatch = Boolean(state.currentEpisode && state.currentEpisode.guid === episode.guid);
+    const isNotesMatch = Boolean(state.activeNotesEpisode && state.activeNotesEpisode.guid === episode.guid);
+    return isPlayingMatch || isNotesMatch;
+  };
+
+  const isInitialPlayingEp = Boolean(state.currentEpisode && state.currentEpisode.guid === episode.guid);
+  if (isInitialPlayingEp) {
+    state.episodeChapters = [];
+    state.currentChapter = null;
+    if (elements.playerChapterBar) elements.playerChapterBar.classList.add('hidden');
+  }
 
   let chapters = [];
   let source = '';
@@ -1017,11 +1235,14 @@ async function loadEpisodeChapters(episode) {
           const directRes = await fetch(episode.chaptersUrl, {
             signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(6000) : undefined
           });
+          if (!isStillRelevant()) return;
           if (directRes.ok) {
             json = await directRes.json();
+            if (!isStillRelevant()) return;
           }
-        } catch (_) {
-          if (chapHost && typeof rememberNoCorsHost === 'function') rememberNoCorsHost(chapHost);
+        } catch (err) {
+          if (!isStillRelevant()) return;
+          if (chapHost && typeof rememberNoCorsHost === 'function') rememberNoCorsHost(chapHost, err);
         }
       }
 
@@ -1029,8 +1250,10 @@ async function loadEpisodeChapters(episode) {
       if (!json) {
         const proxyUrl = `/api/chapters-proxy?url=${encodeURIComponent(episode.chaptersUrl)}`;
         const res = await fetch(proxyUrl);
+        if (!isStillRelevant()) return;
         if (res.ok) {
           json = await res.json();
+          if (!isStillRelevant()) return;
         }
       }
 
@@ -1055,8 +1278,11 @@ async function loadEpisodeChapters(episode) {
     }
   }
 
+  if (!isStillRelevant()) return;
+
   // 2. TIER 2: ID3v2 Embedded Binary Chapters (Stream probe first 64 KB via Range: bytes=0-65535)
-  if (!chapters.length && episode.audioUrl && !episode.isYouTube && !episode.audioUrl.includes('youtube.com') && !episode.audioUrl.includes('youtu.be')) {
+  // Skip while tab is hidden so background auto-advances never trigger extra Cloudflare Worker probes.
+  if (!chapters.length && !document.hidden && episode.audioUrl && !episode.isYouTube && !episode.audioUrl.includes('youtube.com') && !episode.audioUrl.includes('youtu.be')) {
     try {
       let arrayBuf = null;
       // 2a. Direct stream range probe
@@ -1065,10 +1291,14 @@ async function loadEpisodeChapters(episode) {
           headers: { 'Range': 'bytes=0-65535' },
           signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(4000) : undefined
         });
+        if (!isStillRelevant()) return;
         if (directProbe.ok || directProbe.status === 206) {
           arrayBuf = await directProbe.arrayBuffer();
+          if (!isStillRelevant()) return;
         }
-      } catch (_) {}
+      } catch (_) {
+        if (!isStillRelevant()) return;
+      }
 
       // 2b. Proxy fallback if direct fetch fails or is blocked by CORS
       if (!arrayBuf) {
@@ -1077,8 +1307,10 @@ async function loadEpisodeChapters(episode) {
           headers: { 'Range': 'bytes=0-65535' },
           signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(5000) : undefined
         });
+        if (!isStillRelevant()) return;
         if (proxyProbe.ok || proxyProbe.status === 206) {
           arrayBuf = await proxyProbe.arrayBuffer();
+          if (!isStillRelevant()) return;
         }
       }
 
@@ -1093,6 +1325,8 @@ async function loadEpisodeChapters(episode) {
       console.warn('[Chapters] ID3v2 stream probe skipped or failed:', err);
     }
   }
+
+  if (!isStillRelevant()) return;
 
   // 3. TIER 3: Fallback to Show Notes Regex Timestamps
   if (!chapters.length) {
@@ -1123,26 +1357,36 @@ async function loadEpisodeChapters(episode) {
     }
   }
 
-  state.episodeChapters = chapters;
+  const isCurrentPlayingEp = Boolean(state.currentEpisode && state.currentEpisode.guid === episode.guid);
+  const isOpenNotesEp = Boolean(state.activeNotesEpisode && state.activeNotesEpisode.guid === episode.guid);
+
+  if (isCurrentPlayingEp) {
+    state.episodeChapters = chapters;
+  }
 
   // 4. Update UI
-  updateChaptersTabBadge(source);
-  renderChaptersTab();
-  renderChapterTicksOnWaveform();
+  if (isOpenNotesEp || isCurrentPlayingEp) {
+    updateChaptersTabBadge(source, chapters);
+    renderChaptersTab(chapters);
+  }
 
-  // 5. Assert current chapter
-  const curTime = (state.activeEngine === 'audio' && elements.audio) ? (elements.audio.currentTime || 0) : 0;
-  updateActiveChapter(curTime);
+  if (isCurrentPlayingEp) {
+    renderChapterTicksOnWaveform();
+    // 5. Assert current chapter
+    const curTime = (state.activeEngine === 'audio' && elements.audio) ? (elements.audio.currentTime || 0) : 0;
+    updateActiveChapter(curTime);
+  }
 }
 
-function updateChaptersTabBadge(source = '') {
-  const hasChapters = state.episodeChapters.length > 0;
+function updateChaptersTabBadge(source = '', chapters = state.episodeChapters) {
+  const hasChapters = chapters.length > 0;
   if (elements.tabBtnChapters) {
     elements.tabBtnChapters.classList.toggle('hidden', !hasChapters);
   }
+  updateShowNotesTabsVisibility(state.activeNotesEpisode);
   if (elements.chaptersSourcePill) {
     if (hasChapters) {
-      elements.chaptersSourcePill.textContent = `${state.episodeChapters.length}`;
+      elements.chaptersSourcePill.textContent = `${chapters.length}`;
       elements.chaptersSourcePill.classList.remove('hidden');
       elements.chaptersSourcePill.title = source ? `Source: ${source}` : '';
     } else {
@@ -1153,16 +1397,14 @@ function updateChaptersTabBadge(source = '') {
     elements.chaptersSourceLabel.textContent = source === 'Podcasting 2.0' ? 'Podcasting 2.0 Chapters' : 'Show Notes Timestamps';
   }
   if (elements.chaptersCountText) {
-    elements.chaptersCountText.textContent = hasChapters ? `${state.episodeChapters.length} chapters` : '';
+    elements.chaptersCountText.textContent = hasChapters ? `${chapters.length} chapters` : '';
   }
 }
 
-function renderChaptersTab() {
+function renderChaptersTab(chapters = state.episodeChapters || []) {
   const listEl = elements.chaptersList;
   if (!listEl) return;
   listEl.innerHTML = '';
-
-  const chapters = state.episodeChapters || [];
   if (!chapters.length) {
     listEl.innerHTML = '<div style="padding:1.5rem; text-align:center; color:var(--text-muted); font-size:0.85rem;">No chapters available for this episode.</div>';
     return;
@@ -1211,7 +1453,7 @@ function renderChaptersTab() {
 
     row.addEventListener('click', () => {
       seekToExactTime(ch.startTime);
-      if (state.playbackStatus !== 'playing') resumeCurrentEngine();
+      if (state.playbackStatus !== 'playing') playCurrentEngine();
     });
 
     listEl.appendChild(row);
@@ -1426,12 +1668,18 @@ function closeAllCardMoreMenus(exceptDropdown = null) {
     const btn = menu.parentElement?.querySelector('.btn-more-ep');
     if (btn) btn.setAttribute('aria-expanded', 'false');
   });
+  const feedDropdown = document.getElementById('feed-more-dropdown');
+  if (feedDropdown && feedDropdown !== exceptDropdown && !feedDropdown.classList.contains('hidden')) {
+    feedDropdown.classList.add('hidden');
+    const feedMoreBtn = document.getElementById('btn-feed-more');
+    if (feedMoreBtn) feedMoreBtn.setAttribute('aria-expanded', 'false');
+  }
 }
 
 if (typeof document !== 'undefined' && !window._cardMoreMenusWired) {
   window._cardMoreMenusWired = true;
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.ep-more-menu-wrap')) {
+    if (!e.target.closest('.ep-more-menu-wrap') && !e.target.closest('.feed-more-menu-wrap')) {
       closeAllCardMoreMenus();
     }
   });
@@ -1454,8 +1702,9 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   const curPos = isCurrentlyActive ? ((state.activeEngine === 'audio' ? elements.audio.currentTime : (state.ytPlayer && state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0)) || (savedPos ? savedPos.position : 0)) : (savedPos ? savedPos.position : 0);
   const resumeTimeStr = hasProgress ? (typeof t === 'function' ? t('ui.resumes_at', { time: formatTime(curPos) }) : `resumes at ${formatTime(curPos)}`) : '';
 
+  const showProgressTrack = (context && context.type === 'continue') ? (isCurrentlyActive && !isCompleted) : hasProgress;
   let progressTrackHtml = '';
-  if (hasProgress) {
+  if (showProgressTrack) {
     let durSec = 0;
     if (isCurrentlyActive) {
       if (state.activeEngine === 'audio' && elements.audio.duration && !isNaN(elements.audio.duration) && isFinite(elements.audio.duration)) {
@@ -1806,8 +2055,9 @@ function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
     }
   }
 
+  const showProgressTrack = (context && context.type === 'continue') ? (isCurrentlyActive && !isCompleted) : hasProgress;
   let progressTrack = card.querySelector('.ep-progress-track');
-  if (hasProgress) {
+  if (showProgressTrack) {
     let durSec = 0;
     if (isCurrentlyActive) {
       if (state.activeEngine === 'audio' && elements.audio.duration && !isNaN(elements.audio.duration) && isFinite(elements.audio.duration)) {
@@ -1854,12 +2104,26 @@ function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
     queueBtn.title = isQueued ? 'Remove from Up Next' : 'Add to Up Next';
     queueBtn.innerHTML = isQueued ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE;
   }
+  const mobileQueueBtn = card.querySelector('.ep-more-item--mobile-only[data-proxy=".btn-queue-ep"]');
+  if (mobileQueueBtn) {
+    const mqIcon = mobileQueueBtn.querySelector('.ep-more-item-icon');
+    const mqLabel = mobileQueueBtn.querySelector('.ep-more-item-label');
+    if (mqIcon) mqIcon.innerHTML = isQueued ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE;
+    if (mqLabel) mqLabel.textContent = isQueued ? 'Remove from Up Next' : 'Add to Up Next';
+  }
 
   const markBtn = card.querySelector('.btn-mark-played');
   if (markBtn) {
     markBtn.classList.toggle('is-completed', Boolean(isCompleted));
     markBtn.title = isCompleted ? 'Mark as Unplayed' : 'Mark as Played';
     markBtn.innerHTML = isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK;
+  }
+  const mobileMarkBtn = card.querySelector('.ep-more-item--mobile-only[data-proxy=".btn-mark-played"]');
+  if (mobileMarkBtn) {
+    const mmIcon = mobileMarkBtn.querySelector('.ep-more-item-icon');
+    const mmLabel = mobileMarkBtn.querySelector('.ep-more-item-label');
+    if (mmIcon) mmIcon.innerHTML = isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK;
+    if (mmLabel) mmLabel.textContent = isCompleted ? 'Mark as Unplayed' : 'Mark as Played';
   }
 
   const favBtn = card.querySelector('.btn-fav-ep');
@@ -2192,7 +2456,7 @@ function buildFeedRecentWidgetHtml(feedEpisodes) {
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">${isEpPlaying ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>' : '<polygon points="5 3 19 12 5 21 5 3"></polygon>'}</svg>
               </button>
               <span class="recent-ep-title">${highlightText(ep.title, state.searchQuery)}</span>
-              ${durStr ? `<span class="recent-ep-duration">${durStr}</span>` : ''}
+              ${durStr ? `<span class="recent-ep-duration">${escapeHtml(durStr)}</span>` : ''}
             </div>
           `;
         }).join('')}
@@ -2270,7 +2534,7 @@ function createFeedCard(url, cardIndex = 0) {
     moreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = !moreDropdown.classList.contains('hidden');
-      closeAllCardMoreMenus(card);
+      closeAllCardMoreMenus(moreDropdown);
       if (isOpen) {
         moreDropdown.classList.add('hidden');
         moreBtn.setAttribute('aria-expanded', 'false');
@@ -2396,18 +2660,25 @@ function renderFeedsGrid() {
   );
 }
 
-function openFeedDetail(feedUrl) {
-  navigateTo(null, feedUrl);
+function openFeedDetail(feedUrl, pushBrowser = true) {
+  navigateTo(null, feedUrl, pushBrowser);
 }
 
 const previewLoadingSet = new Set();
+const _feedDetailPreviewCache = new Map();
+let _feedDetailObserver = null;
 
 function renderFeedDetail(feedUrl) {
   const cleanUrl = (typeof sanitizeFeedUrl === 'function' ? sanitizeFeedUrl(feedUrl) : feedUrl) || feedUrl;
   const isSubbed = state.feeds.includes(cleanUrl) || state.feeds.includes(feedUrl);
   const isMuted = isFeedMuted(cleanUrl) || isFeedMuted(feedUrl);
   const meta = state.feedMetadata[cleanUrl] || state.feedMetadata[feedUrl] || {};
-  let episodes = state.allEpisodes.filter(e => e.feedUrl === cleanUrl || e.feedUrl === feedUrl);
+  let episodes = cleanUrl !== feedUrl
+    ? [...getEpisodesByFeed(cleanUrl), ...getEpisodesByFeed(feedUrl)]
+    : getEpisodesByFeed(feedUrl).slice();
+  if (!isSubbed && episodes.length === 0) {
+    episodes = (_feedDetailPreviewCache.get(cleanUrl) || _feedDetailPreviewCache.get(feedUrl) || []).slice();
+  }
   const header = elements.feedDetailHeader;
   if (!header) return;
 
@@ -2528,7 +2799,7 @@ function renderFeedDetail(feedUrl) {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
               <span>${typeof t === 'function' ? t('card.share') : 'Share'}</span>
             </button>
-            ${meta.link ? `<a href="${escapeHtml(meta.link)}" target="_blank" rel="noopener noreferrer" class="feed-btn-ghost">Website</a>` : ''}
+            ${(() => { const safeLink = meta.link ? sanitizeExternalUrl(meta.link) : ''; return safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="feed-btn-ghost">Website</a>` : ''; })()}
 
             <!-- Tier 3: Overflow Menu -->
             <div class="feed-more-menu-wrap">
@@ -2570,14 +2841,9 @@ function renderFeedDetail(feedUrl) {
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpening = moreDropdown.classList.contains('hidden');
+        closeAllCardMoreMenus(isOpening ? moreDropdown : null);
         moreDropdown.classList.toggle('hidden', !isOpening);
         moreBtn.setAttribute('aria-expanded', String(isOpening));
-      });
-      document.addEventListener('click', () => {
-        if (!moreDropdown.classList.contains('hidden')) {
-          moreDropdown.classList.add('hidden');
-          moreBtn.setAttribute('aria-expanded', 'false');
-        }
       });
     }
 
@@ -2592,11 +2858,13 @@ function renderFeedDetail(feedUrl) {
     if (refreshFeedBtn) {
       refreshFeedBtn.addEventListener('click', async () => {
         showStatus('Refreshing feed metadata & tracks...');
-        refreshFeedBtn.textContent = '↻ Syncing...';
+        const refreshLabel = refreshFeedBtn.querySelector('span');
+        if (refreshLabel) refreshLabel.textContent = 'Syncing...';
+        else refreshFeedBtn.textContent = '↻ Syncing...';
         try {
           const incoming = [];
           const updatedMeta = { ...state.feedMetadata };
-          await fetchSingleFeed(feedUrl, incoming, updatedMeta);
+          await fetchSingleFeed(feedUrl, incoming, updatedMeta, { force: true });
           if (incoming.length > 0) {
             const epMap = new Map();
             incoming.forEach(ep => { if (ep && ep.guid) epMap.set(ep.guid, ep); });
@@ -2621,27 +2889,33 @@ function renderFeedDetail(feedUrl) {
           console.error('[Feed Refresh Error]:', err);
           showStatus('Failed to refresh feed.');
         } finally {
-          if (refreshFeedBtn) refreshFeedBtn.textContent = '↻ Refresh';
+          if (refreshFeedBtn) {
+            const rl = refreshFeedBtn.querySelector('span');
+            if (rl) rl.textContent = 'Refresh Feed';
+            else refreshFeedBtn.textContent = '↻ Refresh';
+          }
           setTimeout(hideStatus, 2000);
         }
       });
     }
 
+    header._currentEpisodes = episodes;
     const playAllBtn = header.querySelector('#btn-feed-play-all');
     if (playAllBtn) {
       playAllBtn.addEventListener('click', () => {
-        if (episodes.length === 0) return;
+        const currentEpisodes = header._currentEpisodes || [];
+        if (currentEpisodes.length === 0) return;
         const feedContext = {
           type: 'feed',
           id: feedUrl,
           title: meta.title || 'Podcast Show',
-          items: episodes
+          items: currentEpisodes
         };
         if (state.isShuffle) {
-          const randIdx = Math.floor(Math.random() * episodes.length);
-          playEpisode(episodes[randIdx], null, feedContext);
+          const randIdx = Math.floor(Math.random() * currentEpisodes.length);
+          playEpisode(currentEpisodes[randIdx], null, feedContext);
         } else {
-          playEpisode(episodes[0], null, feedContext);
+          playEpisode(currentEpisodes[0], null, feedContext);
         }
       });
     }
@@ -2659,10 +2933,16 @@ function renderFeedDetail(feedUrl) {
         const shareUrl = `${window.location.origin}/?feed=${encodeURIComponent(feedUrl)}#feed=${encodeURIComponent(feedUrl)}`;
         try {
           await navigator.clipboard.writeText(shareUrl);
-          copyLinkBtn.textContent = 'Copied!';
+          const linkLabel = copyLinkBtn.querySelector('span');
+          if (linkLabel) linkLabel.textContent = 'Copied!';
+          else copyLinkBtn.textContent = 'Copied!';
           showToast(typeof t === 'function' ? t('toast.podcast_link_copied') : 'Podcast link copied to clipboard');
           setTimeout(() => {
-            if (copyLinkBtn) copyLinkBtn.textContent = 'Copy Link';
+            if (copyLinkBtn) {
+              const ll = copyLinkBtn.querySelector('span');
+              if (ll) ll.textContent = 'Copy Link';
+              else copyLinkBtn.textContent = 'Copy Link';
+            }
           }, 2000);
         } catch (_) {
           window.prompt('Copy podcast link:', shareUrl);
@@ -2700,9 +2980,13 @@ function renderFeedDetail(feedUrl) {
     header.querySelector('#btn-copy-rss').addEventListener('click', () => {
       navigator.clipboard.writeText(feedUrl).then(() => {
         const btn = header.querySelector('#btn-copy-rss');
-        if (btn) btn.textContent = 'Copied!';
+        const rssLabel = btn?.querySelector('span');
+        if (rssLabel) rssLabel.textContent = 'Copied!';
+        else if (btn) btn.textContent = 'Copied!';
         setTimeout(() => {
-          if (btn) btn.textContent = 'Copy RSS';
+          const rl = btn?.querySelector('span');
+          if (rl) rl.textContent = 'Copy RSS Feed';
+          else if (btn) btn.textContent = 'Copy RSS';
         }, 2000);
       });
     });
@@ -2730,6 +3014,7 @@ function renderFeedDetail(feedUrl) {
       });
     }
   } else {
+    header._currentEpisodes = episodes;
     const btnShuffle = header.querySelector('#btn-feed-shuffle');
     if (btnShuffle) {
       btnShuffle.classList.toggle('is-active', state.isShuffle === true);
@@ -2759,32 +3044,34 @@ function renderFeedDetail(feedUrl) {
     }
     const muteBtn = header.querySelector('#btn-feed-mute');
     if (muteBtn) {
-      muteBtn.className = `feed-link-badge btn-feed-mute ${isMuted ? 'is-muted' : ''}`;
-      muteBtn.title = isMuted ? 'Unmute: show episodes in timeline' : 'Mute: hide episodes from timeline';
+      muteBtn.className = `feed-dropdown-item ${isMuted ? 'is-muted' : ''}`;
       muteBtn.innerHTML = `
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isMuted ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>' : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>'}</svg>
-        <span>${isMuted ? 'Muted' : 'Mute'}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isMuted ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>' : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>'}</svg>
+        <span>${isMuted ? 'Unmute in Timeline' : 'Mute in Timeline'}</span>
       `;
     }
-    const existingMutedBadge = header.querySelector('.feed-muted-badge');
+    const existingMutedPill = header.querySelector('.feed-muted-pill');
     if (isSubbed && isMuted) {
-      if (!existingMutedBadge) {
-        const linksRow = header.querySelector('.feed-detail-links');
-        if (linksRow) {
+      if (!existingMutedPill) {
+        const actionBar = header.querySelector('.feed-detail-action-bar');
+        if (actionBar) {
           const span = document.createElement('span');
-          span.className = 'feed-link-badge feed-muted-badge';
-          span.style.cursor = 'default';
+          span.className = 'feed-muted-pill';
           span.textContent = 'Timeline Muted';
-          linksRow.appendChild(span);
+          actionBar.appendChild(span);
         }
       }
-    } else if (existingMutedBadge) {
-      existingMutedBadge.remove();
+    } else if (existingMutedPill) {
+      existingMutedPill.remove();
     }
   }
 
   const list = elements.feedDetailEpisodes;
   if (!list) return;
+  if (_feedDetailObserver) {
+    _feedDetailObserver.disconnect();
+    _feedDetailObserver = null;
+  }
   list.innerHTML = '';
 
   if (totalCount === 0) {
@@ -2842,8 +3129,11 @@ function renderFeedDetail(feedUrl) {
         return null;
       };
 
-      fetchSingleFeed(feedUrl, state.allEpisodes, state.feedMetadata, { force: true }).then(async (res) => {
+      const previewIncoming = [];
+      fetchSingleFeed(feedUrl, previewIncoming, state.feedMetadata, { force: true }).then(async (res) => {
         if (res && res.episodes && res.episodes.length > 0) {
+          _setLruCache(_feedDetailPreviewCache, cleanUrl, previewIncoming, 50);
+          _setLruCache(_feedDetailPreviewCache, feedUrl, previewIncoming, 50);
           previewLoadingSet.delete(feedUrl);
           header.dataset.feedUrl = '';
           renderFeedDetail(feedUrl);
@@ -2852,9 +3142,13 @@ function renderFeedDetail(feedUrl) {
         const resolved = await resolveFeedByTitleFallback(meta.title, feedUrl);
         if (resolved && resolved.feedUrl) {
           const newUrl = resolved.feedUrl;
-          const res2 = await fetchSingleFeed(newUrl, state.allEpisodes, state.feedMetadata, { force: true }).catch(() => null);
+          const previewIncoming2 = [];
+          const res2 = await fetchSingleFeed(newUrl, previewIncoming2, state.feedMetadata, { force: true }).catch(() => null);
           previewLoadingSet.delete(feedUrl);
           if (res2 && res2.episodes && res2.episodes.length > 0) {
+            const newCleanUrl = (typeof sanitizeFeedUrl === 'function' ? sanitizeFeedUrl(newUrl) : newUrl) || newUrl;
+            _setLruCache(_feedDetailPreviewCache, newCleanUrl, previewIncoming2, 50);
+            _setLruCache(_feedDetailPreviewCache, newUrl, previewIncoming2, 50);
             state.feedMetadata[newUrl] = {
               ...(state.feedMetadata[feedUrl] || {}),
               ...(state.feedMetadata[newUrl] || {}),
@@ -2891,10 +3185,41 @@ function renderFeedDetail(feedUrl) {
     items: episodes
   };
 
-  const frag = document.createDocumentFragment();
-  episodes.forEach(ep => {
-    frag.appendChild(createEpisodeCard(ep, feedContext));
-  });
-  list.appendChild(frag);
+  const BATCH_SIZE = 30;
+  let renderedCount = 0;
+
+  const appendFeedDetailBatch = () => {
+    const oldSentinel = list.querySelector('.feed-detail-sentinel');
+    if (oldSentinel) oldSentinel.remove();
+    const end = Math.min(renderedCount + BATCH_SIZE, episodes.length);
+    const frag = document.createDocumentFragment();
+    for (let i = renderedCount; i < end; i++) {
+      frag.appendChild(createEpisodeCard(episodes[i], feedContext, i));
+    }
+    list.appendChild(frag);
+    renderedCount = end;
+
+    if (renderedCount < episodes.length) {
+      const sentinel = document.createElement('div');
+      sentinel.className = 'feed-detail-sentinel timeline-sentinel';
+      list.appendChild(sentinel);
+      if ('IntersectionObserver' in window) {
+        if (_feedDetailObserver) _feedDetailObserver.disconnect();
+        _feedDetailObserver = new IntersectionObserver((entries) => {
+          if (entries[0] && entries[0].isIntersecting) {
+            _feedDetailObserver.disconnect();
+            appendFeedDetailBatch();
+          }
+        }, { rootMargin: '400px' });
+        _feedDetailObserver.observe(sentinel);
+      } else {
+        while (renderedCount < episodes.length) {
+          appendFeedDetailBatch();
+        }
+      }
+    }
+  };
+
+  appendFeedDetailBatch();
 }
 

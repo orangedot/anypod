@@ -74,7 +74,8 @@
       "lang": "en",
       "badge": "EN • Novel",
       "topic": "classics",
-      "whyNote": "Orwell's major works as audiobooks"
+      "whyNote": "Orwell's major works as audiobooks",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/56/1d/a0/561da0b3-6531-ff91-f923-a28527f592ae/mza_1708410366783100517.jpg/100x100bb.jpg"
     },
     {
       "title": "Classic Poetry Aloud",
@@ -82,7 +83,8 @@
       "lang": "en",
       "badge": "EN • Poetry",
       "topic": "classics",
-      "whyNote": "Timeless poems, read aloud"
+      "whyNote": "Timeless poems, read aloud",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/2b/d7/0b/2bd70b5e-5e90-ca36-160a-6ca7cda205b6/mza_3284807792836783146.jpg/100x100bb.jpg"
     },
     {
       "title": "Sherlock Holmes Audiobooks",
@@ -90,7 +92,8 @@
       "lang": "en",
       "badge": "EN • Mystery",
       "topic": "classics",
-      "whyNote": "The complete Conan Doyle canon, read aloud"
+      "whyNote": "The complete Conan Doyle canon, read aloud",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/26/80/a4/2680a445-114f-78e0-2171-66fb4c7dd9c7/mza_1972034176099789324.jpg/100x100bb.jpg"
     },
     {
       "title": "LibriVox Audiobooks",
@@ -98,7 +101,8 @@
       "lang": "en",
       "badge": "EN • Classics",
       "topic": "classics",
-      "whyNote": "Public-domain classics, read by volunteers"
+      "whyNote": "Public-domain classics, read by volunteers",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/37/5f/5e/375f5ee4-291f-e69c-b45f-2439a8bc9f94/mza_18055215956703632788.jpg/100x100bb.jpg"
     },
     {
       "title": "Pride and Prejudice by Jane Austen",
@@ -106,7 +110,8 @@
       "lang": "en",
       "badge": "EN • Novel",
       "topic": "classics",
-      "whyNote": "A full novel, chapter by chapter"
+      "whyNote": "A full novel, chapter by chapter",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1f/c5/79/1fc579eb-d0d3-6ff0-9a7b-2d857d01912d/mza_2917235603349134592.jpg/100x100bb.jpg"
     },
     {
       "title": "The Classic Tales Podcast",
@@ -114,7 +119,8 @@
       "lang": "en",
       "badge": "EN • Classics",
       "topic": "classics",
-      "whyNote": "Classic short stories, narrated"
+      "whyNote": "Classic short stories, narrated",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fe/cb/52/fecb5229-badb-583c-d30b-916846880328/mza_14096521703264693443.jpg/100x100bb.jpg"
     },
     {
       "title": "LeVar Burton Reads",
@@ -122,7 +128,8 @@
       "lang": "en",
       "badge": "EN • Short Stories",
       "topic": "fiction",
-      "whyNote": "Short fiction read by LeVar Burton"
+      "whyNote": "Short fiction read by LeVar Burton",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/5b/a9/12/5ba9124a-eb6d-6fcc-bd8e-75de88b73517/mza_5106699898373276155.jpg/100x100bb.jpg"
     },
     {
       "title": "Escape Pod",
@@ -130,16 +137,8 @@
       "lang": "en",
       "badge": "EN • Sci-Fi",
       "topic": "fiction",
-      "whyNote": "Weekly science fiction short stories"
-    },
-    {
-      "title": "Welcome to Night Vale",
-      "feed": "https://feeds.simplecast.com/byk9wCEi",
-      "lang": "en",
-      "badge": "EN • Fiction",
-      "topic": "fiction",
-      "whyNote": "Serialized weird fiction as community radio",
-      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/28/8d/be288d7f-b604-8fa0-4da6-ad7c331d1680/mza_9522644403683950291.jpg/100x100bb.jpg"
+      "whyNote": "Weekly science fiction short stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/04/0b/7a/040b7a5c-9d5e-adeb-79e2-a2c3db87d22d/mza_10472121198009274565.jpg/100x100bb.jpg"
     },
     {
       "title": "The Truth",
@@ -147,7 +146,8 @@
       "lang": "en",
       "badge": "EN • Audio Drama",
       "topic": "fiction",
-      "whyNote": "Short, cinematic audio dramas"
+      "whyNote": "Short, cinematic audio dramas",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/90/21/9c/90219c0d-db39-f560-9b36-c781d26c0b15/mza_8949749646899546924.jpg/100x100bb.jpg"
     },
     {
       "title": "PodCastle",
@@ -164,7 +164,8 @@
       "lang": "en",
       "badge": "EN • Horror",
       "topic": "fiction",
-      "whyNote": "Horror fiction for the late hours"
+      "whyNote": "Horror fiction for the late hours",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/30/c3/ff/30c3ff88-de24-6039-8ed7-e268546f8c4b/mza_13084250474436464818.jpg/100x100bb.jpg"
     },
     {
       "title": "Nothing Much Happens",
@@ -172,7 +173,8 @@
       "lang": "en",
       "badge": "EN • Bedtime",
       "topic": "kids",
-      "whyNote": "Gentle stories for winding down"
+      "whyNote": "Gentle stories for winding down",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/87/f2/26/87f226c9-77ac-d4fe-6b98-4da2345de5c0/mza_5833691041544808336.jpg/100x100bb.jpg"
     },
     {
       "title": "StoryCorps",
@@ -180,7 +182,8 @@
       "lang": "en",
       "badge": "EN • Storytelling",
       "topic": "stories",
-      "whyNote": "Everyday conversations that become stories"
+      "whyNote": "Everyday conversations that become stories",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/04/57/3c/04573c66-db41-64d7-f93a-02c9508b6efc/mza_11979259119697604586.jpg/100x100bb.jpg"
     },
     {
       "title": "Storynory",
@@ -188,7 +191,8 @@
       "lang": "en",
       "badge": "EN • Family",
       "topic": "kids",
-      "whyNote": "Original and classic stories for children"
+      "whyNote": "Original and classic stories for children",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8a/3d/1a/8a3d1a43-8400-b13b-e437-71602e56d593/mza_17946311674477735326.jpg/100x100bb.jpg"
     },
     {
       "title": "Grimm's Fairy Tales",
@@ -196,7 +200,8 @@
       "lang": "en",
       "badge": "EN • Fairy Tales",
       "topic": "kids",
-      "whyNote": "The original tales, read aloud"
+      "whyNote": "The original tales, read aloud",
+      "artwork": "https://megaphone.imgix.net/podcasts/ab5efd70-4e7a-11ef-b349-8bbc1fa498bd/image/5ce3a4fb3469059c792bc4cceaff74c0.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
       "title": "Selected Shorts",
@@ -204,7 +209,8 @@
       "lang": "en",
       "badge": "EN • Short Stories",
       "topic": "fiction",
-      "whyNote": "Great short stories read by actors"
+      "whyNote": "Great short stories read by actors",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/89/b3/69/89b369f4-f554-5e4e-d47e-5b43fd7811e3/mza_6309785094485113893.jpg/100x100bb.jpg"
     },
     {
       "title": "The Moth Podcast",
@@ -212,8 +218,81 @@
       "lang": "en",
       "badge": "EN • Storytelling",
       "topic": "stories",
-      "whyNote": "True stories told live, without notes"
+      "whyNote": "True stories told live, without notes",
+      "artwork": "https://images.castfire.com/image/661/0/0/0/0-8486082.jpg"
+    },
+    {
+      "title": "Freispiel (DLF Kultur)",
+      "feed": "https://www.hoerspielundfeature.de/hoerspiel-118.xml",
+      "lang": "de",
+      "badge": "DE • Hörspiel",
+      "topic": "fiction",
+      "whyNote": "Independent audio drama from Deutschlandfunk Kultur",
+      "artwork": "https://bilder.deutschlandfunk.de/FI/LE/_d/1c/FILE_d1c5fc7de137cd5ec28c81b1ad9f57e9/hoerspiel-podcast-100-1920x1920.jpg"
+    },
+    {
+      "title": "Kriminalhörspiel (DLF)",
+      "feed": "https://www.hoerspielundfeature.de/krimi-hoerspiel-100.xml",
+      "lang": "de",
+      "badge": "DE • Krimi",
+      "topic": "fiction",
+      "whyNote": "Weekly crime audio dramas from Deutschlandfunk",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ff/72/c8/ff72c8d1-624d-7aa5-88f8-e47a8686d258/mza_1395836256681427195.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Les Odyssées (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/podcast_c361798b-d6e3-4282-ba0a-ebb051b9e424.xml",
+      "lang": "fr",
+      "badge": "FR • Histoires",
+      "topic": "kids",
+      "whyNote": "Historical adventures narrated for families",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2026/04/2bab1da1-f313-4183-88f3-d31acfdb9079/1400x1400_sc_carre-les-odyssees-avril-2026.jpg?1796665466251"
+    },
+    {
+      "title": "Affaires sensibles (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/podcast_0b91efaf-26e6-11e4-907f-782bcb6744eb.xml",
+      "lang": "fr",
+      "badge": "FR • Récits",
+      "topic": "stories",
+      "whyNote": "Gripping true stories narrated by Fabrice Drouelle",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2023/04/7b50cf5f-f5bd-4dc4-8b1d-b08666768dcf/1400x1400_sc_affaires-sensibles.jpg?1796662247994"
+    },
+    {
+      "title": "Ficción sonora (RNE)",
+      "feed": "https://www.rtve.es/api/programas/11271/audios.rss",
+      "lang": "es",
+      "badge": "ES • Ficción",
+      "topic": "fiction",
+      "whyNote": "Full-cast Spanish radio dramas from RNE",
+      "artwork": "https://img.rtve.es/imagenes/ficcion-sonora/1623971104565.jpg"
+    },
+    {
+      "title": "Los santos inocentes (RNE)",
+      "feed": "https://www.rtve.es/api/programas/136112/audios.rss",
+      "lang": "es",
+      "badge": "ES • Novela",
+      "topic": "classics",
+      "whyNote": "Audio adaptation of Miguel Delibes's classic novel",
+      "artwork": "https://img.rtve.es/imagenes/los-santos-inocentes/1624021150643.jpg"
+    },
+    {
+      "title": "Soñadores (RNE)",
+      "feed": "https://www.rtve.es/api/programas/119950/audios.rss",
+      "lang": "es",
+      "badge": "ES • Ficción",
+      "topic": "fiction",
+      "whyNote": "Serialized Spanish audio fiction from RNE",
+      "artwork": "https://img.rtve.es/imagenes/sonadores/01727168541196.jpg"
+    },
+    {
+      "title": "Lundströms Bokradio (SR)",
+      "feed": "https://api.sr.se/api/rss/pod/itunes/18340",
+      "lang": "sv",
+      "badge": "SV • Litteratur",
+      "topic": "classics",
+      "whyNote": "Literature and books from Sveriges Radio",
+      "artwork": "https://image-proxy.sr.se/public-image/01a0e72a-069a-700e-aef1-3f0a618c8cdc.jpg?preset=api-itunes-presentation-image"
     }
   ],
-  "totalShows": 18
+  "totalShows": 25
 }

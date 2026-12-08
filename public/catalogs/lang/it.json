@@ -1,0 +1,61 @@
+{
+  "lang": "it",
+  "label": "Italiano",
+  "totalShows": 6,
+  "shows": [
+    {
+      "title": "Il podcast di Alessandro Barbero",
+      "feed": "https://www.spreaker.com/show/4255213/episodes/feed",
+      "lang": "it",
+      "category": "history",
+      "topic": "world",
+      "badge": "IT • Storia",
+      "artwork": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/5f00facb3ef98f2d971b46ad8b234d37.jpg"
+    },
+    {
+      "title": "Ci vuole una scienza (Il Post)",
+      "feed": "https://feeds.megaphone.fm/IPS8073667277",
+      "lang": "it",
+      "category": "science",
+      "topic": "science",
+      "badge": "IT • Scienza",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/3d1627b4-3088-11ee-8a8a-6fec5534ce4f/image/7c16bbf827890b5ef521b1d6483bb4cf.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
+    },
+    {
+      "title": "TieniMi Cortina (Il Post)",
+      "feed": "https://feeds.megaphone.fm/IPS9381345708",
+      "lang": "it",
+      "category": "social",
+      "topic": "culture",
+      "badge": "IT • Cultura",
+      "artwork": "https://megaphone.imgix.net/podcasts/b386bee4-fd1e-11f0-a6ab-d7fc34627b07/image/f3608f5b2d211a0db4b494e60ea9eb0e.jpg?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
+    },
+    {
+      "title": "Tintoria",
+      "feed": "https://www.spreaker.com/show/2830173/episodes/feed",
+      "lang": "it",
+      "category": "entertainment",
+      "topic": "comedy",
+      "badge": "IT • Comedy",
+      "artwork": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/b1ceadb06cef59612ac4b9d674132125.jpg"
+    },
+    {
+      "title": "La Riserva",
+      "feed": "https://www.spreaker.com/show/3473261/episodes/feed",
+      "lang": "it",
+      "category": "sports",
+      "topic": "football",
+      "badge": "IT • Calcio",
+      "artwork": "https://megaphone-images.spotifycdn.com/podcasts/f8a348cc-f2f8-11ed-91d5-4f05b9135d6d/image/ee85d47432faddf8f955a47ff7561bdc.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
+    },
+    {
+      "title": "Quel che resta del giorno",
+      "feed": "https://www.spreaker.com/show/6760685/episodes/feed",
+      "lang": "it",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "IT • Attualità",
+      "artwork": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/0820b073656d80ddc8ba8c996bd42e06.jpg"
+    }
+  ]
+}

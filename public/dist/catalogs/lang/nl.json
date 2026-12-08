@@ -1,0 +1,34 @@
+{
+  "lang": "nl",
+  "label": "Nederlands",
+  "totalShows": 3,
+  "shows": [
+    {
+      "title": "NRC Vandaag",
+      "feed": "https://rss.art19.com/vandaag",
+      "lang": "nl",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "NL • Nieuws",
+      "artwork": "https://content.production.cdn.art19.com/images/bc/d8/e8/8b/bcd8e88b-a4c2-4018-937f-3213342ad09e/d53281e4850abdfb734982c2512c87db5ff67a4cbf8a158145dc7c464e1e6145edb56e68c7d5f052ac57acadb77ec85c15fdae86301c956bc4c41396b9a626ac.jpeg"
+    },
+    {
+      "title": "De Correspondent",
+      "feed": "https://www.omnycontent.com/d/playlist/df1c5e88-ffb1-4b44-b1ba-b1800112647a/6fe8f151-5124-4188-9487-b1850080436e/3240c461-da8e-40a5-a16e-b18500804386/podcast.rss",
+      "lang": "nl",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "NL • Journalistiek",
+      "artwork": "https://www.omnycontent.com/d/playlist/df1c5e88-ffb1-4b44-b1ba-b1800112647a/6fe8f151-5124-4188-9487-b1850080436e/3240c461-da8e-40a5-a16e-b18500804386/image.jpg?t=1746623011&size=Large"
+    },
+    {
+      "title": "De Saarpodcast",
+      "feed": "https://feeds.acast.com/public/shows/69f38eec8466468ab0e3e60e",
+      "lang": "nl",
+      "category": "social",
+      "topic": "culture",
+      "badge": "NL • Cultuur",
+      "artwork": "https://assets.pippa.io/shows/69f38eec8466468ab0e3e60e/1788443624362-bd4452ba-1ed9-42bb-b85f-5fcbfc969d27.jpeg"
+    }
+  ]
+}

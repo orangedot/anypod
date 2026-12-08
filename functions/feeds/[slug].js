@@ -1,16 +1,35 @@
+import { hashToken, isValidExternalUrl } from '../api/utils.js';
+
 const PODCAST_NAMESPACE_UUID_BYTES = new Uint8Array([
   0xea, 0xd4, 0xc2, 0x36, 0xbf, 0x58, 0x58, 0xc6,
   0xa2, 0xc6, 0xa6, 0xb2, 0x8d, 0x12, 0x8c, 0xb6
 ]);
 
+const DEFAULT_RSS_LIMIT = 500;
+const MAX_RSS_LIMIT = 500;
+
+const BASE_CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS'
+};
+
+function stripXmlControlChars(val) {
+  return String(val).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+}
+
 function escapeXml(val) {
   if (val === null || val === undefined) return '';
-  return String(val)
+  return stripXmlControlChars(val)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+function escapeCdata(val) {
+  if (val === null || val === undefined) return '';
+  return stripXmlControlChars(val).replace(/]]>/g, ']]]]><![CDATA[>');
 }
 
 function formatRfc2822Date(unixSeconds) {
@@ -20,7 +39,8 @@ function formatRfc2822Date(unixSeconds) {
 }
 
 function formatItunesDuration(seconds) {
-  const total = Math.max(0, Math.round(Number(seconds || 0)));
+  const num = Number(seconds);
+  const total = Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0;
   const hrs = Math.floor(total / 3600);
   const mins = Math.floor((total % 3600) / 60);
   const secs = total % 60;
@@ -46,16 +66,8 @@ export async function generatePodcastGuid(feedUrlString) {
   bytes[6] = (bytes[6] & 0x0f) | 0x50;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
-  const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
-}
-
-async function hashToken(token) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(token);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 function parseTokenFromRequest(request) {
@@ -85,38 +97,63 @@ function parseTokenFromRequest(request) {
 
 function buildAssetUrl(baseUrl, showSlug, objectKey, feedToken = null) {
   if (!objectKey) return '';
-  if (objectKey.startsWith('http://') || objectKey.startsWith('https://')) {
-    if (feedToken && !objectKey.includes('token=')) {
-      const sep = objectKey.includes('?') ? '&' : '?';
-      return `${objectKey}${sep}token=${encodeURIComponent(feedToken)}`;
-    }
-    return objectKey;
+  const raw = String(objectKey).trim();
+  if (/^https?:\/\//i.test(raw)) {
+    return isValidExternalUrl(raw) ? raw : '';
   }
-  const cleanKey = objectKey.startsWith(`${showSlug}/`)
-    ? objectKey.slice(showSlug.length + 1)
-    : objectKey.replace(/^\/+/, '');
+  const showsPrefix = `shows/${showSlug}/`;
+  let cleanKey = raw;
+  if (cleanKey.startsWith(showsPrefix)) {
+    cleanKey = cleanKey.slice(showsPrefix.length);
+  } else if (cleanKey.startsWith(`${showSlug}/`)) {
+    cleanKey = cleanKey.slice(showSlug.length + 1);
+  } else {
+    cleanKey = cleanKey.replace(/^\/+/, '');
+  }
   const url = `${baseUrl}/audio/${encodeURIComponent(showSlug)}/${encodeURIComponent(cleanKey)}`;
   return feedToken ? `${url}?token=${encodeURIComponent(feedToken)}` : url;
 }
 
+function etagMatches(ifNoneMatch, etag) {
+  if (!ifNoneMatch || !etag) return false;
+  const trimmed = ifNoneMatch.trim();
+  if (trimmed === '*') return true;
+  const normalize = (v) => v.trim().replace(/^W\//i, '').replace(/^"(.*)"$/, '$1');
+  const target = normalize(etag);
+  return trimmed.split(',').some((part) => normalize(part) === target);
+}
+
+async function computeWeakOrStrongEtag(text) {
+  const data = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hex = Array.from(new Uint8Array(hashBuffer)).slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `"${hex}"`;
+}
+
 export async function buildRssXml(show, episodes, baseUrl, feedToken = null) {
   const cleanBase = String(baseUrl || 'https://anypod.org').replace(/\/+$/, '');
+  const canonicalFeedUrl = `${cleanBase}/feeds/${encodeURIComponent(show.slug)}.xml`;
   const feedUrl = feedToken
-    ? `${cleanBase}/feeds/${encodeURIComponent(show.slug)}.xml?token=${encodeURIComponent(feedToken)}`
-    : `${cleanBase}/feeds/${encodeURIComponent(show.slug)}.xml`;
-  const showLink = show.website_url || `${cleanBase}/embed/${encodeURIComponent(show.slug)}`;
-  const podcastGuid = await generatePodcastGuid(feedUrl);
+    ? `${canonicalFeedUrl}?token=${encodeURIComponent(feedToken)}`
+    : canonicalFeedUrl;
+  const rawWebsite = show.website_url && isValidExternalUrl(show.website_url) ? show.website_url : '';
+  const showLink = rawWebsite || `${cleanBase}/embed/${encodeURIComponent(show.slug)}`;
+  const podcastGuid = await generatePodcastGuid(canonicalFeedUrl);
   const explicitStr = show.explicit ? 'true' : 'false';
   const language = show.language || 'en';
   const category = show.category || 'Technology';
   const author = show.author || show.title;
   const email = show.email || 'podcasts@anypod.org';
-  const coverImage = show.cover_image_url || `${cleanBase}/icon-512.png`;
+  const coverImage = show.cover_image_url
+    ? (buildAssetUrl(cleanBase, show.slug, show.cover_image_url, feedToken) || `${cleanBase}/icon-512.png`)
+    : `${cleanBase}/icon-512.png`;
   const isPrivate = Boolean(show.is_private);
+  const blockTag = isPrivate ? '\n    <itunes:block>yes</itunes:block>' : '';
 
-  const itemsXml = (episodes || []).map(ep => {
+  const itemsXml = (episodes || []).map((ep) => {
     const audioUrl = buildAssetUrl(cleanBase, show.slug, ep.audio_key, feedToken);
-    const byteSize = Math.max(0, parseInt(ep.audio_byte_size || 0, 10));
+    const parsedBytes = Number(ep.audio_byte_size);
+    const byteSize = Number.isFinite(parsedBytes) ? Math.max(0, Math.floor(parsedBytes)) : 0;
     const audioType = ep.audio_content_type || 'audio/mpeg';
     const pubDate = formatRfc2822Date(ep.published_at || ep.created_at);
     const durationStr = formatItunesDuration(ep.duration_seconds);
@@ -127,11 +164,13 @@ export async function buildRssXml(show, episodes, baseUrl, feedToken = null) {
     const chaptersUrl = ep.chapters_key ? buildAssetUrl(cleanBase, show.slug, ep.chapters_key, feedToken) : '';
 
     let optionalTags = '';
-    if (ep.episode_number !== null && ep.episode_number !== undefined) {
-      optionalTags += `\n      <itunes:episode>${parseInt(ep.episode_number, 10)}</itunes:episode>`;
+    const epNum = parseInt(ep.episode_number, 10);
+    if (ep.episode_number !== null && ep.episode_number !== undefined && Number.isInteger(epNum) && epNum > 0) {
+      optionalTags += `\n      <itunes:episode>${epNum}</itunes:episode>`;
     }
-    if (ep.season_number !== null && ep.season_number !== undefined) {
-      optionalTags += `\n      <itunes:season>${parseInt(ep.season_number, 10)}</itunes:season>`;
+    const seasonNum = parseInt(ep.season_number, 10);
+    if (ep.season_number !== null && ep.season_number !== undefined && Number.isInteger(seasonNum) && seasonNum > 0) {
+      optionalTags += `\n      <itunes:season>${seasonNum}</itunes:season>`;
     }
     if (transcriptUrl) {
       optionalTags += `\n      <podcast:transcript url="${escapeXml(transcriptUrl)}" type="text/vtt" />`;
@@ -143,7 +182,7 @@ export async function buildRssXml(show, episodes, baseUrl, feedToken = null) {
     return `    <item>
       <title>${escapeXml(ep.title)}</title>
       <description>${escapeXml(ep.description || '')}</description>
-      <content:encoded><![CDATA[${String(ep.description || '').replace(/]]>/g, ']]]]><![CDATA[>')}]]></content:encoded>
+      <content:encoded><![CDATA[${escapeCdata(ep.description || '')}]]></content:encoded>
       <link>${escapeXml(epLink)}</link>
       <guid isPermaLink="false">${escapeXml(ep.id)}</guid>
       <pubDate>${escapeXml(pubDate)}</pubDate>
@@ -169,7 +208,7 @@ export async function buildRssXml(show, episodes, baseUrl, feedToken = null) {
     <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />
     <podcast:guid>${escapeXml(podcastGuid)}</podcast:guid>
     <podcast:medium>podcast</podcast:medium>
-    <podcast:locked owner="${escapeXml(email)}">${isPrivate ? 'yes' : 'no'}</podcast:locked>
+    <podcast:locked owner="${escapeXml(email)}">${isPrivate ? 'yes' : 'no'}</podcast:locked>${blockTag}
     <itunes:author>${escapeXml(author)}</itunes:author>
     <itunes:explicit>${explicitStr}</itunes:explicit>
     <itunes:type>episodic</itunes:type>
@@ -188,31 +227,46 @@ export async function onRequest(context) {
   const { request, env, params } = context;
   const method = request.method.toUpperCase();
 
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Cache-Control': 'public, max-age=300, s-maxage=600',
-    'Content-Type': 'application/rss+xml; charset=utf-8'
-  };
-
   if (method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers });
+    return new Response(null, { status: 204, headers: BASE_CORS_HEADERS });
   }
 
   if (method !== 'GET' && method !== 'HEAD') {
-    return new Response('Method Not Allowed', { status: 405, headers });
+    return new Response('Method Not Allowed', {
+      status: 405,
+      headers: {
+        ...BASE_CORS_HEADERS,
+        Allow: 'GET, HEAD, OPTIONS',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
   }
 
   const isHead = method === 'HEAD';
   const rawParam = String(params?.slug || '').trim();
-  const showSlug = rawParam.replace(/\.xml$/i, '').replace(/\.rss$/i, '').trim();
+  const showSlug = rawParam.replace(/\.(xml|rss)$/i, '').trim().toLowerCase();
 
   if (!showSlug) {
-    return new Response('Not Found', { status: 404, headers });
+    return new Response('Not Found', {
+      status: 404,
+      headers: {
+        ...BASE_CORS_HEADERS,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
   }
 
   if (!env || !env.DB) {
-    return new Response('Database unavailable', { status: 503, headers });
+    return new Response('Database unavailable', {
+      status: 503,
+      headers: {
+        ...BASE_CORS_HEADERS,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
   }
 
   const show = await env.DB.prepare(
@@ -220,41 +274,59 @@ export async function onRequest(context) {
   ).bind(showSlug).first();
 
   if (!show) {
-    return new Response('Feed Not Found', { status: 404, headers });
+    return new Response('Feed Not Found', {
+      status: 404,
+      headers: {
+        ...BASE_CORS_HEADERS,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
   }
 
+  const now = Math.floor(Date.now() / 1000);
   let feedToken = null;
+
   if (show.is_private) {
     feedToken = parseTokenFromRequest(request);
     if (!feedToken) {
       return new Response('Unauthorized: This podcast feed is private. A valid subscriber token is required.', {
         status: 401,
         headers: {
+          ...BASE_CORS_HEADERS,
           'Content-Type': 'text/plain; charset=utf-8',
-          'WWW-Authenticate': 'Basic realm="Private Podcast Feed"'
+          'WWW-Authenticate': 'Basic realm="Private Podcast Feed"',
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff'
         }
       });
     }
 
     const tokenHash = await hashToken(feedToken);
     const validToken = await env.DB.prepare(
-      'SELECT id, subscriber_label FROM show_feed_tokens WHERE show_id = ? AND token_hash = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > unixepoch())'
-    ).bind(show.id, tokenHash).first();
+      'SELECT id, subscriber_label FROM show_feed_tokens WHERE show_id = ? AND token_hash = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)'
+    ).bind(show.id, tokenHash, now).first();
 
     if (!validToken) {
       return new Response('Forbidden: Invalid or revoked subscriber token', {
         status: 403,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        headers: {
+          ...BASE_CORS_HEADERS,
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff'
+        }
       });
     }
-
-    // Set private non-cacheable headers for subscriber feeds
-    headers['Cache-Control'] = 'private, no-cache, no-store, must-revalidate';
-    headers['Pragma'] = 'no-cache';
-    headers['Expires'] = '0';
   }
 
-  const now = Math.floor(Date.now() / 1000);
+  const reqUrl = new URL(request.url);
+  const rawLimit = parseInt(reqUrl.searchParams.get('limit') || '', 10);
+  const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, MAX_RSS_LIMIT) : DEFAULT_RSS_LIMIT;
+  const rawPage = parseInt(reqUrl.searchParams.get('page') || '', 10);
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const offset = (page - 1) * limit;
+
   const episodesResult = await env.DB.prepare(
     `SELECT id, show_id, title, description, audio_key, audio_content_type, audio_byte_size,
             duration_seconds, episode_number, season_number, episode_type, explicit,
@@ -264,18 +336,40 @@ export async function onRequest(context) {
        AND (status = 'published' OR status IS NULL)
        AND published_at IS NOT NULL
        AND published_at <= ?
-     ORDER BY published_at DESC`
-  ).bind(show.id, now).all();
+     ORDER BY published_at DESC, created_at DESC
+     LIMIT ? OFFSET ?`
+  ).bind(show.id, now, limit, offset).all();
 
   const episodes = episodesResult?.results || [];
-  const reqUrl = new URL(request.url);
   const baseUrl = (env && env.APP_URL) || reqUrl.origin;
-
   const xml = await buildRssXml(show, episodes, baseUrl, feedToken);
+  const etag = await computeWeakOrStrongEtag(xml);
 
-  if (isHead) {
-    return new Response(null, { status: 200, headers });
+  const responseHeaders = {
+    ...BASE_CORS_HEADERS,
+    'Content-Type': 'application/rss+xml; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    ETag: etag,
+    ...(show.is_private
+      ? {
+          'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0',
+          Vary: 'Authorization'
+        }
+      : {
+          'Cache-Control': 'public, max-age=300, s-maxage=600'
+        })
+  };
+
+  const ifNoneMatch = request.headers.get('if-none-match');
+  if (ifNoneMatch && etagMatches(ifNoneMatch, etag)) {
+    return new Response(null, { status: 304, headers: responseHeaders });
   }
 
-  return new Response(xml, { status: 200, headers });
+  if (isHead) {
+    return new Response(null, { status: 200, headers: responseHeaders });
+  }
+
+  return new Response(xml, { status: 200, headers: responseHeaders });
 }

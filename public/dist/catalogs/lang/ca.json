@@ -1,0 +1,34 @@
+{
+  "lang": "ca",
+  "label": "Català",
+  "totalShows": 3,
+  "shows": [
+    {
+      "title": "En guàrdia!",
+      "feed": "https://dinamics.ccma.cat/public/podcast/catradio/xml/4/4/podprograma944.xml",
+      "lang": "ca",
+      "category": "history",
+      "topic": "world",
+      "badge": "CA • Història",
+      "artwork": "https://img.3cat.cat/multimedia/jpg/7/5/1725627457657.jpg"
+    },
+    {
+      "title": "Crims",
+      "feed": "https://dinamics.ccma.cat/public/podcast/catradio/xml/9/5/podprograma1859.xml",
+      "lang": "ca",
+      "category": "social",
+      "topic": "stories",
+      "badge": "CA • Històries",
+      "artwork": "https://img.3cat.cat/multimedia/jpg/5/9/1779889617995.jpg"
+    },
+    {
+      "title": "Els viatgers de la Gran Anaconda",
+      "feed": "https://dinamics.ccma.cat/public/podcast/catradio/xml/5/4/podprograma1445.xml",
+      "lang": "ca",
+      "category": "science",
+      "topic": "nature",
+      "badge": "CA • Natura",
+      "artwork": "https://img.3cat.cat/multimedia/jpg/6/3/1693817130336.jpg"
+    }
+  ]
+}

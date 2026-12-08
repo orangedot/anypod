@@ -363,5 +363,12 @@
   "add.search_placeholder": "Podcast-Name oder Thema suchen...",
   "add.search_btn": "Suchen",
   "add.rss_label": "Oder direkte RSS-Feed-URL einfügen",
-  "add.rss_btn": "URL hinzufügen"
+  "add.rss_btn": "URL hinzufügen",
+  "queue.now_playing": "läuft gerade",
+  "queue.up_next": "Als Nächstes ({n})",
+  "queue.clear_all": "alle leeren",
+  "queue.autoplay_next": "Automatisch als Nächstes",
+  "queue.play_now": "Jetzt abspielen",
+  "queue.remove": "Aus Warteschlange entfernen",
+  "queue.drag_reorder": "Zum Sortieren ziehen"
 }

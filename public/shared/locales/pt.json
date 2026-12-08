@@ -363,5 +363,12 @@
   "add.search_placeholder": "pesquisar nome do podcast ou tópico...",
   "add.search_btn": "pesquisar",
   "add.rss_label": "ou colar url direto do feed rss",
-  "add.rss_btn": "adicionar url"
+  "add.rss_btn": "adicionar url",
+  "queue.now_playing": "a reproduzir",
+  "queue.up_next": "A seguir ({n})",
+  "queue.clear_all": "limpar tudo",
+  "queue.autoplay_next": "Reprodução automática",
+  "queue.play_now": "Reproduzir agora",
+  "queue.remove": "Remover da fila",
+  "queue.drag_reorder": "Arrastar para reordenar"
 }

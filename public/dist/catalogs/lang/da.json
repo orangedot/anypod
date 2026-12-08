@@ -1,0 +1,52 @@
+{
+  "lang": "da",
+  "label": "Dansk",
+  "totalShows": 5,
+  "shows": [
+    {
+      "title": "Genstart",
+      "feed": "https://api.dr.dk/podcasts/v1/feeds/genstart.xml?format=podcast",
+      "lang": "da",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "DA • Nyheder",
+      "artwork": "https://asset.dr.dk/podcasts/urn:dr:podcast:image:6b0d2f628436b6dab897367a.jpg?im=Resize=(2000,2000)"
+    },
+    {
+      "title": "Vildt Naturligt",
+      "feed": "https://api.dr.dk/podcasts/v1/feeds/vildt-naturligt.xml?format=podcast",
+      "lang": "da",
+      "category": "science",
+      "topic": "nature",
+      "badge": "DA • Natur",
+      "artwork": "https://asset.dr.dk/podcasts/urn:dr:podcast:image:6b0d2f80592be581e28d4c7f.jpg?im=Resize=(2000,2000)"
+    },
+    {
+      "title": "Brinkmanns briks",
+      "feed": "https://api.dr.dk/podcasts/v1/feeds/brinkmanns-briks.xml?format=podcast",
+      "lang": "da",
+      "category": "social",
+      "topic": "psychology",
+      "badge": "DA • Psykologi",
+      "artwork": "https://asset.dr.dk/podcasts/urn:dr:podcast:image:6b0d2f03592be581e28d4a6f.jpg?im=Resize=(2000,2000)"
+    },
+    {
+      "title": "Tyran",
+      "feed": "https://api.dr.dk/podcasts/v1/feeds/tyran.xml?format=podcast",
+      "lang": "da",
+      "category": "history",
+      "topic": "epic",
+      "badge": "DA • Historie",
+      "artwork": "https://asset.dr.dk/podcasts/urn:dr:podcast:image:6b0d35e2592be581e28d66af.jpg?im=Resize=(2000,2000)"
+    },
+    {
+      "title": "Første række",
+      "feed": "https://api.dr.dk/podcasts/v1/feeds/4-division",
+      "lang": "da",
+      "category": "sports",
+      "topic": "football",
+      "badge": "DA • Fodbold",
+      "artwork": "https://asset.dr.dk/podcasts/urn:dr:podcast:image:699d88660b15268eb492ee5b.jpg?im=Resize=(2000,2000)"
+    }
+  ]
+}

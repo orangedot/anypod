@@ -363,5 +363,12 @@
   "add.search_placeholder": "sök poddnamn eller ämne...",
   "add.search_btn": "sök",
   "add.rss_label": "eller klistra in direkt rss-flödesurl",
-  "add.rss_btn": "lägg till url"
+  "add.rss_btn": "lägg till url",
+  "queue.now_playing": "spelas nu",
+  "queue.up_next": "Nästa ({n})",
+  "queue.clear_all": "rensa allt",
+  "queue.autoplay_next": "Spela upp härnäst",
+  "queue.play_now": "Spela nu",
+  "queue.remove": "Ta bort från kö",
+  "queue.drag_reorder": "Dra för att sortera"
 }

@@ -1,0 +1,25 @@
+{
+  "lang": "pt",
+  "label": "Português",
+  "totalShows": 2,
+  "shows": [
+    {
+      "title": "Xadrez Verbal",
+      "feed": "https://xadrezverbal.com/feed/",
+      "lang": "pt",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "PT • Mundo",
+      "artwork": "https://secure.gravatar.com/blavatar/7792dc5bebc2bf6924880fafca1fbfae8fc2a263dd17a5927c206afc7590fd62?s=96&#038;d=https%3A%2F%2Fs2.wp.com%2Fi%2Fwebclip.png"
+    },
+    {
+      "title": "Praia dos Ossos (Rádio Novelo)",
+      "feed": "https://feeds.acast.com/public/shows/praia-dos-ossos",
+      "lang": "pt",
+      "category": "social",
+      "topic": "stories",
+      "badge": "PT • Histórias",
+      "artwork": "https://assets.pippa.io/shows/6a7ddec783128ee3d2e255ad/show-cover.jpg"
+    }
+  ]
+}

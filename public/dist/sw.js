@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anypod-v23';
+const CACHE_NAME = 'anypod-v24';
 const AUDIO_CACHE_NAME = 'anypod-audio-v1';
 
 const APP_SHELL = [
@@ -8,8 +8,14 @@ const APP_SHELL = [
   '/dj.html',
   '/sets.html',
   '/style.min.css',
+  '/style.min.css',
+  '/app.min.js',
+  '/player.min.js',
   '/fonts/outfit-latin.woff2',
   '/fonts/outfit-latin-ext.woff2',
+  '/scripts/settings.js',
+  '/shared/i18n.js',
+  '/shared/activity.js',
   '/app.min.js',
     '/player.min.js',
   '/manifest.webmanifest',
@@ -35,7 +41,9 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL);
+      return Promise.allSettled(
+        APP_SHELL.map((url) => cache.add(url).catch(() => {}))
+      );
     })
   );
 });
@@ -117,7 +125,11 @@ self.addEventListener('fetch', (event) => {
 async function handleCachedAudioRequest(req) {
   try {
     const audioCache = await caches.open(AUDIO_CACHE_NAME);
-    const cachedResponse = await audioCache.match(req.url);
+    const cleanUrlObj = new URL(req.url);
+    cleanUrlObj.searchParams.delete('offline');
+    const cleanUrl = cleanUrlObj.toString();
+
+    const cachedResponse = (await audioCache.match(cleanUrl)) || (await audioCache.match(req.url));
     if (cachedResponse) {
       return servePartialAudio(req, cachedResponse);
     }
@@ -141,10 +153,37 @@ async function servePartialAudio(req, cachedResponse) {
 
   const blob = await cachedResponse.blob();
   const total = blob.size;
-  const parts = rangeHeader.replace(/bytes=/, '').split('-');
-  const start = parseInt(parts[0], 10) || 0;
-  const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
-  const boundedEnd = Math.min(end, total - 1);
+  const parts = rangeHeader.replace(/bytes=/i, '').trim().split('-');
+  const rawStart = parts[0];
+  const rawEnd = parts[1];
+
+  let start = 0;
+  let end = total - 1;
+
+  if (rawStart === '' && rawEnd !== '') {
+    // Suffix range: bytes=-N
+    const suffixLen = parseInt(rawEnd, 10);
+    if (!isNaN(suffixLen) && suffixLen > 0) {
+      start = Math.max(0, total - suffixLen);
+      end = total - 1;
+    }
+  } else {
+    start = parseInt(rawStart, 10) || 0;
+    end = rawEnd ? parseInt(rawEnd, 10) : total - 1;
+  }
+
+  if (isNaN(start) || isNaN(end) || start < 0 || start >= total || end < start) {
+    return new Response(null, {
+      status: 416,
+      statusText: 'Range Not Satisfiable',
+      headers: {
+        'Content-Range': `bytes */${total}`,
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  }
+
+  const boundedEnd = Math.max(start, Math.min(end, total - 1));
   const chunk = blob.slice(start, boundedEnd + 1);
 
   return new Response(chunk, {
@@ -202,6 +241,8 @@ async function handleStaticRequest(req) {
     return networkResponse;
   } catch (err) {
     if (cached) return cached;
+    const ignoredSearchMatch = await cache.match(req, { ignoreSearch: true });
+    if (ignoredSearchMatch) return ignoredSearchMatch;
     if (req.mode === 'navigate') {
       try {
         const url = new URL(req.url);

@@ -24,6 +24,15 @@ export async function onRequest(context) {
     });
   }
 
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  if (cache) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+    } catch (_) {}
+  }
+
   try {
     const upstreamRes = await safeExternalFetch(targetUrl, {
       headers: {
@@ -47,10 +56,16 @@ export async function onRequest(context) {
     // Limit transcript size to 2MB to prevent memory abuse
     const trimmed = text.length > 2000000 ? text.substring(0, 2000000) : text;
 
-    return new Response(trimmed, {
+    const response = new Response(trimmed, {
       headers: corsHeaders,
       status: 200
     });
+    if (cache) {
+      try {
+        context.waitUntil(cache.put(cacheKey, response.clone()));
+      } catch (_) {}
+    }
+    return response;
   } catch (err) {
     return new Response(`Failed to fetch transcript: ${err.message}`, {
       headers: { ...corsHeaders, 'Content-Type': 'text/plain' },

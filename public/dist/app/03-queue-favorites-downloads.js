@@ -48,6 +48,14 @@ function isEpisodeQueued(guid) {
   return state.queue.some(ep => ep.guid === guid);
 }
 
+function notifyQueueOrderChanged() {
+  if (typeof invalidateStaleStandbyPreload === 'function') {
+    invalidateStaleStandbyPreload();
+  } else if (typeof window !== 'undefined' && typeof window.invalidateStaleStandbyPreload === 'function') {
+    window.invalidateStaleStandbyPreload();
+  }
+}
+
 function toggleEpisodeQueue(episode) {
   const idx = state.queue.findIndex(ep => ep.guid === episode.guid);
   if (idx !== -1) {
@@ -56,18 +64,21 @@ function toggleEpisodeQueue(episode) {
     state.queue.push(episode);
   }
   saveQueueToStorage();
+  notifyQueueOrderChanged();
   updateQueueUI();
 }
 
 function removeFromQueue(guid) {
   state.queue = state.queue.filter(ep => ep.guid !== guid);
   saveQueueToStorage();
+  notifyQueueOrderChanged();
   updateQueueUI();
 }
 
 function clearQueue() {
   state.queue = [];
   saveQueueToStorage();
+  notifyQueueOrderChanged();
   updateQueueUI();
 }
 
@@ -105,22 +116,47 @@ function updateQueueUI() {
       : (count === 1 ? '1 episode' : `${count} episodes`);
   }
 
-  const cards = document.querySelectorAll('.episode-card');
-  cards.forEach(card => {
-    const guid = card.dataset.guid;
-    const qBtn = card.querySelector('.btn-queue-ep');
-    if (qBtn) {
-      const inQueue = isEpisodeQueued(guid);
-      if (inQueue) {
-        qBtn.classList.add('is-queued');
-        qBtn.innerHTML = CARD_ICONS.QUEUE_ADDED;
-        qBtn.title = 'Remove from Up Next';
-      } else {
-        qBtn.classList.remove('is-queued');
-        qBtn.innerHTML = CARD_ICONS.QUEUE;
-        qBtn.title = 'Add to Up Next';
+  const currentQueuedGuids = new Set((state.queue || []).map(q => q && q.guid).filter(Boolean));
+  const prevQueuedGuids = updateQueueUI._lastQueuedGuids instanceof Set ? updateQueueUI._lastQueuedGuids : null;
+  const affectedGuids = new Set();
+
+  if (prevQueuedGuids) {
+    prevQueuedGuids.forEach(g => {
+      if (!currentQueuedGuids.has(g)) affectedGuids.add(g);
+    });
+    currentQueuedGuids.forEach(g => {
+      if (!prevQueuedGuids.has(g)) affectedGuids.add(g);
+    });
+  } else {
+    document.querySelectorAll('.episode-card').forEach(c => {
+      if (c.dataset.guid) affectedGuids.add(c.dataset.guid);
+    });
+  }
+  updateQueueUI._lastQueuedGuids = currentQueuedGuids;
+
+  affectedGuids.forEach(guid => {
+    const inQueue = currentQueuedGuids.has(guid);
+    document.querySelectorAll(`.episode-card[data-guid="${CSS.escape(guid)}"]`).forEach(card => {
+      const qBtn = card.querySelector('.btn-queue-ep');
+      if (qBtn) {
+        if (inQueue) {
+          qBtn.classList.add('is-queued');
+          qBtn.innerHTML = CARD_ICONS.QUEUE_ADDED;
+          qBtn.title = 'Remove from Up Next';
+        } else {
+          qBtn.classList.remove('is-queued');
+          qBtn.innerHTML = CARD_ICONS.QUEUE;
+          qBtn.title = 'Add to Up Next';
+        }
       }
-    }
+      const mobileQBtn = card.querySelector('.ep-more-item--mobile-only[data-proxy=".btn-queue-ep"]');
+      if (mobileQBtn) {
+        const mqIcon = mobileQBtn.querySelector('.ep-more-item-icon');
+        const mqLabel = mobileQBtn.querySelector('.ep-more-item-label');
+        if (mqIcon) mqIcon.innerHTML = inQueue ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE;
+        if (mqLabel) mqLabel.textContent = inQueue ? 'Remove from Up Next' : 'Add to Up Next';
+      }
+    });
   });
 
   if (elements.queueModal && !elements.queueModal.classList.contains('hidden')) {
@@ -134,14 +170,26 @@ function getAutoQueueEpisodes(limit = 10) {
   const queuedGuids = new Set((state.queue || []).map(ep => ep.guid));
   queuedGuids.add(currentGuid);
 
-  const isCurrentYouTube = Boolean(state.currentEpisode.isYouTube || state.currentEpisode.videoId || state.currentEpisode.playlistId || state.activeEngine === 'youtube');
+  const checkIsYouTube = (ep) => {
+    if (!ep) return false;
+    if (typeof isYouTubeEpisode === 'function') return isYouTubeEpisode(ep);
+    if (typeof window !== 'undefined' && typeof window.isYouTubeEpisode === 'function') return window.isYouTubeEpisode(ep);
+    return Boolean(
+      ep.isYouTube ||
+      ep.videoId ||
+      ep.playlistId ||
+      (typeof ep.audioUrl === 'string' && (ep.audioUrl.includes('youtube.com') || ep.audioUrl.includes('youtu.be')))
+    );
+  };
+
+  const isCurrentYouTube = checkIsYouTube(state.currentEpisode) || state.activeEngine === 'youtube';
 
   // Engine Separation Guard:
   // 1. If currently playing native audio, keep autoplaying native audio (STRICTLY EXCLUDE YouTube to prevent cross-engine stalls).
   // 2. If currently playing YouTube, keep autoplaying YouTube videos seamlessly (stay within YouTube playlist/channel).
   const isCompatible = (ep) => {
     if (!ep || !ep.guid || queuedGuids.has(ep.guid)) return false;
-    const isYt = Boolean(ep.isYouTube || ep.videoId || ep.playlistId);
+    const isYt = checkIsYouTube(ep);
     if (isCurrentYouTube) {
       return isYt;
     } else {
@@ -262,7 +310,7 @@ function renderQueueModalContent() {
     const cur = state.currentEpisode;
     elements.queueNowPlayingContainer.innerHTML = `
       <div class="queue-now-playing-card">
-        <div class="queue-now-playing-label">now playing</div>
+        <div class="queue-now-playing-label">${typeof t === 'function' ? t('queue.now_playing') : 'now playing'}</div>
         <div class="queue-now-playing-row">
           <img class="queue-item-artwork" src="${escapeHtml(cur.artwork || FALLBACK_ARTWORK)}" alt="">
           <div class="queue-item-info">
@@ -288,8 +336,8 @@ function renderQueueModalContent() {
   if (hasManualQueue) {
     const manualHeader = document.createElement('div');
     manualHeader.className = 'queue-section-header';
-    manualHeader.innerHTML = `<span>Up Next (${state.queue.length})</span>
-    <button class="btn-text-subtle" id="btn-clear-queue">clear all</button>`;
+    manualHeader.innerHTML = `<span>${typeof t === 'function' ? t('queue.up_next', { n: state.queue.length }) : `Up Next (${state.queue.length})`}</span>
+    <button class="btn-text-subtle" id="btn-clear-queue">${typeof t === 'function' ? t('queue.clear_all') : 'clear all'}</button>`;
   
     elements.queueItemsContainer.appendChild(manualHeader);
 
@@ -302,7 +350,7 @@ function renderQueueModalContent() {
       row.dataset.index = idx;
       row.draggable = true;
       row.innerHTML = `
-        <span class="queue-drag-handle" title="Drag to reorder">
+        <span class="queue-drag-handle" title="${typeof t === 'function' ? t('queue.drag_reorder') : 'Drag to reorder'}">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
         </span>
         <span class="queue-item-index">${idx + 1}</span>
@@ -312,10 +360,10 @@ function renderQueueModalContent() {
           <div class="queue-item-meta">${escapeHtml(ep.podcastTitle)}${ep.duration ? ` • ${escapeHtml(ep.duration)}` : ''}</div>
         </div>
         <div class="queue-item-actions">
-          <button class="btn-queue-item-play" title="Play Now">
+          <button class="btn-queue-item-play" title="${typeof t === 'function' ? t('queue.play_now') : 'Play Now'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
           </button>
-          <button class="btn-queue-item-remove" title="Remove from Queue">
+          <button class="btn-queue-item-remove" title="${typeof t === 'function' ? t('queue.remove') : 'Remove from Queue'}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -357,6 +405,7 @@ function renderQueueModalContent() {
           const item = state.queue.splice(fromIdx, 1)[0];
           state.queue.splice(toIdx, 0, item);
           saveQueueToStorage();
+          notifyQueueOrderChanged();
           updateQueueUI();
           renderQueueModalContent();
         }
@@ -397,6 +446,7 @@ function renderQueueModalContent() {
               const item = state.queue.splice(draggedIndex, 1)[0];
               state.queue.splice(toIdx, 0, item);
               saveQueueToStorage();
+              notifyQueueOrderChanged();
               updateQueueUI();
               renderQueueModalContent();
             }
@@ -425,12 +475,12 @@ function renderQueueModalContent() {
     const autoEpisodes = getAutoQueueEpisodes(8);
 
     if (autoEpisodes.length > 0) {
-      const ctxLabel = state.playbackContext?.title || 'Timeline';
+      const ctxLabel = state.playbackContext?.title || (typeof t === 'function' ? t('nav.timeline') : 'Timeline');
       const autoHeader = document.createElement('div');
       autoHeader.className = 'queue-section-header auto-queue-header';
       autoHeader.style.marginTop = hasManualQueue ? '1.25rem' : '0.25rem';
       autoHeader.innerHTML = `
-        <span>Autoplay Next</span>
+        <span>${typeof t === 'function' ? t('queue.autoplay_next') : 'Autoplay Next'}</span>
         <span class="queue-context-badge">${escapeHtml(ctxLabel)}</span>
       `;
       elements.queueItemsContainer.appendChild(autoHeader);
@@ -637,20 +687,83 @@ function updatePlayerFavButton() {
   updatePlayerStatusBadges();
 }
 
-function showToast(message, duration = 2500) {
+const _toastState = {
+  queue: [],
+  active: null,
+  timer: null,
+  abortController: null
+};
+
+function _pumpToastQueue() {
+  if (_toastState.active || _toastState.queue.length === 0) return;
+  const item = _toastState.queue.shift();
+  _toastState.active = item;
+
   let toast = document.getElementById('app-toast');
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'app-toast';
     toast.className = 'app-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
     document.body.appendChild(toast);
+  } else {
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
   }
-  toast.textContent = message;
+
+  if (_toastState.abortController) {
+    _toastState.abortController.abort();
+  }
+  _toastState.abortController = new AbortController();
+
+  toast.textContent = item.message;
   toast.classList.add('show');
-  clearTimeout(toast._timeout);
-  toast._timeout = setTimeout(() => {
+
+  clearTimeout(_toastState.timer);
+  _toastState.timer = setTimeout(() => {
     toast.classList.remove('show');
-  }, duration);
+    _toastState.active = null;
+    if (_toastState.abortController) {
+      _toastState.abortController.abort();
+      _toastState.abortController = null;
+    }
+    _pumpToastQueue();
+  }, item.duration);
+}
+
+function showToast(message, durationOrOptions = 2500) {
+  const opts = typeof durationOrOptions === 'object' && durationOrOptions !== null
+    ? durationOrOptions
+    : { duration: durationOrOptions };
+  const text = String(message || '').trim();
+  if (!text) return;
+  const duration = Math.max(800, Number(opts.duration) || 2500);
+  const dedupeKey = String(opts.dedupeKey || text).toLowerCase();
+
+  if (_toastState.active && _toastState.active.dedupeKey === dedupeKey) {
+    clearTimeout(_toastState.timer);
+    _toastState.timer = setTimeout(() => {
+      const toast = document.getElementById('app-toast');
+      if (toast) toast.classList.remove('show');
+      _toastState.active = null;
+      if (_toastState.abortController) {
+        _toastState.abortController.abort();
+        _toastState.abortController = null;
+      }
+      _pumpToastQueue();
+    }, duration);
+    return;
+  }
+
+  if (_toastState.queue.some((q) => q.dedupeKey === dedupeKey)) {
+    return;
+  }
+
+  _toastState.queue.push({ message: text, duration, dedupeKey });
+  _pumpToastQueue();
 }
 
 async function shareContent({ title, text, url }) {
@@ -746,6 +859,7 @@ async function syncFavoritesWithD1() {
 }
 
 async function syncFavoriteToD1(ep, isFavorite) {
+  if (!state.sessionToken && storage.getItem('anypod_has_session') !== '1') return;
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (state.sessionToken) headers['X-Session-Token'] = state.sessionToken;
@@ -923,22 +1037,43 @@ async function downloadEpisode(ep) {
       throw new Error('Unable to download audio stream');
     }
 
-    const blob = await response.blob();
-    const approxSize = blob.size || 0;
+    const contentType = response.headers.get('content-type') || 'audio/mpeg';
+    const contentLengthHeader = parseInt(response.headers.get('content-length') || '0', 10) || 0;
+    let approxSize = contentLengthHeader;
 
     if ('caches' in window) {
       const audioCache = await caches.open('anypod-audio-v1');
       const headers = new Headers();
-      headers.set('Content-Type', blob.type || 'audio/mpeg');
-      headers.set('Content-Length', String(blob.size));
+      headers.set('Content-Type', contentType);
+      if (contentLengthHeader > 0) {
+        headers.set('Content-Length', String(contentLengthHeader));
+      }
       headers.set('Accept-Ranges', 'bytes');
-      const cacheResponse = new Response(blob, {
-        status: 200,
-        statusText: 'OK',
-        headers: headers
-      });
-      await audioCache.put(ep.audioUrl, cacheResponse);
+
+      if (response.body) {
+        const cacheResponse = new Response(response.body, {
+          status: 200,
+          statusText: 'OK',
+          headers: headers
+        });
+        await audioCache.put(ep.audioUrl, cacheResponse);
+      } else {
+        const blob = await response.blob();
+        approxSize = blob.size || approxSize;
+        if (blob.size > 0 && !headers.has('Content-Length')) {
+          headers.set('Content-Length', String(blob.size));
+        }
+        const cacheResponse = new Response(blob, {
+          status: 200,
+          statusText: 'OK',
+          headers: headers
+        });
+        await audioCache.put(ep.audioUrl, cacheResponse);
+      }
       notifyServiceWorkerAudioCache();
+    } else if (!approxSize) {
+      const blob = await response.blob();
+      approxSize = blob.size || 0;
     }
 
     state.downloadedEpisodes[ep.guid] = {
@@ -1060,11 +1195,21 @@ function setupNetworkListeners() {
   };
   window.addEventListener('online', updateStatus);
   window.addEventListener('offline', updateStatus);
+  let continueResizeTimer = null;
   window.addEventListener('resize', () => {
-    if (state.continueCollapsed && state.allEpisodes.length > 0) {
-      renderContinueShelf();
-    }
-  });
+    clearTimeout(continueResizeTimer);
+    continueResizeTimer = setTimeout(() => {
+      if (state.continueCollapsed && state.allEpisodes.length > 0) {
+        renderContinueShelf();
+      }
+    }, 150);
+  }, { passive: true });
   updateStatus();
+}
+
+if (window.AnypodI18n && typeof window.AnypodI18n.onLanguageChange === 'function') {
+  window.AnypodI18n.onLanguageChange(() => {
+    renderQueueModalContent();
+  });
 }
 

@@ -1,0 +1,205 @@
+{
+  "lang": "fr",
+  "label": "Français",
+  "totalShows": 22,
+  "shows": [
+    {
+      "title": "Les Odyssées (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/podcast_c361798b-d6e3-4282-ba0a-ebb051b9e424.xml",
+      "lang": "fr",
+      "category": "audiobooks",
+      "topic": "kids",
+      "badge": "FR • Histoires",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2026/04/2bab1da1-f313-4183-88f3-d31acfdb9079/1400x1400_sc_carre-les-odyssees-avril-2026.jpg?1796665466251"
+    },
+    {
+      "title": "Affaires sensibles (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/podcast_0b91efaf-26e6-11e4-907f-782bcb6744eb.xml",
+      "lang": "fr",
+      "category": "audiobooks",
+      "topic": "stories",
+      "badge": "FR • Récits",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2023/04/7b50cf5f-f5bd-4dc4-8b1d-b08666768dcf/1400x1400_sc_affaires-sensibles.jpg?1796662247994"
+    },
+    {
+      "title": "Chaleur Humaine (Le Monde)",
+      "feed": "https://feeds.acast.com/public/shows/68db9a016d92c33f9c2eff83",
+      "lang": "fr",
+      "category": "science",
+      "topic": "climate",
+      "badge": "FR • Climat",
+      "artwork": "https://assets.pippa.io/shows/68db9a016d92c33f9c2eff83/show-cover.jpg"
+    },
+    {
+      "title": "La Terre au carré (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10078.xml",
+      "lang": "fr",
+      "category": "science",
+      "topic": "nature",
+      "badge": "FR • Écologie",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2022/06/a7fc766f-3e49-45a0-a41f-5512d5c0f8c1/1400x1400_les-pieds-sur-terre.jpg?1796684474705"
+    },
+    {
+      "title": "Sixième Science (20 Minutes)",
+      "feed": "https://feeds.acast.com/public/shows/sixieme-science",
+      "lang": "fr",
+      "category": "science",
+      "topic": "science",
+      "badge": "FR • Sciences",
+      "artwork": "https://assets.pippa.io/shows/611d237d06c05e1d9ef406ca/1738664112974-ef0a2a76-99b9-4a08-8b28-f45ee7433eaa.jpeg"
+    },
+    {
+      "title": "La Science, CQFD (France Culture)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10076.xml",
+      "lang": "fr",
+      "category": "science",
+      "topic": "science",
+      "badge": "FR • Sciences",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2026/03/d8dd4d3d-0d36-4b42-acf1-e99d7b29be8e/1400x1400_sc_sc-sc-le-cours-de-l-histoire.jpg?1796679675532"
+    },
+    {
+      "title": "Baleine sous gravillon",
+      "feed": "https://feed.ausha.co/BNxwOTwv2gLX",
+      "lang": "fr",
+      "category": "science",
+      "topic": "nature",
+      "badge": "FR • Vivant",
+      "artwork": "https://image.ausha.co/CQMRa8hZ950ZAamQlgLxjsA38VuxGAXyvYCZXFXK_1400x1400.jpeg?t=1676299768"
+    },
+    {
+      "title": "Sur les épaules de Darwin",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_11553.xml",
+      "lang": "fr",
+      "category": "science",
+      "topic": "nature",
+      "badge": "FR • Évolution",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2022/01/04f722eb-ed54-439f-9be6-532ecad002c9/1400x1400_radio-france-avatar.jpg"
+    },
+    {
+      "title": "France Culture - Enjeux internationaux",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10351.xml",
+      "lang": "fr",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "FR • Monde",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2021/09/adc45af4-6e3a-470c-a1cb-ae6bbf3997e8/1400x1400_rf_omm_0000031295_ite.jpg?1796633215707"
+    },
+    {
+      "title": "RFI - Géopolitique, le débat",
+      "feed": "https://apis.rfi.fr/products/get_product/rfi_getpodcast_by_nid?token_application=975d23b8-7a07-11e8-9f62-005056a90194&program.entrepriseId=WB1294-RFI-FR-20090930",
+      "lang": "fr",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "FR • Débat",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/98/ee/ea/98eeea22-85e5-5c6f-217f-fb7c4e286d05/mza_16645382511020718594.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Paroles d'histoire (FR)",
+      "feed": "https://parolesdhistoire.fr/index.php/feed/podcast/",
+      "lang": "fr",
+      "category": "history",
+      "topic": "ideas",
+      "badge": "FR • Débats",
+      "artwork": "https://static.audiomeans.fr/img/podcast/97b25862-d2be-4132-8284-2d1289909e16.jpg"
+    },
+    {
+      "title": "Le cours de l'histoire (France Culture)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10075.xml",
+      "lang": "fr",
+      "category": "history",
+      "topic": "ideas",
+      "badge": "FR • Savoirs",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2025/02/c82f77f0-edd6-421b-a686-4c0464b21c41/1400x1400_sc_les-matins.jpg?1796699225955"
+    },
+    {
+      "title": "Concordance des temps",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10074.xml",
+      "lang": "fr",
+      "category": "history",
+      "topic": "world",
+      "badge": "FR • Temps",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production/2023/06/9cee7dd1-ee0d-4b88-b764-3cf9b748c266/1400x1400_sc_rf_omm_l00005_ite.jpg"
+    },
+    {
+      "title": "Pop Cult (France Inter)",
+      "feed": "https://popculttour.lepodcast.fr/rss",
+      "lang": "fr",
+      "category": "entertainment",
+      "topic": "pop",
+      "badge": "FR • Culture Pop",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/47/cc/7a/47cc7acb-1d19-7100-e4a3-ffb190775222/mza_7605070237467380222.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Blockbusters (France Inter)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10080.xml",
+      "lang": "fr",
+      "category": "entertainment",
+      "topic": "cinema",
+      "badge": "FR • Cinéma",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2023/07/c0cf9bb0-0175-4079-9a9f-9ce0995d6f0c/1400x1400_sc_rf_omm_0000006008_ite.jpg"
+    },
+    {
+      "title": "After Foot (RMC)",
+      "feed": "https://feeds.simplecast.com/VVMraBM_",
+      "lang": "fr",
+      "category": "sports",
+      "topic": "football",
+      "badge": "FR • Football",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1b/62/36/1b6236c8-db2b-0fa7-8530-b1691607962a/mza_8114194240759444394.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "L'Équipe du Soir",
+      "feed": "https://feed.ausha.co/yXADQCgVlXGY",
+      "lang": "fr",
+      "category": "sports",
+      "topic": "football",
+      "badge": "FR • Débat",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/c1/9a/e8/c19ae846-02ad-2979-052e-9a0c698af130/mza_1308252387494690703.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Underscore (FR)",
+      "feed": "https://feeds.acast.com/public/shows/43160adc-fadd-4764-b93f-aa1ca93f22bf",
+      "lang": "fr",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "FR • Tech & Dev",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/49/1b/52/491b523c-404c-9d8e-f810-beedcdd2d8b1/mza_12879556782584196351.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Tech Café (FR)",
+      "feed": "https://techcafe.fr/feed/podcast",
+      "lang": "fr",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "FR • Actualité",
+      "artwork": "https://techcafe.fr/wp-content/plugins/powerpress/itunes_default.jpg"
+    },
+    {
+      "title": "Transfert (Slate FR)",
+      "feed": "https://feeds.audiomeans.fr/feed/f02d124c-01fa-4ddc-a6fe-9363f52c58bc.xml",
+      "lang": "fr",
+      "category": "social",
+      "topic": "stories",
+      "badge": "FR • Intime",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/3a/34/1f/3a341fd1-41ac-401b-2721-50e2245be56d/mza_7797341130086209673.png/100x100bb.jpg"
+    },
+    {
+      "title": "Les Pieds sur terre (France Culture)",
+      "feed": "https://radiofrance-podcast.net/podcast09/rss_10077.xml",
+      "lang": "fr",
+      "category": "social",
+      "topic": "stories",
+      "badge": "FR • Vrai",
+      "artwork": "https://www.radiofrance.fr/s3/cruiser-production-eu3/2023/09/21a14c9c-9577-4f39-8ce5-822feb694c11/1400x1400_sc_rf_omm_0000000659_ite.jpg"
+    },
+    {
+      "title": "Émotions (Louie Media)",
+      "feed": "https://feeds.acast.com/public/shows/emotions",
+      "lang": "fr",
+      "category": "social",
+      "topic": "psychology",
+      "badge": "FR • Ressenti",
+      "artwork": "https://assets.pippa.io/shows/6166bd6b86d7b1034720b5c2/1693813960645-c13796b4f590602495f5a2e7544c9999.jpeg"
+    }
+  ]
+}

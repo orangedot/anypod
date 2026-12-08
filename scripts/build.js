@@ -351,8 +351,15 @@ if (fs.existsSync(legacyAppJs)) {
   fs.unlinkSync(legacyAppJs);
 }
 
+const publicCdnDefine = {
+  '__ANYPOD_PUBLIC_CDN_URL__': JSON.stringify(
+    process.env.VITE_PUBLIC_CDN_URL !== undefined ? process.env.VITE_PUBLIC_CDN_URL : 'https://cdn.anypod.org'
+  )
+};
+
 // 1. Bundle and minify Core Shell JS (app.min.js)
 await esbuild.build({
+  define: publicCdnDefine,
   stdin: {
     contents: assembledCoreJs,
     resolveDir: publicDir,
@@ -369,6 +376,7 @@ await esbuild.build({
 
 // 2. Bundle and minify Deferred Audio Player Engine JS (player.min.js)
 await esbuild.build({
+  define: publicCdnDefine,
   stdin: {
     contents: assembledPlayerJs,
     resolveDir: publicDir,

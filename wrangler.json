@@ -25,6 +25,10 @@
 			"bucket_name": "anypod-audio",
 			"binding": "anypod_audio",
 			"remote": true
+		},
+		{
+			"binding": "PUBLIC_CDN",
+			"bucket_name": "anypod-public-cdn"
 		}
 	],
 	"vars": {

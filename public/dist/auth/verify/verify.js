@@ -1,6 +1,13 @@
 (function () {
   const urlParams = new URLSearchParams(window.location.search);
   const token = urlParams.get('token');
+  if (token && window.history && typeof window.history.replaceState === 'function') {
+    const cleanParams = new URLSearchParams(window.location.search);
+    cleanParams.delete('token');
+    const qs = cleanParams.toString();
+    const cleanUrl = window.location.pathname + (qs ? `?${qs}` : '') + (window.location.hash || '');
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
   const btn = document.getElementById('btn-confirm');
   const errorBox = document.getElementById('error-box');
   const infoText = document.getElementById('info-text');

@@ -363,5 +363,12 @@
   "add.search_placeholder": "buscar nombre de pódcast o tema...",
   "add.search_btn": "buscar",
   "add.rss_label": "o pegar url directa del canal rss",
-  "add.rss_btn": "añadir url"
+  "add.rss_btn": "añadir url",
+  "queue.now_playing": "reproduciendo",
+  "queue.up_next": "A continuación ({n})",
+  "queue.clear_all": "vaciar todo",
+  "queue.autoplay_next": "Reproducción automática",
+  "queue.play_now": "Reproducir ahora",
+  "queue.remove": "Quitar de la cola",
+  "queue.drag_reorder": "Arrastrar para reordenar"
 }

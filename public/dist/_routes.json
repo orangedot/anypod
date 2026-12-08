@@ -1,15 +1,7 @@
 {
   "version": 1,
   "include": [
-    "/",
-    "/dj",
-    "/dj/*",
-    "/sets",
-    "/sets/*",
-    "/audio",
     "/audio/*",
-    "/studio",
-    "/studio/*",
     "/feeds/*",
     "/embed/*",
     "/api/*"

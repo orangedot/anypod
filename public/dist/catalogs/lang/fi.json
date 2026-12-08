@@ -1,0 +1,79 @@
+{
+  "lang": "fi",
+  "label": "Suomi",
+  "totalShows": 8,
+  "shows": [
+    {
+      "title": "Tiedetrippi",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-50438875.rss",
+      "lang": "fi",
+      "category": "science",
+      "topic": "science",
+      "badge": "FI • Tiede",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-50438875-1637234353349"
+    },
+    {
+      "title": "Tiedeykkönen",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-1403833.rss",
+      "lang": "fi",
+      "category": "science",
+      "topic": "science",
+      "badge": "FI • Tiede",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-1403833-1772114936519"
+    },
+    {
+      "title": "Tiedeykkönen Extra",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-4039204.rss",
+      "lang": "fi",
+      "category": "science",
+      "topic": "science",
+      "badge": "FI • Tiede",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-4039204-1605004889055"
+    },
+    {
+      "title": "Uutispodcast",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-61894955.rss",
+      "lang": "fi",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "FI • Uutiset",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-61894955-1795175549264"
+    },
+    {
+      "title": "Politiikkaradio",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-1485162.rss",
+      "lang": "fi",
+      "category": "democracy",
+      "topic": "civics",
+      "badge": "FI • Politiikka",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/39-1300667666712123a138"
+    },
+    {
+      "title": "Yle Uutiset",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-3235352.rss",
+      "lang": "fi",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "FI • Maailma",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-3235352-1744112582051"
+    },
+    {
+      "title": "Kalle Haatanen",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-1853467.rss",
+      "lang": "fi",
+      "category": "social",
+      "topic": "philosophy",
+      "badge": "FI • Filosofia",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-1853467-1601536694101"
+    },
+    {
+      "title": "Urheiluilta",
+      "feed": "https://feeds.yle.fi/areena/v1/series/1-1386806.rss",
+      "lang": "fi",
+      "category": "sports",
+      "topic": "analytics",
+      "badge": "FI • Urheilu",
+      "artwork": "https://img.img-cdn.yle.fi/w_1400,h_1400,crop_fill,layerImage_areena@@podcast-watermark-icon,layerX_1176,layerY_1176,layerW_224,f_jpg/13-1-1386806"
+    }
+  ]
+}

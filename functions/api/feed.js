@@ -1,7 +1,20 @@
-import { getUserFromRequest, isValidExternalUrl, isListenerPro, safeExternalFetch } from './utils.js';
+import {
+  getUserFromRequest,
+  isValidExternalUrl,
+  isListenerPro,
+  safeExternalFetch,
+  readTextWithByteLimit,
+  extractYtInitialData,
+  withSafeProxyHeaders
+} from './utils.js';
+
+const MAX_FEED_BYTES = 4 * 1024 * 1024;
+const VALID_PLAYLIST_ID = /^[a-zA-Z0-9_-]{2,100}$/;
+const PUBLIC_FEED_CACHE_CONTROL = 'public, max-age=3600, s-maxage=7200, stale-while-revalidate=14400';
 
 export async function onRequest(context) {
   const { request, env } = context;
+  const waitUntil = typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : null;
   const reqUrl = new URL(request.url);
   const urlParams = reqUrl.searchParams;
   let targetUrl = urlParams.get('url');
@@ -10,20 +23,26 @@ export async function onRequest(context) {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token',
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=3600, s-maxage=7200, stale-while-revalidate=14400'
+    'Content-Type': 'application/json; charset=utf-8'
   };
 
   if (request.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders, status: 204 });
   }
 
-  // Check if target is a YouTube URL and gate to Listener Pro
+  if (request.method !== 'GET' && request.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+      status: 405
+    });
+  }
+
   let isYouTubeTarget = false;
   if (targetUrl) {
     try {
       const parsed = new URL(targetUrl);
-      if (parsed.hostname.includes('youtube.com') || parsed.hostname.includes('youtu.be')) {
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') {
         isYouTubeTarget = true;
       }
     } catch (_) {}
@@ -34,14 +53,14 @@ export async function onRequest(context) {
   const continuation = urlParams.get('continuation');
 
   if (isYouTubeTarget || (isBatch && playlistId)) {
-    const user = await getUserFromRequest(request, env);
+    const user = await getUserFromRequest(request, env, waitUntil);
     if (!isListenerPro(user)) {
       return new Response(JSON.stringify({
         error: 'pro_required',
         feature: 'youtube_playlists',
         message: 'YouTube playlist streaming is currently reserved for Listener Pro accounts.'
       }), {
-        headers: corsHeaders,
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
         status: 403
       });
     }
@@ -51,8 +70,8 @@ export async function onRequest(context) {
   const cacheKeyUrl = new URL(reqUrl.toString());
   const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
 
-  // 0. Check Cloudflare Edge Cache for GET requests (0.1ms CPU hit)
-  if (request.method === 'GET' && cache) {
+  const hasConditionalHeaders = Boolean(request.headers.get('If-None-Match') || request.headers.get('If-Modified-Since'));
+  if (request.method === 'GET' && cache && !(isBatch && playlistId) && !hasConditionalHeaders) {
     try {
       const cachedRes = await cache.match(cacheKey);
       if (cachedRes) {
@@ -61,8 +80,13 @@ export async function onRequest(context) {
     } catch (_) {}
   }
 
-  // 1. YouTube continuation pagination requests
   if (isBatch && playlistId) {
+    if (!VALID_PLAYLIST_ID.test(playlistId)) {
+      return new Response(JSON.stringify({ error: 'Invalid playlistId parameter', episodes: [], nextToken: null }), {
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+        status: 400
+      });
+    }
     try {
       let batchData = await fetchYouTubePlaylistBatch(playlistId, continuation);
       if ((!batchData || batchData.episodes.length === 0) && !continuation) {
@@ -71,28 +95,45 @@ export async function onRequest(context) {
           batchData = meta.initialBatch;
         }
       }
-      const res = new Response(JSON.stringify(batchData || { episodes: [], nextToken: null }), {
-        headers: corsHeaders,
+      return new Response(JSON.stringify(batchData || { episodes: [], nextToken: null }), {
+        headers: { ...corsHeaders, 'Cache-Control': 'private, max-age=300' },
         status: 200
       });
-      if (cache && batchData?.episodes?.length > 0) {
-        try { context.waitUntil(cache.put(cacheKey, res.clone())); } catch (_) {}
-      }
-      return res;
     } catch (err) {
       return new Response(JSON.stringify({ error: err.message, episodes: [], nextToken: null }), {
-        headers: corsHeaders,
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
         status: 500
       });
     }
   }
 
-  // 2. Batch feed requests from subscriptions (POST /api/feed)
   if (request.method === 'POST') {
     try {
-      const body = await request.json();
+      const rawBody = await readTextWithByteLimit(request, 65536);
+      const body = JSON.parse(rawBody);
       if (body.urls && Array.isArray(body.urls)) {
         const validUrls = body.urls.filter(u => typeof u === 'string' && isValidExternalUrl(u)).slice(0, 25);
+        const hasYouTubeUrl = validUrls.some((u) => {
+          try {
+            const h = new URL(u).hostname.toLowerCase();
+            return h === 'youtube.com' || h.endsWith('.youtube.com') || h === 'youtu.be';
+          } catch (_) {
+            return false;
+          }
+        });
+        if (hasYouTubeUrl) {
+          const user = await getUserFromRequest(request, env, waitUntil);
+          if (!isListenerPro(user)) {
+            return new Response(JSON.stringify({
+              error: 'pro_required',
+              feature: 'youtube_playlists',
+              message: 'YouTube playlist streaming is currently reserved for Listener Pro accounts.'
+            }), {
+              headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+              status: 403
+            });
+          }
+        }
         const results = await Promise.allSettled(
           validUrls.map(async (u) => {
             try {
@@ -111,7 +152,10 @@ export async function onRequest(context) {
               if (cache && parsed && !parsed.error && !parsed.itunesBlock) {
                 try {
                   const subKey = new Request(`${reqUrl.origin}/api/feed?url=${encodeURIComponent(u)}`, { method: 'GET' });
-                  const subRes = new Response(JSON.stringify(withUrl), { headers: corsHeaders, status: 200 });
+                  const subRes = new Response(JSON.stringify(withUrl), {
+                    headers: { ...corsHeaders, 'Cache-Control': PUBLIC_FEED_CACHE_CONTROL },
+                    status: 200
+                  });
                   context.waitUntil(cache.put(subKey, subRes));
                 } catch (_) {}
               }
@@ -132,29 +176,27 @@ export async function onRequest(context) {
           .map(r => r.value);
         
         return new Response(JSON.stringify({ success: true, feeds }), {
-          headers: corsHeaders,
+          headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
           status: 200
         });
       }
     } catch (err) {
       return new Response(JSON.stringify({ error: 'Invalid JSON body: ' + err.message }), {
-        headers: corsHeaders,
-        status: 400
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+        status: err?.status === 413 ? 413 : 400
       });
     }
   }
 
-  // 3. Single feed validation
   if (!targetUrl || !isValidExternalUrl(targetUrl)) {
     return new Response(JSON.stringify({ 
       error: 'Invalid or disallowed feed URL parameter.' 
     }), {
-      headers: corsHeaders,
+      headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
       status: 400
     });
   }
 
-  // 4. Raw XML Stream Pass-Through Mode (?raw=1) — 0ms Cloudflare XML parsing CPU!
   if (urlParams.get('raw') === '1') {
     try {
       const ifNoneMatch = request.headers.get('If-None-Match');
@@ -169,23 +211,23 @@ export async function onRequest(context) {
       let upstreamRes = await safeExternalFetch(targetUrl, {
         headers: fetchHeaders,
         cf: { cacheTtl: 900, cacheEverything: true },
-        signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+        signal: AbortSignal.timeout(15000)
       });
 
       if (upstreamRes.status === 304) {
-        return new Response(null, { status: 304, headers: corsHeaders });
+        return new Response(null, { status: 304, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
       }
 
-      // Upstream fallback: if blocked by CDN/bot protection with 403/401, retry with AppleCoreMedia podcast UA
       if (!upstreamRes.ok && (upstreamRes.status === 403 || upstreamRes.status === 401)) {
         try {
+          try { await upstreamRes.body?.cancel(); } catch (_) {}
           const retryRes = await safeExternalFetch(targetUrl, {
             headers: {
               ...fetchHeaders,
               'User-Agent': 'AppleCoreMedia/1.0.0.21E236 (Macintosh; U; Intel Mac OS X 14_4_1; en_us) Podcast/1.0'
             },
             cf: { cacheTtl: 900, cacheEverything: true },
-            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+            signal: AbortSignal.timeout(15000)
           });
           if (retryRes.ok || retryRes.status === 304) {
             upstreamRes = retryRes;
@@ -194,56 +236,69 @@ export async function onRequest(context) {
       }
 
       if (upstreamRes.status === 304) {
-        return new Response(null, { status: 304, headers: corsHeaders });
+        return new Response(null, { status: 304, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
       }
 
       if (!upstreamRes.ok) {
-        return new Response(`Upstream HTTP ${upstreamRes.status}`, { status: upstreamRes.status, headers: corsHeaders });
+        try { await upstreamRes.body?.cancel(); } catch (_) {}
+        return new Response(`Upstream HTTP ${upstreamRes.status}`, {
+          status: upstreamRes.status,
+          headers: { ...corsHeaders, 'Cache-Control': 'no-store' }
+        });
       }
-      const rawHeaders = {
-        ...corsHeaders,
-        'Content-Type': upstreamRes.headers.get('content-type') || 'application/xml; charset=utf-8'
-      };
-      const etag = upstreamRes.headers.get('etag');
-      if (etag) rawHeaders['ETag'] = etag;
-      const lastMod = upstreamRes.headers.get('last-modified');
-      if (lastMod) rawHeaders['Last-Modified'] = lastMod;
 
-      const streamRes = new Response(upstreamRes.body, { status: 200, headers: rawHeaders });
-      if (cache) {
+      const xmlText = await readTextWithByteLimit(upstreamRes, MAX_FEED_BYTES);
+      const firstItemIdx = xmlText.search(/<(?:item|entry)\b/i);
+      const channelHeader = firstItemIdx !== -1 ? xmlText.slice(0, firstItemIdx) : xmlText.slice(0, 16384);
+      const isBlockedOrLocked = /<itunes:block>\s*yes\s*<\/itunes:block>/i.test(channelHeader)
+        || /<podcast:locked[^>]*>\s*yes\s*<\/podcast:locked>/i.test(channelHeader);
+
+      const rawHeaders = withSafeProxyHeaders(new Headers(corsHeaders), 'application/xml; charset=utf-8');
+      rawHeaders.set('Cache-Control', isBlockedOrLocked ? 'private, no-store' : PUBLIC_FEED_CACHE_CONTROL);
+      const etag = upstreamRes.headers.get('etag');
+      if (etag) rawHeaders.set('ETag', etag);
+      const lastMod = upstreamRes.headers.get('last-modified');
+      if (lastMod) rawHeaders.set('Last-Modified', lastMod);
+
+      const streamRes = new Response(xmlText, { status: 200, headers: rawHeaders });
+      if (cache && !isBlockedOrLocked && !hasConditionalHeaders) {
         try { context.waitUntil(cache.put(cacheKey, streamRes.clone())); } catch (_) {}
       }
       return streamRes;
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: corsHeaders });
+      return new Response(JSON.stringify({ error: err.message }), {
+        status: err?.status === 413 ? 413 : 502,
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' }
+      });
     }
   }
 
-  // 5. Lazy On-Demand Single-Episode Full Show Notes (?guid=...&fullContent=1)
   const targetGuid = urlParams.get('guid');
   if (targetGuid && urlParams.get('fullContent') === '1') {
     try {
       const noteData = await fetchSingleEpisodeContent(targetUrl, targetGuid);
-      const res = new Response(JSON.stringify(noteData), { headers: corsHeaders, status: 200 });
+      const res = new Response(JSON.stringify(noteData), {
+        headers: { ...corsHeaders, 'Cache-Control': noteData.content ? PUBLIC_FEED_CACHE_CONTROL : 'no-store' },
+        status: 200
+      });
       if (cache && noteData.content) {
         try { context.waitUntil(cache.put(cacheKey, res.clone())); } catch (_) {}
       }
       return res;
     } catch (err) {
       return new Response(JSON.stringify({ guid: targetGuid, content: '', error: err.message }), {
-        headers: corsHeaders,
-        status: 200
+        headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+        status: err?.status === 413 ? 413 : 200
       });
     }
   }
 
   try {
     const feedData = await fetchAndParseFeed(targetUrl);
-    const resHeaders = { ...corsHeaders };
-    if (feedData && feedData.itunesBlock) {
-      // Explicit <itunes:block> Guard: private feeds are excluded from shared public edge cache
-      resHeaders['Cache-Control'] = 'private, no-cache, no-store';
-    }
+    const resHeaders = {
+      ...corsHeaders,
+      'Cache-Control': (feedData && feedData.itunesBlock) ? 'private, no-cache, no-store' : PUBLIC_FEED_CACHE_CONTROL
+    };
     const res = new Response(JSON.stringify(feedData), {
       headers: resHeaders,
       status: 200
@@ -263,55 +318,6 @@ export async function onRequest(context) {
       status: 200
     });
   }
-}
-
-/**
- * Safely extracts ytInitialData JSON object from YouTube HTML without regex catastrophic backtracking.
- */
-function extractYtInitialData(html) {
-  if (!html) return null;
-  const marker = 'ytInitialData';
-  const markerIdx = html.indexOf(marker);
-  if (markerIdx === -1) return null;
-
-  const equalIdx = html.indexOf('=', markerIdx + marker.length);
-  if (equalIdx === -1 || equalIdx - markerIdx > 20) return null;
-
-  const jsonStart = html.indexOf('{', equalIdx);
-  if (jsonStart === -1 || jsonStart - equalIdx > 10) return null;
-
-  let depth = 0;
-  let inString = false;
-  let escape = false;
-  for (let i = jsonStart; i < html.length; i++) {
-    const char = html[i];
-    if (escape) {
-      escape = false;
-      continue;
-    }
-    if (char === '\\') {
-      escape = true;
-      continue;
-    }
-    if (char === '"') {
-      inString = !inString;
-      continue;
-    }
-    if (!inString) {
-      if (char === '{') depth++;
-      else if (char === '}') {
-        depth--;
-        if (depth === 0) {
-          try {
-            return JSON.parse(html.slice(jsonStart, i + 1));
-          } catch (_) {
-            return null;
-          }
-        }
-      }
-    }
-  }
-  return null;
 }
 
 function parseRelativeDate(str) {
@@ -588,14 +594,15 @@ function parseVideosFromInnerTube(data) {
  */
 async function fetchYouTubePlaylistMetadata(playlistId) {
   try {
-    const res = await fetch(`https://www.youtube.com/playlist?list=${playlistId}`, {
+    const res = await safeExternalFetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Accept-Language': 'en-US,en;q=0.9'
-      }
+      },
+      signal: AbortSignal.timeout(10000)
     });
     if (!res.ok) return null;
-    const html = await res.text();
+    const html = await readTextWithByteLimit(res, 3 * 1024 * 1024);
 
     let countMatch = html.match(/"videoCountText":\s*\{\s*"runs":\s*\[\s*\{\s*"text":\s*"([\d,.]+)"/i) 
                   || html.match(/"itemCount":\s*"([\d,.]+)"/i)
@@ -658,7 +665,7 @@ async function fetchYouTubePlaylistBatch(playlistId, continuationToken = null) {
             browseId: playlistId.startsWith('VL') ? playlistId : `VL${playlistId}`
           };
 
-      const res = await fetch(url, {
+      const res = await safeExternalFetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -668,7 +675,8 @@ async function fetchYouTubePlaylistBatch(playlistId, continuationToken = null) {
           'X-YouTube-Client-Name': client.clientName === 'ANDROID' ? '3' : '1',
           'X-YouTube-Client-Version': client.clientVersion
         },
-        body: JSON.stringify(body)
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10000)
       });
 
       if (!res.ok) continue;
@@ -741,18 +749,18 @@ async function fetchAndParseFeed(inputUrl) {
       };
     }
 
-    // 3. Fallback: YouTube Atom RSS Feed (15 items)
-    const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`;
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`;
     try {
-      const res = await fetch(rssUrl, {
+      const res = await safeExternalFetch(rssUrl, {
         headers: {
           'User-Agent': 'Anypod/1.0 (+CloudflarePages)',
           'Accept': 'application/atom+xml, application/xml, text/xml, */*'
-        }
+        },
+        signal: AbortSignal.timeout(10000)
       });
 
       if (res.ok) {
-        const xmlText = await res.text();
+        const xmlText = await readTextWithByteLimit(res, MAX_FEED_BYTES);
         const feedData = parsePodcastXml(xmlText, rssUrl, inputUrl);
         if (feedData.episodes && feedData.episodes.length > 0) {
           feedData.playlistId = playlistId;
@@ -811,14 +819,14 @@ async function fetchAndParseFeed(inputUrl) {
     throw new Error(`HTTP ${response.status}: Unable to fetch feed`);
   }
 
-  const xmlText = await response.text();
+  const xmlText = await readTextWithByteLimit(response, MAX_FEED_BYTES);
   return parsePodcastXml(xmlText, inputUrl, inputUrl);
 }
 
 async function fetchYouTubeOEmbedFallback(playlistId, originalUrl) {
-  const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${playlistId}`)}&format=json`;
+  const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`)}&format=json`;
   
-  const res = await fetch(oembedUrl);
+  const res = await safeExternalFetch(oembedUrl, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) {
     throw new Error(`YouTube Playlist (ID: ${playlistId}) not found or is set to Private.`);
   }
@@ -1023,7 +1031,7 @@ async function fetchSingleEpisodeContent(inputUrl, targetGuid) {
     signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(8500) : undefined
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const xml = await response.text();
+  const xml = await readTextWithByteLimit(response, MAX_FEED_BYTES);
 
   const itemRegex = /<(?:item|entry)[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi;
   let m;

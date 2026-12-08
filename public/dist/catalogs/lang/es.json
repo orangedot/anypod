@@ -1,0 +1,250 @@
+{
+  "lang": "es",
+  "label": "Español",
+  "totalShows": 27,
+  "shows": [
+    {
+      "title": "Ficción sonora (RNE)",
+      "feed": "https://www.rtve.es/api/programas/11271/audios.rss",
+      "lang": "es",
+      "category": "audiobooks",
+      "topic": "fiction",
+      "badge": "ES • Ficción",
+      "artwork": "https://img.rtve.es/imagenes/ficcion-sonora/1623971104565.jpg"
+    },
+    {
+      "title": "Los santos inocentes (RNE)",
+      "feed": "https://www.rtve.es/api/programas/136112/audios.rss",
+      "lang": "es",
+      "category": "audiobooks",
+      "topic": "classics",
+      "badge": "ES • Novela",
+      "artwork": "https://img.rtve.es/imagenes/los-santos-inocentes/1624021150643.jpg"
+    },
+    {
+      "title": "Soñadores (RNE)",
+      "feed": "https://www.rtve.es/api/programas/119950/audios.rss",
+      "lang": "es",
+      "category": "audiobooks",
+      "topic": "fiction",
+      "badge": "ES • Ficción",
+      "artwork": "https://img.rtve.es/imagenes/sonadores/01727168541196.jpg"
+    },
+    {
+      "title": "A Hombros de Gigantes (RNE)",
+      "feed": "https://api.rtve.es/api/programas/1873/audios.rss",
+      "lang": "es",
+      "category": "science",
+      "topic": "science",
+      "badge": "ES • Divulgación",
+      "artwork": "https://img.rtve.es/imagenes/a-hombros-de-gigantes/01756714534585.jpg"
+    },
+    {
+      "title": "Catástrofe Ultravioleta",
+      "feed": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/podcast.rss",
+      "lang": "es",
+      "category": "science",
+      "topic": "science",
+      "badge": "ES • Ciencia",
+      "artwork": "https://www.omnycontent.com/d/playlist/554539c9-b3b2-431a-9f3a-ada4006d04a0/d422d26a-b8b3-4c1f-b507-b2e20117a99d/d1a34000-0d86-4257-b229-b2e20117a9b8/image.jpg?t=1748949596&size=Large"
+    },
+    {
+      "title": "Aparici en Órbita",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1646895_filtro_1.xml",
+      "lang": "es",
+      "category": "science",
+      "topic": "space",
+      "badge": "ES • Cosmos",
+      "artwork": "https://static-1.ivoox.com/canales/4/5/7/8/6631545668754_XXL.jpg"
+    },
+    {
+      "title": "Coffee Break: Señal y Ruido",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1172991_filtro_1.xml",
+      "lang": "es",
+      "category": "science",
+      "topic": "space",
+      "badge": "ES • Cosmos",
+      "artwork": "https://static-1.ivoox.com/img/web/comunidad-r25.jpg"
+    },
+    {
+      "title": "Materia Oscura",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1772652_filtro_1.xml",
+      "lang": "es",
+      "category": "science",
+      "topic": "science",
+      "badge": "ES • Ciencia",
+      "artwork": "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/498141/498141-1603034886257-9dbcc2b05fe48.jpg"
+    },
+    {
+      "title": "Radio Ambulante (NPR)",
+      "feed": "https://feeds.npr.org/510315/podcast.xml",
+      "lang": "es",
+      "category": "democracy",
+      "topic": "investigative",
+      "badge": "ES • Crónica",
+      "artwork": "https://www.omnycontent.com/d/programs/e73c998e-6e60-432f-8610-ae210140c5b1/b3c9b6e7-72ba-45c4-aff9-b1e7012d213b/image.jpg?t=1771965809&size=Large"
+    },
+    {
+      "title": "El Hilo",
+      "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/b9075595-43ce-4bdd-9a4c-b1ea01352a3d/e4eb1040-260e-4556-a9c7-b1ea01352a67/podcast.rss",
+      "lang": "es",
+      "category": "democracy",
+      "topic": "global",
+      "badge": "ES • América Latina",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/23/1e/46/231e46a9-6243-a562-0706-67a177604925/mza_9950353516062688371.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Hoy en EL PAÍS",
+      "feed": "https://www.omnycontent.com/d/playlist/26708dff-8243-49e4-a5b6-adb700ec9cae/a7906eb0-d14b-4bc1-a048-ae30009a0e51/3ec1b1fa-5520-4b11-b8f2-ae30009a0e77/podcast.rss",
+      "lang": "es",
+      "category": "democracy",
+      "topic": "press",
+      "badge": "ES • Actualidad",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ce/e3/99/cee3998c-178a-028a-7dd5-d3fca27d5f5c/mza_2201723858563039711.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Histocast",
+      "feed": "https://feeds.feedburner.com/histocast",
+      "lang": "es",
+      "category": "history",
+      "topic": "epic",
+      "badge": "ES • Bélica",
+      "artwork": "https://www.histocast.com/wp-content/uploads/2015/02/HistoCast1400_itunes.jpg"
+    },
+    {
+      "title": "Memorias de un tambor",
+      "feed": "https://feeds.feedburner.com/MemoriasDeUnTambor",
+      "lang": "es",
+      "category": "history",
+      "topic": "world",
+      "badge": "ES • España",
+      "artwork": "https://static.feedpress.com/logo/memoriasdeuntambor-594c2eb4ad9c4.jpg"
+    },
+    {
+      "title": "SER Historia",
+      "feed": "https://fapi-top.prisasd.com/api/v2/feed-rss/playser/ser-historia/itunestfp",
+      "lang": "es",
+      "category": "history",
+      "topic": "archaeology",
+      "badge": "ES • Enigmas",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fb/d5/90/fbd5905f-4170-1594-5d33-80b860ac8ac8/mza_17223974165789533875.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "La Escóbula de la Brújula",
+      "feed": "https://www.omnycontent.com/d/playlist/2446592a-b80e-4d28-a4fd-ae4c0140ac11/9afe58f0-d402-4e05-a5ce-aead00a0ba96/fd25a142-cbf1-4f2b-9146-aead00a0bab7/podcast.rss",
+      "lang": "es",
+      "category": "history",
+      "topic": "world",
+      "badge": "ES • Misterios",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/20/49/c1/2049c1fd-a8e5-71b1-7fe9-5c3a44bcec1c/mza_883807119909851442.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Días Extraños",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1422773_filtro_1.xml",
+      "lang": "es",
+      "category": "history",
+      "topic": "ideas",
+      "badge": "ES • Heterodoxo",
+      "artwork": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/51f5965588becfd259cdb82979b0205e.jpg"
+    },
+    {
+      "title": "Todopoderosos",
+      "feed": "https://feeds.feedburner.com/todopoderosos",
+      "lang": "es",
+      "category": "entertainment",
+      "topic": "cinema",
+      "badge": "ES • Cine & Libros",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/57/dd/43/57dd43fe-0ef4-843b-77a0-fd7fa98820a7/mza_4259121099561043706.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Cinemascopazo",
+      "feed": "https://feeds.ivoox.com/feed_fg_f1424117_filtro_1.xml",
+      "lang": "es",
+      "category": "entertainment",
+      "topic": "cinema",
+      "badge": "ES • Películas",
+      "artwork": "https://static-1.ivoox.com/canales/d/9/2/b/d92ba2a23ef77814866f5b7fbb774849_XXL.jpg"
+    },
+    {
+      "title": "Campamento Krypton",
+      "feed": "https://feeds.ivoox.com/feed_fg_f168759_filtro_1.xml",
+      "lang": "es",
+      "category": "entertainment",
+      "topic": "pop",
+      "badge": "ES • Freak Culture",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/9b/8f/75/9b8f753e-8696-6e4a-3e84-0f7ccb5ebc64/mza_18440427416739166935.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "El Larguero (Cadena SER)",
+      "feed": "https://fapi-top.prisasd.com/api/v2/feed-rss/playser/el-larguero/itunestfp",
+      "lang": "es",
+      "category": "sports",
+      "topic": "football",
+      "badge": "ES • Fútbol",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e1/0c/81/e10c8154-e99a-2061-6e69-93f9aa7222b3/mza_3829779305371610852.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Tiempo de Juego (COPE)",
+      "feed": "https://www.cope.es/api/es/programas/tiempo-de-juego/audios/rss.xml",
+      "lang": "es",
+      "category": "sports",
+      "topic": "football",
+      "badge": "ES • Radio",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b3/5f/bd/b35fbdab-d096-d9e5-7023-55e9f6b2c29f/mza_7108780942992224837.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "El Chiringuito de Jugones",
+      "feed": "https://feeds.ivoox.com/feed_fg_f197639_filtro_1.xml",
+      "lang": "es",
+      "category": "sports",
+      "topic": "football",
+      "badge": "ES • Tertulia",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/27/ba/51/27ba5128-02d3-523e-8819-44e0b1bd3a8b/mza_4634162418859334560.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Mixx.io (Álex Barredo)",
+      "feed": "https://cuonda.com/mixxio/feed",
+      "lang": "es",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "ES • Diario",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/65/86/00/65860040-06f8-ceb5-5ab7-42e81a4fedfb/mza_6406554326141225043.png/100x100bb.jpg"
+    },
+    {
+      "title": "Kernel (ES)",
+      "feed": "https://cuonda.com/kernel/feed",
+      "lang": "es",
+      "category": "technology",
+      "topic": "dev",
+      "badge": "ES • Profundo",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/2d/95/4d/2d954de7-1c13-948a-810f-64f9b0ba6ff3/mza_8525151771114948051.png/100x100bb.jpg"
+    },
+    {
+      "title": "Deforme Semanal Ideal Total",
+      "feed": "https://feeds.megaphone.fm/GLT2495885586",
+      "lang": "es",
+      "category": "social",
+      "topic": "culture",
+      "badge": "ES • Cultura",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/7f/f3/8e/7ff38eb1-87e7-f1f7-7b6b-aa9427cb79d0/mza_8016658295106368231.jpeg/100x100bb.jpg"
+    },
+    {
+      "title": "Entiende Tu Mente",
+      "feed": "https://feeds.acast.com/public/shows/69779e4cf4b515342e3b249c",
+      "lang": "es",
+      "category": "social",
+      "topic": "psychology",
+      "badge": "ES • Psicología",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/c4/e0/b4/c4e0b43a-888d-c267-6a85-3f0cb5bbd911/mza_4665026146816110789.jpg/100x100bb.jpg"
+    },
+    {
+      "title": "Nadie Sabe Nada (SER)",
+      "feed": "https://fapi-top.prisasd.com/podcast/playser/nadie_sabe_nada/itunestfp/podcast.xml",
+      "lang": "es",
+      "category": "social",
+      "topic": "culture",
+      "badge": "ES • Humor",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/60/f1/95/60f19580-54c2-cad7-7180-1210e04531d2/mza_940870946245686152.jpeg/100x100bb.jpg"
+    }
+  ]
+}

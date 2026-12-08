@@ -363,5 +363,12 @@
   "add.search_placeholder": "cerca nom de pòdcast o tema...",
   "add.search_btn": "cerca",
   "add.rss_label": "o enganxa l’url directe del canal rss",
-  "add.rss_btn": "afegeix url"
+  "add.rss_btn": "afegeix url",
+  "queue.now_playing": "en reproducció",
+  "queue.up_next": "A continuació ({n})",
+  "queue.clear_all": "neteja-ho tot",
+  "queue.autoplay_next": "Reproducció automàtica",
+  "queue.play_now": "Reprodueix ara",
+  "queue.remove": "Treu de la cua",
+  "queue.drag_reorder": "Arrossega per reordenar"
 }

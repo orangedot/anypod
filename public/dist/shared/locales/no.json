@@ -363,5 +363,12 @@
   "add.search_placeholder": "søk podkastnavn eller emne...",
   "add.search_btn": "søk",
   "add.rss_label": "eller lim inn direkte rss-strømurl",
-  "add.rss_btn": "legg til url"
+  "add.rss_btn": "legg til url",
+  "queue.now_playing": "spiller nå",
+  "queue.up_next": "Neste ({n})",
+  "queue.clear_all": "tøm alle",
+  "queue.autoplay_next": "Spill av neste automatisk",
+  "queue.play_now": "Spill nå",
+  "queue.remove": "Fjern fra kø",
+  "queue.drag_reorder": "Dra for å sortere"
 }

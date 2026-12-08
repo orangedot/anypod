@@ -6,7 +6,7 @@
   Permissions-Policy: microphone=(), camera=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin-allow-popups
-  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob: http: https:; img-src 'self' data: http: https:; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src 'self' https://anypod.org https://*.anypod.org https://www.youtube.com; connect-src 'self' http: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;
+  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; media-src 'self' blob: data: http: https:; img-src 'self' data: http: https:; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src 'self' https://anypod.org https://*.anypod.org https://www.youtube.com; connect-src 'self' http: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;
 
 /storage-bridge.html
   X-Frame-Options: ALLOWALL
@@ -37,24 +37,24 @@
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
-# Fingerprinted production bundles cached forever as immutable static files
+# Unhashed production bundles revalidate cleanly on every deploy
 /dist/app.min.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /dist/player.min.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /dist/style.min.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /app.min.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /player.min.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /style.min.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 
 /app.js
   Cache-Control: no-cache, no-store, must-revalidate

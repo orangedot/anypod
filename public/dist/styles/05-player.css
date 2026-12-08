@@ -45,18 +45,22 @@ body.has-active-episode.has-mini-player .player-mini {
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
-  background: rgba(255, 255, 255, 0.08);
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  pointer-events: auto !important; /* Enable clicks/touch */
+  pointer-events: auto !important;
   z-index: 10;
+}
+
+[data-theme="light"] .mini-progress-bar,
+:root:not([data-theme="dark"]) .mini-progress-bar {
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .mini-progress-fill {
   width: 0%;
   height: 100%;
-/*  background: var(--primary);*/
-  background: var(--accent-orange, #f97316);
+  background: #f97316;
   transition: width 0.2s linear;
   pointer-events: none;
 }

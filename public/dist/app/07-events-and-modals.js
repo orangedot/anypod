@@ -52,7 +52,12 @@ function setupEventListeners() {
 
   if (elements.btnAccountToggle) {
     elements.btnAccountToggle.addEventListener('click', async () => {
-      if (elements.statusIndicator && elements.statusIndicator.classList.contains('online')) {
+      const hasAccountState = Boolean(
+        state.sessionToken ||
+        state.userEmail ||
+        (state._syncState && state._syncState !== 'guest')
+      );
+      if (hasAccountState) {
         const emailDisplay = state.userEmail ? ` (${state.userEmail})` : '';
         openConfirmDialog({
           title: 'Sign Out?',
@@ -72,6 +77,7 @@ function setupEventListeners() {
               });
             } catch (e) {}
             storage.removeItem(STORAGE_KEYS.SESSION);
+            storage.removeItem('anypod_has_session');
             storage.removeItem(STORAGE_KEYS.USER_EMAIL);
             storage.removeItem('podcast_pulse_session_token');
             storage.removeItem(STORAGE_KEYS.FEEDS);
@@ -80,7 +86,13 @@ function setupEventListeners() {
             storage.removeItem(STORAGE_KEYS.CACHED_EPISODES);
             storage.removeItem(STORAGE_KEYS.CACHED_METADATA);
             storage.removeItem(STORAGE_KEYS.QUEUE);
+            storage.removeItem(STORAGE_KEYS.FAVORITES);
             storage.removeItem(STORAGE_KEYS.LAST_EPISODE);
+            if (typeof idbStore !== 'undefined' && idbStore && typeof idbStore.delete === 'function') {
+              idbStore.delete(STORAGE_KEYS.CACHED_EPISODES).catch(() => {});
+              idbStore.delete(STORAGE_KEYS.CACHED_METADATA).catch(() => {});
+            }
+            document.cookie = 'anypod_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             document.cookie = 'podcast_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             window.history.replaceState({}, document.title, window.location.pathname);
             const prevEmail = (state.userEmail || '').toLowerCase().trim();
@@ -88,7 +100,6 @@ function setupEventListeners() {
             storage.removeItem('anypod_onboarding_dismissed');
             state.sessionToken = '';
             state.userEmail = '';
-            if (typeof renderDiscover === 'function') renderDiscover(true);
             state.feeds = [];
             state.mutedFeeds = [];
             state.playbackPositions = {};
@@ -96,11 +107,18 @@ function setupEventListeners() {
             state.filteredEpisodes = [];
             state.feedMetadata = {};
             state.queue = [];
+            state.favorites = [];
+            state.favoriteGuids = new Set();
+            if (typeof renderDiscover === 'function') renderDiscover(true);
+            if (typeof clearStandbyPreload === 'function') clearStandbyPreload();
+            else if (typeof window.clearStandbyPreload === 'function') window.clearStandbyPreload();
+            if (typeof stopSilentKeepAlive === 'function') stopSilentKeepAlive();
+            else if (typeof window.stopSilentKeepAlive === 'function') window.stopSilentKeepAlive();
             if (elements.audio) {
               state._userIntentionalPause = true;
               logPlayerDiagnostic('[Player] logout_pause', 'User signed out');
               elements.audio.pause();
-              elements.audio.src = '';
+              elements.audio.removeAttribute('src');
             }
             if (state.ytPlayer && state.ytPlayer.stopVideo) {
               state.ytPlayer.stopVideo();
@@ -198,7 +216,8 @@ function setupEventListeners() {
           try {
             const res = await fetch('/api/auth/delete-account', {
               method: 'POST',
-              credentials: 'include'
+              credentials: 'include',
+              headers: state.sessionToken ? { 'X-Session-Token': state.sessionToken } : {}
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
@@ -206,6 +225,7 @@ function setupEventListeners() {
             }
 
             storage.removeItem(STORAGE_KEYS.SESSION);
+            storage.removeItem('anypod_has_session');
             storage.removeItem(STORAGE_KEYS.USER_EMAIL);
             storage.removeItem('podcast_pulse_session_token');
             storage.removeItem('anypod_session_token');
@@ -227,38 +247,18 @@ function setupEventListeners() {
         }
       });
     });
-
-    document.addEventListener('error', (e) => {
-      if (e.target && e.target.tagName === 'IMG') {
-        const img = e.target;
-        if (img.src !== FALLBACK_ARTWORK) {
-          img.src = FALLBACK_ARTWORK;
-        }
-      }
-    }, true);
   }
 
-  if (elements.btnPrev15) {
-    elements.btnPrev15.addEventListener('click', () => {
-      if (state.activeEngine === 'audio') {
-        elements.audio.currentTime = Math.max(0, elements.audio.currentTime - 15);
-      } else if (state.activeEngine === 'youtube' && state.ytPlayer && state.ytPlayer.getCurrentTime) {
-        const cur = state.ytPlayer.getCurrentTime();
-        state.ytPlayer.seekTo(Math.max(0, cur - 15), true);
+  document.addEventListener('error', (e) => {
+    if (e.target && e.target.tagName === 'IMG') {
+      const img = e.target;
+      if (img.dataset.fallbackApplied === '1') return;
+      img.dataset.fallbackApplied = '1';
+      if (img.src !== FALLBACK_ARTWORK) {
+        img.src = FALLBACK_ARTWORK;
       }
-    });
-  }
-
-  if (elements.btnNext15) {
-    elements.btnNext15.addEventListener('click', () => {
-      if (state.activeEngine === 'audio') {
-        elements.audio.currentTime = Math.min(elements.audio.duration || 0, elements.audio.currentTime + 15);
-      } else if (state.activeEngine === 'youtube' && state.ytPlayer && state.ytPlayer.getCurrentTime) {
-        const cur = state.ytPlayer.getCurrentTime();
-        state.ytPlayer.seekTo(cur + 15, true);
-      }
-    });
-  }
+    }
+  }, true);
 
   if (elements.btnSkipEpisode) {
     elements.btnSkipEpisode.addEventListener('click', () => {
@@ -308,6 +308,7 @@ function setupEventListeners() {
     });
   }
 
+  let searchInputDebounceTimer = null;
   elements.searchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     const hasText = !!e.target.value.trim();
@@ -317,13 +318,16 @@ function setupEventListeners() {
     if (elements.searchBarWrap) {
       elements.searchBarWrap.classList.toggle('has-text', hasText);
     }
-    processAndSortEpisodes();
-    renderTimeline(false);
-    renderFeedsGrid();
-    if (state.activeFeedDetailUrl) {
-      renderFeedDetail(state.activeFeedDetailUrl);
-    }
-    renderOfflineStorageSettings();
+    clearTimeout(searchInputDebounceTimer);
+    searchInputDebounceTimer = setTimeout(() => {
+      processAndSortEpisodes();
+      renderTimeline(false);
+      renderFeedsGrid();
+      if (state.activeFeedDetailUrl) {
+        renderFeedDetail(state.activeFeedDetailUrl);
+      }
+      renderOfflineStorageSettings();
+    }, 120);
   });
 
   elements.searchInput.addEventListener('keydown', (e) => {
@@ -344,6 +348,12 @@ function setupEventListeners() {
         if (quickResults && typeof executeUnifiedSearch === 'function') {
           executeUnifiedSearch(q, state.searchSource || 'all', quickResults);
         }
+      }
+    } else if (e.key === 'Escape') {
+      if (elements.searchInput.value) {
+        elements.btnClearSearch?.click();
+      } else {
+        elements.searchInput.blur();
       }
     }
   });
@@ -560,16 +570,6 @@ function setupEventListeners() {
       elements.searchInput.focus();
     });
   }
-
-  elements.searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (elements.searchInput.value) {
-        elements.btnClearSearch?.click();
-      } else {
-        elements.searchInput.blur();
-      }
-    }
-  });
 
   if (elements.searchBarWrap) {
     elements.searchBarWrap.addEventListener('click', (e) => {
@@ -899,17 +899,19 @@ function setupEventListeners() {
       return;
     }
 
-    if (elements.audio && elements.audio.buffered && elements.audio.buffered.length > 0) {
-      try {
-        console.log(`[Buffer Info] 0 to ${elements.audio.buffered.end(0)}s of ${elements.audio.duration}s`);
-        for (let i = 0; i < elements.audio.buffered.length; i++) {
-          console.log(`[Buffer Detail ${i}] ${elements.audio.buffered.start(i).toFixed(2)}s to ${elements.audio.buffered.end(i).toFixed(2)}s`);
+    if (state.experimentalSettings?.enableVerboseDiagnostics) {
+      if (elements.audio && elements.audio.buffered && elements.audio.buffered.length > 0) {
+        try {
+          console.log(`[Buffer Info] 0 to ${elements.audio.buffered.end(0)}s of ${elements.audio.duration}s`);
+          for (let i = 0; i < elements.audio.buffered.length; i++) {
+            console.log(`[Buffer Detail ${i}] ${elements.audio.buffered.start(i).toFixed(2)}s to ${elements.audio.buffered.end(i).toFixed(2)}s`);
+          }
+        } catch (bufErr) {
+          console.warn('[Buffer Info Error]:', bufErr);
         }
-      } catch (bufErr) {
-        console.warn('[Buffer Info Error]:', bufErr);
+      } else if (elements.audio) {
+        console.log(`[Buffer Info] No buffered ranges (duration: ${elements.audio.duration}s, readyState: ${elements.audio.readyState})`);
       }
-    } else if (elements.audio) {
-      console.log(`[Buffer Info] No buffered ranges (duration: ${elements.audio.duration}s, readyState: ${elements.audio.readyState})`);
     }
 
     const onCopied = () => {
@@ -1030,7 +1032,17 @@ function setupEventListeners() {
   }
 
   function adjustPlayerVolume(delta) {
-    if (elements.audio) {
+    if (state.activeEngine === 'youtube' && state.ytPlayer && typeof state.ytPlayer.getVolume === 'function' && typeof state.ytPlayer.setVolume === 'function') {
+      const currentVol = (state.ytPlayer.getVolume() || 0) / 100;
+      const newVol = Math.max(0, Math.min(1, currentVol + delta));
+      state.ytPlayer.setVolume(Math.round(newVol * 100));
+      if (newVol > 0 && typeof state.ytPlayer.isMuted === 'function' && state.ytPlayer.isMuted() && typeof state.ytPlayer.unMute === 'function') {
+        state.ytPlayer.unMute();
+      }
+      const isMuted = typeof state.ytPlayer.isMuted === 'function' ? state.ytPlayer.isMuted() : false;
+      syncVolumeUI(newVol, isMuted);
+      showStatus(`Volume ${Math.round(newVol * 100)}%`);
+    } else if (elements.audio) {
       const newVol = Math.max(0, Math.min(1, elements.audio.volume + delta));
       elements.audio.volume = newVol;
       syncVolumeUI(newVol, elements.audio.muted);
@@ -1111,7 +1123,11 @@ function setupEventListeners() {
         btn.classList.toggle('is-open', isTarget);
         btn.setAttribute('aria-expanded', isTarget ? 'true' : 'false');
       });
-      if (elements.audio) {
+      if (state.activeEngine === 'youtube' && state.ytPlayer && typeof state.ytPlayer.getVolume === 'function') {
+        const ytVol = (state.ytPlayer.getVolume() || 0) / 100;
+        const ytMuted = typeof state.ytPlayer.isMuted === 'function' ? state.ytPlayer.isMuted() : false;
+        syncVolumeUI(ytVol, ytMuted);
+      } else if (elements.audio) {
         syncVolumeUI(elements.audio.volume, elements.audio.muted);
       }
     } else {
@@ -1119,11 +1135,15 @@ function setupEventListeners() {
     }
   }
 
+  let volumePopoverResizeTimer = null;
   window.addEventListener('resize', () => {
-    if (elements.volumePopover && !elements.volumePopover.classList.contains('hidden')) {
-      updateVolumePopoverPosition(elements.volumePopover.parentElement);
-    }
-  });
+    clearTimeout(volumePopoverResizeTimer);
+    volumePopoverResizeTimer = setTimeout(() => {
+      if (elements.volumePopover && !elements.volumePopover.classList.contains('hidden')) {
+        updateVolumePopoverPosition(elements.volumePopover.parentElement);
+      }
+    }, 120);
+  }, { passive: true });
 
   if (elements.btnPlayerVolume) {
     elements.btnPlayerVolume.addEventListener('click', (e) => {
@@ -1144,7 +1164,14 @@ function setupEventListeners() {
   if (elements.volumeSlider) {
     elements.volumeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      if (elements.audio) {
+      if (state.activeEngine === 'youtube' && state.ytPlayer && typeof state.ytPlayer.setVolume === 'function') {
+        state.ytPlayer.setVolume(Math.round(val * 100));
+        if (val > 0 && typeof state.ytPlayer.isMuted === 'function' && state.ytPlayer.isMuted() && typeof state.ytPlayer.unMute === 'function') {
+          state.ytPlayer.unMute();
+        }
+        const ytMuted = typeof state.ytPlayer.isMuted === 'function' ? state.ytPlayer.isMuted() : false;
+        syncVolumeUI(val, ytMuted);
+      } else if (elements.audio) {
         elements.audio.volume = val;
         if (val > 0 && elements.audio.muted) elements.audio.muted = false;
         syncVolumeUI(val, elements.audio.muted);
@@ -1169,7 +1196,16 @@ function setupEventListeners() {
   });
 
   function togglePlayerMute() {
-    if (elements.audio) {
+    if (state.activeEngine === 'youtube' && state.ytPlayer && typeof state.ytPlayer.isMuted === 'function') {
+      const currentlyMuted = state.ytPlayer.isMuted();
+      if (currentlyMuted) {
+        if (typeof state.ytPlayer.unMute === 'function') state.ytPlayer.unMute();
+      } else {
+        if (typeof state.ytPlayer.mute === 'function') state.ytPlayer.mute();
+      }
+      const ytVol = typeof state.ytPlayer.getVolume === 'function' ? (state.ytPlayer.getVolume() || 0) / 100 : 1;
+      syncVolumeUI(ytVol, !currentlyMuted);
+    } else if (elements.audio) {
       elements.audio.muted = !elements.audio.muted;
       syncVolumeUI(elements.audio.volume, elements.audio.muted);
     }
@@ -1190,7 +1226,6 @@ function setupEventListeners() {
         const testKey = '__storage_test__';
         window.localStorage.setItem(testKey, '1');
         window.localStorage.removeItem(testKey);
-        isStorageBlocked = false;
         if (elements.storagePermissionBanner) elements.storagePermissionBanner.classList.add('hidden');
         showStatus('Storage access enabled! Reloading to load your saved data...');
         setTimeout(() => window.location.reload(), 600);
@@ -1265,12 +1300,12 @@ function setupEventListeners() {
     // 3. Skip 10s: ArrowLeft / ArrowRight or 'j' / 'l'
     if (!e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'j' || e.key === 'J')) {
       e.preventDefault();
-      seekRelative(-10);
+      seekRelative(-(state.skipIntervalSeconds || 15));
       return;
     }
     if (!e.shiftKey && (e.key === 'ArrowRight' || e.key === 'l' || e.key === 'L')) {
       e.preventDefault();
-      seekRelative(10);
+      seekRelative(state.skipIntervalSeconds || 15);
       return;
     }
 
@@ -1403,18 +1438,125 @@ function setupEventListeners() {
     });
   }
 
-  // Diagnostics & Live Session Logs in Settings
   const btnCopyDiagReport = document.getElementById('btn-copy-diag-report');
   if (btnCopyDiagReport) {
     btnCopyDiagReport.addEventListener('click', () => {
-      const report = generatePlayerDiagnosticReport();
-      navigator.clipboard.writeText(report).then(() => {
-        showStatus('Copied live diagnostic report to clipboard');
-        logPlayerDiagnostic('diagnostics.copied', 'User copied report from settings');
-      }).catch(() => {
+      const rawReport = generatePlayerDiagnosticReport();
+      const report = typeof sanitizeDiagnosticReport === 'function' ? sanitizeDiagnosticReport(rawReport) : rawReport;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(() => {
+          showToast('Copied diagnostic report to clipboard');
+          logPlayerDiagnostic('diagnostics.copied', 'User copied report from settings');
+        }).catch(() => {
+          window.prompt('Copy diagnostic report:', report);
+        });
+      } else {
         window.prompt('Copy diagnostic report:', report);
-      });
+      }
     });
+  }
+
+  const btnReportBug = document.getElementById('btn-report-bug');
+  if (btnReportBug) {
+    btnReportBug.addEventListener('click', async () => {
+      const rawReport = generatePlayerDiagnosticReport();
+      const sanitized = typeof sanitizeDiagnosticReport === 'function' ? sanitizeDiagnosticReport(rawReport) : rawReport;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(sanitized);
+        }
+      } catch (_) {}
+      showToast('Sanitized diagnostics copied — opening GitHub issue');
+      const base = 'https://github.com/orangedot/anypod/issues/new';
+      const titleParam = encodeURIComponent('[Bug] Playback / UI issue');
+      const summaryLines = sanitized.split('\n').slice(0, 14).join('\n');
+      const prefix = `${base}?title=${titleParam}&body=`;
+      const bodyHeader = 'Describe the issue:\n\n\nDiagnostics (full report copied to clipboard):\n```\n';
+      const bodyFooter = '\n```';
+      const maxBodyEncoded = 1950 - prefix.length;
+      let bodyText = `${bodyHeader}${summaryLines}${bodyFooter}`;
+      while (encodeURIComponent(bodyText).length > maxBodyEncoded && bodyText.length > bodyHeader.length + bodyFooter.length + 10) {
+        const trimmed = summaryLines.slice(0, Math.max(0, summaryLines.length - 40));
+        bodyText = `${bodyHeader}${trimmed}${bodyFooter}`;
+        if (trimmed.length === summaryLines.length) break;
+      }
+      let issueUrl = `${prefix}${encodeURIComponent(bodyText)}`;
+      if (issueUrl.length >= 2000) {
+        issueUrl = `${prefix}${encodeURIComponent('Diagnostics copied to clipboard. Paste them here.')}`;
+      }
+      window.__ANYPOD_LAST_BUG_REPORT_URL = issueUrl;
+      window.open(issueUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  const formatSpeedLabel = (val) => `${Number.isInteger(val) ? val + '.0' : val}x`;
+  const selectDefaultSpeed = document.getElementById('select-default-speed');
+  if (selectDefaultSpeed) {
+    const savedSpeed = Number(storage.getItem('anypod_default_speed'));
+    if (savedSpeed && Number.isFinite(savedSpeed)) {
+      state.playbackSpeed = savedSpeed;
+      selectDefaultSpeed.value = String(savedSpeed);
+      if (elements.audio) elements.audio.playbackRate = savedSpeed;
+      if (elements.btnSpeedToggle) elements.btnSpeedToggle.textContent = formatSpeedLabel(savedSpeed);
+    } else {
+      selectDefaultSpeed.value = String(state.playbackSpeed || 1);
+    }
+    selectDefaultSpeed.addEventListener('change', () => {
+      const val = Number(selectDefaultSpeed.value) || 1;
+      storage.setItem('anypod_default_speed', String(val));
+      state.playbackSpeed = val;
+      if (elements.audio) elements.audio.playbackRate = val;
+      if (state.activeEngine === 'youtube' && state.ytPlayer && state.ytPlayer.setPlaybackRate) {
+        state.ytPlayer.setPlaybackRate(val);
+      }
+      if (elements.btnSpeedToggle) elements.btnSpeedToggle.textContent = formatSpeedLabel(val);
+      showToast(`Default speed set to ${formatSpeedLabel(val)}`);
+    });
+  }
+
+  const applySkipLabels = (val) => {
+    if (typeof window.syncSkipButtonLabels === 'function') {
+      window.syncSkipButtonLabels(val);
+    } else {
+      if (elements.btnPrev15) {
+        const sub = elements.btnPrev15.querySelector('.btn-subtext');
+        if (sub) sub.textContent = String(val);
+        elements.btnPrev15.title = `skip back ${val}s`;
+      }
+      if (elements.btnNext15) {
+        const sub = elements.btnNext15.querySelector('.btn-subtext');
+        if (sub) sub.textContent = String(val);
+        elements.btnNext15.title = `skip forward ${val}s`;
+      }
+    }
+  };
+
+  const selectSkipInterval = document.getElementById('select-skip-interval');
+  if (selectSkipInterval) {
+    const savedSkip = Number(storage.getItem('anypod_skip_interval'));
+    state.skipIntervalSeconds = (savedSkip && Number.isFinite(savedSkip)) ? savedSkip : 15;
+    selectSkipInterval.value = String(state.skipIntervalSeconds);
+    applySkipLabels(state.skipIntervalSeconds);
+    selectSkipInterval.addEventListener('change', () => {
+      const val = Number(selectSkipInterval.value) || 15;
+      state.skipIntervalSeconds = val;
+      storage.setItem('anypod_skip_interval', String(val));
+      applySkipLabels(val);
+      showToast(`Skip interval set to ${val}s`);
+    });
+  }
+
+  const quotaEl = document.getElementById('settings-storage-quota');
+  if (quotaEl && navigator.storage && typeof navigator.storage.estimate === 'function') {
+    navigator.storage.estimate().then(({ usage, quota }) => {
+      const usedMb = ((usage || 0) / (1024 * 1024)).toFixed(1);
+      const quotaMb = quota ? ((quota / (1024 * 1024)).toFixed(0)) : '?';
+      quotaEl.textContent = `Offline storage used: ${usedMb} MB of ${quotaMb} MB`;
+    }).catch(() => {
+      quotaEl.textContent = 'Offline storage estimate unavailable';
+    });
+  } else if (quotaEl) {
+    quotaEl.textContent = 'Offline storage estimate unavailable';
   }
 
   const btnClearDiagLogs = document.getElementById('btn-clear-diag-logs');
@@ -1436,18 +1578,33 @@ function setupEventListeners() {
         actionLabel: 'Reset Everything',
         onConfirm: () => {
           storage.clear();
+          if (typeof idbStore !== 'undefined' && idbStore && typeof idbStore.delete === 'function') {
+            idbStore.delete(STORAGE_KEYS.CACHED_EPISODES).catch(() => {});
+            idbStore.delete(STORAGE_KEYS.CACHED_METADATA).catch(() => {});
+          }
           if ('caches' in window) {
             caches.delete('anypod-audio-v1').catch(() => {});
           }
           state.downloadedEpisodes = {};
           state.feeds = [];
           state.mutedFeeds = [];
+          state.playbackPositions = {};
           state.feedMetadata = {};
           state.allEpisodes = [];
           state.filteredEpisodes = [];
           state.queue = [];
+          state.favorites = [];
+          state.favoriteGuids = new Set();
           state.currentEpisode = null;
           state.playbackStatus = 'idle';
+          if (typeof clearStandbyPreload === 'function') clearStandbyPreload();
+          else if (typeof window.clearStandbyPreload === 'function') window.clearStandbyPreload();
+          if (typeof stopSilentKeepAlive === 'function') stopSilentKeepAlive();
+          else if (typeof window.stopSilentKeepAlive === 'function') window.stopSilentKeepAlive();
+          if (elements.audio) {
+            elements.audio.pause();
+            elements.audio.removeAttribute('src');
+          }
           if (elements.playerBar) elements.playerBar.classList.remove('active-episode');
           document.body.classList.remove('has-active-episode', 'has-mini-player', 'has-full-player');
           logPlayerDiagnostic('[Player] logout_pause', 'User cleared local data');
@@ -1620,19 +1777,27 @@ function closeSleepModal() {
   }
 }
 
+let _statusBannerTimer = null;
 function showStatus(msg, progressPct = null) {
   if (!elements.statusBanner) return;
+  elements.statusBanner.setAttribute('role', 'status');
+  elements.statusBanner.setAttribute('aria-live', 'polite');
   elements.statusBanner.textContent = msg;
   elements.statusBanner.title = msg;
+  clearTimeout(_statusBannerTimer);
   if (typeof progressPct === 'number') {
     elements.statusBanner.style.setProperty('--progress', `${Math.min(100, Math.max(0, progressPct))}%`);
   } else {
     elements.statusBanner.style.removeProperty('--progress');
+    _statusBannerTimer = setTimeout(() => {
+      hideStatus();
+    }, 3000);
   }
   elements.statusBanner.classList.remove('hidden');
 }
 
 function hideStatus() {
+  clearTimeout(_statusBannerTimer);
   if (!elements.statusBanner) return;
   elements.statusBanner.classList.add('hidden');
   elements.statusBanner.classList.remove('is-expanded');

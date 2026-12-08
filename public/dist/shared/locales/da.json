@@ -363,5 +363,12 @@
   "add.search_placeholder": "søg podcastnavn eller emne...",
   "add.search_btn": "søg",
   "add.rss_label": "eller indsæt direkte rss-feed-url",
-  "add.rss_btn": "tilføj url"
+  "add.rss_btn": "tilføj url",
+  "queue.now_playing": "afspiller nu",
+  "queue.up_next": "Næste ({n})",
+  "queue.clear_all": "ryd alle",
+  "queue.autoplay_next": "Afspil næste automatisk",
+  "queue.play_now": "Afspil nu",
+  "queue.remove": "Fjern fra kø",
+  "queue.drag_reorder": "Træk for at sortere"
 }

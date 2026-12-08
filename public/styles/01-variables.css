@@ -195,20 +195,27 @@
 [data-theme="light"] #feed-url-input,
 [data-theme="light"] #magic-email-input,
 [data-theme="light"] #transcript-search-input,
-[data-theme="light"] .transcript-search-input,
-:root:not([data-theme="dark"]) .search-bar,
-:root:not([data-theme="dark"]) .quick-add-input-wrap,
-:root:not([data-theme="dark"]) .modal-body input[type="text"],
-:root:not([data-theme="dark"]) .modal-body input[type="url"],
-:root:not([data-theme="dark"]) .auth-form-card input[type="email"],
-:root:not([data-theme="dark"]) #podcast-search-query,
-:root:not([data-theme="dark"]) #feed-url-input,
-:root:not([data-theme="dark"]) #magic-email-input,
-:root:not([data-theme="dark"]) #transcript-search-input,
-:root:not([data-theme="dark"]) .transcript-search-input {
+[data-theme="light"] .transcript-search-input {
   background: rgba(0, 0, 0, 0.05) !important;
   border: 1px solid rgba(0, 0, 0, 0.13) !important;
   color: #111111 !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .search-bar,
+  :root:not([data-theme="dark"]) .quick-add-input-wrap,
+  :root:not([data-theme="dark"]) .modal-body input[type="text"],
+  :root:not([data-theme="dark"]) .modal-body input[type="url"],
+  :root:not([data-theme="dark"]) .auth-form-card input[type="email"],
+  :root:not([data-theme="dark"]) #podcast-search-query,
+  :root:not([data-theme="dark"]) #feed-url-input,
+  :root:not([data-theme="dark"]) #magic-email-input,
+  :root:not([data-theme="dark"]) #transcript-search-input,
+  :root:not([data-theme="dark"]) .transcript-search-input {
+    background: rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid rgba(0, 0, 0, 0.13) !important;
+    color: #111111 !important;
+  }
 }
 
 .search-bar:hover,
@@ -234,19 +241,25 @@
 [data-theme="light"] #feed-url-input:hover,
 [data-theme="light"] #magic-email-input:hover,
 [data-theme="light"] #transcript-search-input:hover,
-[data-theme="light"] .transcript-search-input:hover,
-:root:not([data-theme="dark"]) .search-bar:hover,
-:root:not([data-theme="dark"]) .quick-add-input-wrap:hover,
-:root:not([data-theme="dark"]) .modal-body input[type="text"]:hover,
-:root:not([data-theme="dark"]) .modal-body input[type="url"]:hover,
-:root:not([data-theme="dark"]) .auth-form-card input[type="email"]:hover,
-:root:not([data-theme="dark"]) #podcast-search-query:hover,
-:root:not([data-theme="dark"]) #feed-url-input:hover,
-:root:not([data-theme="dark"]) #magic-email-input:hover,
-:root:not([data-theme="dark"]) #transcript-search-input:hover,
-:root:not([data-theme="dark"]) .transcript-search-input:hover {
+[data-theme="light"] .transcript-search-input:hover {
   background: rgba(0, 0, 0, 0.08) !important;
   border-color: rgba(0, 0, 0, 0.22) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .search-bar:hover,
+  :root:not([data-theme="dark"]) .quick-add-input-wrap:hover,
+  :root:not([data-theme="dark"]) .modal-body input[type="text"]:hover,
+  :root:not([data-theme="dark"]) .modal-body input[type="url"]:hover,
+  :root:not([data-theme="dark"]) .auth-form-card input[type="email"]:hover,
+  :root:not([data-theme="dark"]) #podcast-search-query:hover,
+  :root:not([data-theme="dark"]) #feed-url-input:hover,
+  :root:not([data-theme="dark"]) #magic-email-input:hover,
+  :root:not([data-theme="dark"]) #transcript-search-input:hover,
+  :root:not([data-theme="dark"]) .transcript-search-input:hover {
+    background: rgba(0, 0, 0, 0.08) !important;
+    border-color: rgba(0, 0, 0, 0.22) !important;
+  }
 }
 
 .search-bar:focus-within,
@@ -274,21 +287,29 @@
 [data-theme="light"] #feed-url-input:focus,
 [data-theme="light"] #magic-email-input:focus,
 [data-theme="light"] #transcript-search-input:focus,
-[data-theme="light"] .transcript-search-input:focus,
-:root:not([data-theme="dark"]) .search-bar:focus-within,
-:root:not([data-theme="dark"]) .quick-add-input-wrap:focus-within,
-:root:not([data-theme="dark"]) .modal-body input[type="text"]:focus,
-:root:not([data-theme="dark"]) .modal-body input[type="url"]:focus,
-:root:not([data-theme="dark"]) .auth-form-card input[type="email"]:focus,
-:root:not([data-theme="dark"]) #podcast-search-query:focus,
-:root:not([data-theme="dark"]) #feed-url-input:focus,
-:root:not([data-theme="dark"]) #magic-email-input:focus,
-:root:not([data-theme="dark"]) #transcript-search-input:focus,
-:root:not([data-theme="dark"]) .transcript-search-input:focus {
+[data-theme="light"] .transcript-search-input:focus {
   background: #ffffff !important;
   border-color: rgba(0, 0, 0, 0.35) !important;
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08) !important;
   outline: none !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .search-bar:focus-within,
+  :root:not([data-theme="dark"]) .quick-add-input-wrap:focus-within,
+  :root:not([data-theme="dark"]) .modal-body input[type="text"]:focus,
+  :root:not([data-theme="dark"]) .modal-body input[type="url"]:focus,
+  :root:not([data-theme="dark"]) .auth-form-card input[type="email"]:focus,
+  :root:not([data-theme="dark"]) #podcast-search-query:focus,
+  :root:not([data-theme="dark"]) #feed-url-input:focus,
+  :root:not([data-theme="dark"]) #magic-email-input:focus,
+  :root:not([data-theme="dark"]) #transcript-search-input:focus,
+  :root:not([data-theme="dark"]) .transcript-search-input:focus {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08) !important;
+    outline: none !important;
+  }
 }
 
 /* Inner inputs inside wrapper bars - absolutely NO borders or backgrounds (only outer wrapper has border) */
