@@ -4,13 +4,15 @@ import {
   isListenerPro,
   safeExternalFetch,
   readTextWithByteLimit,
+  readRssPrefixWithItemCap,
+  readRssSliceWithOffset,
   extractYtInitialData,
   withSafeProxyHeaders
 } from './utils.js';
 
 const MAX_FEED_BYTES = 4 * 1024 * 1024;
 const VALID_PLAYLIST_ID = /^[a-zA-Z0-9_-]{2,100}$/;
-const PUBLIC_FEED_CACHE_CONTROL = 'public, max-age=3600, s-maxage=7200, stale-while-revalidate=14400';
+const PUBLIC_FEED_CACHE_CONTROL = 'public, max-age=300, s-maxage=900, stale-while-revalidate=1800';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -247,7 +249,7 @@ export async function onRequest(context) {
         });
       }
 
-      const xmlText = await readTextWithByteLimit(upstreamRes, MAX_FEED_BYTES);
+      const xmlText = await readRssPrefixWithItemCap(upstreamRes, MAX_FEED_BYTES, 80);
       const firstItemIdx = xmlText.search(/<(?:item|entry)\b/i);
       const channelHeader = firstItemIdx !== -1 ? xmlText.slice(0, firstItemIdx) : xmlText.slice(0, 16384);
       const isBlockedOrLocked = /<itunes:block>\s*yes\s*<\/itunes:block>/i.test(channelHeader)
@@ -293,8 +295,12 @@ export async function onRequest(context) {
     }
   }
 
+  const offset = Math.max(0, parseInt(urlParams.get('offset') || '0', 10) || 0);
+  const rawLimit = parseInt(urlParams.get('limit') || '', 10);
+  const limit = (Number.isInteger(rawLimit) && rawLimit > 0) ? Math.min(120, rawLimit) : 60;
+
   try {
-    const feedData = await fetchAndParseFeed(targetUrl);
+    const feedData = await fetchAndParseFeed(targetUrl, { offset, limit });
     const resHeaders = {
       ...corsHeaders,
       'Cache-Control': (feedData && feedData.itunesBlock) ? 'private, no-cache, no-store' : PUBLIC_FEED_CACHE_CONTROL
@@ -691,7 +697,7 @@ async function fetchYouTubePlaylistBatch(playlistId, continuationToken = null) {
   return { episodes: [], nextToken: null };
 }
 
-async function fetchAndParseFeed(inputUrl) {
+async function fetchAndParseFeed(inputUrl, options = {}) {
   let isYouTubeUrl = false;
   let playlistId = null;
 
@@ -760,7 +766,7 @@ async function fetchAndParseFeed(inputUrl) {
       });
 
       if (res.ok) {
-        const xmlText = await readTextWithByteLimit(res, MAX_FEED_BYTES);
+        const xmlText = await readRssPrefixWithItemCap(res, MAX_FEED_BYTES, 80);
         const feedData = parsePodcastXml(xmlText, rssUrl, inputUrl);
         if (feedData.episodes && feedData.episodes.length > 0) {
           feedData.playlistId = playlistId;
@@ -819,8 +825,18 @@ async function fetchAndParseFeed(inputUrl) {
     throw new Error(`HTTP ${response.status}: Unable to fetch feed`);
   }
 
-  const xmlText = await readTextWithByteLimit(response, MAX_FEED_BYTES);
-  return parsePodcastXml(xmlText, inputUrl, inputUrl);
+  const offset = Math.max(0, Number(options.offset) || 0);
+  const limit = Math.min(120, Math.max(1, Number(options.limit) || 60));
+
+  if (offset > 0) {
+    const { xml, hasMore } = await readRssSliceWithOffset(response, 32 * 1024 * 1024, offset, limit);
+    const parsed = parsePodcastXml(xml, inputUrl, inputUrl, limit);
+    return { ...parsed, offset, limit, hasMore };
+  }
+
+  const { xml, hasMore } = await readRssSliceWithOffset(response, MAX_FEED_BYTES, 0, Math.max(limit, 80));
+  const parsed = parsePodcastXml(xml, inputUrl, inputUrl, limit);
+  return { ...parsed, offset: 0, limit, hasMore: hasMore || parsed.episodes.length >= limit };
 }
 
 async function fetchYouTubeOEmbedFallback(playlistId, originalUrl) {
@@ -1031,7 +1047,7 @@ async function fetchSingleEpisodeContent(inputUrl, targetGuid) {
     signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(8500) : undefined
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const xml = await readTextWithByteLimit(response, MAX_FEED_BYTES);
+  const xml = await readRssPrefixWithItemCap(response, MAX_FEED_BYTES, 80);
 
   const itemRegex = /<(?:item|entry)[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi;
   let m;
@@ -1050,7 +1066,7 @@ async function fetchSingleEpisodeContent(inputUrl, targetGuid) {
   return { guid: targetGuid, content: '' };
 }
 
-function parsePodcastXml(xml, feedUrl, originalUrl) {
+function parsePodcastXml(xml, feedUrl, originalUrl, maxEpisodes = 60) {
   const isAtom = xml.includes('<feed') && xml.includes('<entry');
 
   let title = '';
@@ -1092,7 +1108,7 @@ function parsePodcastXml(xml, feedUrl, originalUrl) {
 
   const items = [];
   // Strictly cap server-side fallback parsing to 60 episodes so Cloudflare Free Tier never hits the 10ms CPU limit (exceededResources)
-  const MAX_PARSED_EPISODES = 60;
+  const MAX_PARSED_EPISODES = Math.min(120, Math.max(1, Number(maxEpisodes) || 60));
 
   if (isAtom) {
     const entryRegex = /<entry[^>]*>([\s\S]*?)<\/entry>/gi;

@@ -290,6 +290,132 @@ export async function readTextWithByteLimit(message, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+export async function readRssSliceWithOffset(message, maxBytes, offset = 0, limit = 80) {
+  if (!message?.body || typeof message.body.getReader !== 'function') {
+    const text = await readTextWithByteLimit(message, maxBytes);
+    return { xml: text, hasMore: false };
+  }
+  const reader = message.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+  let header = null;
+  let isAtom = false;
+  let totalBytes = 0;
+  let itemIndex = 0;
+  const collected = [];
+  let hasMore = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        buffer += decoder.decode();
+        break;
+      }
+      if (!value || value.byteLength === 0) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch (_) {}
+        throw new PayloadTooLargeError(`Payload exceeds ${maxBytes} byte limit`);
+      }
+      buffer += decoder.decode(value, { stream: true });
+
+      if (header === null) {
+        if (/<feed[\s>]/i.test(buffer) && !/<rss[\s>]/i.test(buffer)) {
+          isAtom = true;
+        }
+        const openRe = isAtom ? /<entry[\s>]/i : /<item[\s>]/i;
+        const firstIdx = buffer.search(openRe);
+        if (firstIdx !== -1) {
+          header = buffer.slice(0, firstIdx);
+          buffer = buffer.slice(firstIdx);
+        } else {
+          continue;
+        }
+      }
+
+      const closeTag = isAtom ? '</entry>' : '</item>';
+      while (true) {
+        const lower = buffer.toLowerCase();
+        const closeIdx = lower.indexOf(closeTag);
+        if (closeIdx === -1) break;
+        const endPos = closeIdx + closeTag.length;
+        const itemBlock = buffer.slice(0, endPos);
+        buffer = buffer.slice(endPos);
+
+        if (itemIndex >= offset) {
+          collected.push(itemBlock);
+          if (collected.length >= limit) {
+            hasMore = true;
+            try { await reader.cancel(); } catch (_) {}
+            const closing = isAtom ? '\n</feed>' : '\n  </channel>\n</rss>';
+            return { xml: (header || '') + collected.join('\n') + closing, hasMore };
+          }
+        }
+        itemIndex += 1;
+      }
+    }
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+  if (header === null) {
+    return { xml: buffer, hasMore: false };
+  }
+  const closing = isAtom ? '\n</feed>' : '\n  </channel>\n</rss>';
+  return { xml: header + collected.join('\n') + closing, hasMore };
+}
+
+export async function readRssPrefixWithItemCap(message, maxBytes, maxItems = 80) {
+  if (!message?.body || typeof message.body.getReader !== 'function') {
+    const text = await readTextWithByteLimit(message, maxBytes);
+    return text;
+  }
+  const reader = message.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let text = '';
+  let totalBytes = 0;
+  let itemCount = 0;
+  let isAtom = false;
+  let scanFrom = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        text += decoder.decode();
+        break;
+      }
+      if (!value || value.byteLength === 0) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch (_) {}
+        throw new PayloadTooLargeError(`Payload exceeds ${maxBytes} byte limit`);
+      }
+      text += decoder.decode(value, { stream: true });
+      if (!isAtom && text.length < 4096 && /<feed[\s>]/i.test(text) && !/<rss[\s>]/i.test(text)) {
+        isAtom = true;
+      }
+      const closeTag = isAtom ? '</entry>' : '</item>';
+      const lower = text.toLowerCase();
+      while (true) {
+        const idx = lower.indexOf(closeTag, scanFrom);
+        if (idx === -1) {
+          scanFrom = Math.max(0, text.length - closeTag.length);
+          break;
+        }
+        itemCount += 1;
+        scanFrom = idx + closeTag.length;
+        if (itemCount >= maxItems) {
+          try { await reader.cancel(); } catch (_) {}
+          const closing = isAtom ? '\n</feed>' : '\n  </channel>\n</rss>';
+          return text.slice(0, scanFrom) + closing;
+        }
+      }
+    }
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+  return text;
+}
+
 export function extractYtInitialData(html) {
   if (!html) return null;
   const marker = 'ytInitialData';

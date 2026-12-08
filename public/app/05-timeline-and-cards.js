@@ -3217,6 +3217,74 @@ function renderFeedDetail(feedUrl) {
           appendFeedDetailBatch();
         }
       }
+    } else if (!state.searchQuery && !meta._archiveExhausted && !feedUrl.includes('youtube.com/playlist') && episodes.length >= 40) {
+      const existingLoadMore = list.querySelector('#btn-load-older-episodes-wrap');
+      if (existingLoadMore) existingLoadMore.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'btn-load-older-episodes-wrap';
+      wrap.style.cssText = 'display:flex;justify-content:center;padding:1rem 0 1.5rem 0;';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.id = 'btn-load-older-episodes';
+      loadBtn.className = 'btn btn-secondary';
+      loadBtn.textContent = 'Load older episodes';
+      loadBtn.addEventListener('click', async () => {
+        loadBtn.disabled = true;
+        loadBtn.textContent = 'Loading older episodes...';
+        try {
+          const allForFeed = state.allEpisodes.filter(e => e.feedUrl === cleanUrl || e.feedUrl === feedUrl);
+          const offset = isSubbed ? allForFeed.length : episodes.length;
+          const res = await fetch(`/api/feed?url=${encodeURIComponent(feedUrl)}&offset=${offset}&limit=100`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const incoming = Array.isArray(data.episodes) ? data.episodes : [];
+          const existingKeys = new Set(
+            (isSubbed ? state.allEpisodes : episodes).map(e => `${e.feedUrl || ''}::${e.guid || e.audioUrl || e.title}`)
+          );
+          let addedCount = 0;
+          const targetMeta = state.feedMetadata[cleanUrl] || state.feedMetadata[feedUrl] || meta;
+          for (const rawEp of incoming) {
+            const ep = {
+              ...rawEp,
+              feedUrl: isSubbed ? cleanUrl : feedUrl,
+              podcastTitle: rawEp.podcastTitle || targetMeta.title || 'Podcast',
+              artwork: rawEp.artwork || targetMeta.artwork || ''
+            };
+            const k = `${ep.feedUrl || ''}::${ep.guid || ep.audioUrl || ep.title}`;
+            if (!existingKeys.has(k)) {
+              existingKeys.add(k);
+              if (isSubbed) {
+                state.allEpisodes.push(ep);
+              } else {
+                episodes.push(ep);
+              }
+              addedCount++;
+            }
+          }
+          if (!data.hasMore || addedCount === 0) {
+            targetMeta._archiveExhausted = true;
+          }
+          if (isSubbed && addedCount > 0 && typeof idbStore !== 'undefined' && idbStore && typeof idbStore.set === 'function') {
+            idbStore.set(STORAGE_KEYS.CACHED_EPISODES, state.allEpisodes).catch(() => {});
+          }
+          if (!isSubbed && addedCount > 0) {
+            _setLruCache(_feedDetailPreviewCache, cleanUrl, episodes, 50);
+            _setLruCache(_feedDetailPreviewCache, feedUrl, episodes, 50);
+          }
+          if (addedCount > 0 && typeof showToast === 'function') {
+            showToast(`Loaded ${addedCount} older episodes`);
+          } else if (typeof showToast === 'function') {
+            showToast('All available episodes loaded');
+          }
+          renderFeedDetail(feedUrl);
+        } catch (err) {
+          loadBtn.disabled = false;
+          loadBtn.textContent = 'Load older episodes';
+          if (typeof showToast === 'function') showToast('Could not load older episodes');
+        }
+      });
+      wrap.appendChild(loadBtn);
+      list.appendChild(wrap);
     }
   };
 

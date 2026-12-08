@@ -1,4 +1,4 @@
-import { getCorsHeaders, isValidExternalUrl, safeExternalFetch, readTextWithByteLimit } from './utils.js';
+import { getCorsHeaders, isValidExternalUrl, safeExternalFetch, readTextWithByteLimit, readRssPrefixWithItemCap } from './utils.js';
 
 const MAX_BATCH_FEEDS = 8;
 const PER_FEED_TIMEOUT_MS = 8000;
@@ -63,7 +63,7 @@ export async function onRequest(context) {
             return;
           }
 
-          const text = await readTextWithByteLimit(res, MAX_FEED_BYTES);
+          const text = await readRssPrefixWithItemCap(res, MAX_FEED_BYTES, 80);
           resultMap.set(targetUrl, {
             url: targetUrl,
             ok: true,

@@ -90,9 +90,8 @@ function computeFeedCadenceAndTtl(episodes, currentSyncStats) {
   let classification;
 
   if (medianHours <= 16) {
-    // Multi-daily (e.g. Was jetzt?, publishes morning & evening)
     classification = 'multi-daily';
-    adaptiveTtlMs = 2 * 60 * 60 * 1000; // 2 hours
+    adaptiveTtlMs = 15 * 60 * 1000;
   } else if (medianHours <= 36) {
     // Daily (publishes once a day)
     classification = 'daily';
