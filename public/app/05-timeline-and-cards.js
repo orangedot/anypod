@@ -249,7 +249,8 @@ function toggleMarkPlayed(ep) {
 
   const cards = document.querySelectorAll(`.episode-card[data-guid="${CSS.escape(ep.guid)}"]`);
   cards.forEach(card => {
-    card.classList.toggle('is-played', !isCompleted);
+    const isColCard = card.dataset.variant === 'favorites' || card.dataset.variant === 'downloads';
+    card.classList.toggle('is-played', Boolean(!isCompleted && !isColCard));
     const checkBtn = card.querySelector('.btn-mark-played');
     if (checkBtn) {
       checkBtn.classList.toggle('is-completed', !isCompleted);
@@ -406,6 +407,7 @@ function formatShowNotesHtml(rawInput) {
 }
 
 function seekToExactTime(seconds) {
+  if (typeof notifyManualSeek === 'function') notifyManualSeek();
   if (state.activeEngine === 'audio' && elements.audio) {
     elements.audio.currentTime = seconds;
   } else if (state.activeEngine === 'youtube' && state.ytPlayer && state.ytPlayer.seekTo) {
@@ -1300,9 +1302,9 @@ async function loadEpisodeChapters(episode) {
         if (!isStillRelevant()) return;
       }
 
-      // 2b. Proxy fallback if direct fetch fails or is blocked by CORS
       if (!arrayBuf) {
-        const proxyProbeUrl = `/api/audio-proxy?url=${encodeURIComponent(episode.audioUrl)}`;
+        const cleanProbeUrl = typeof resolvePlayableAudioUrl === 'function' ? resolvePlayableAudioUrl(episode) : episode.audioUrl;
+        const proxyProbeUrl = `/api/audio-proxy?url=${encodeURIComponent(cleanProbeUrl)}`;
         const proxyProbe = await fetch(proxyProbeUrl, {
           headers: { 'Range': 'bytes=0-65535' },
           signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(5000) : undefined
@@ -1663,6 +1665,7 @@ function closeAllCardMoreMenus(exceptDropdown = null) {
   document.querySelectorAll('.ep-more-dropdown:not(.hidden)').forEach(menu => {
     if (menu === exceptDropdown) return;
     menu.classList.add('hidden');
+    menu.classList.remove('drop-up', 'align-right');
     const card = menu.closest('.episode-card, .feed-card, .catalog-show-card');
     if (card) card.classList.remove('menu-open');
     const btn = menu.parentElement?.querySelector('.btn-more-ep');
@@ -1674,6 +1677,109 @@ function closeAllCardMoreMenus(exceptDropdown = null) {
     const feedMoreBtn = document.getElementById('btn-feed-more');
     if (feedMoreBtn) feedMoreBtn.setAttribute('aria-expanded', 'false');
   }
+}
+
+function positionCardMoreMenu(triggerBtn, dropdown) {
+  if (!triggerBtn || !dropdown) return;
+  dropdown.classList.remove('drop-up', 'align-right');
+  const btnRect = triggerBtn.getBoundingClientRect();
+  const menuRect = dropdown.getBoundingClientRect();
+  let effectiveBottom = window.innerHeight || 800;
+  const dock = document.getElementById('bottom-action-dock');
+  if (dock && !dock.classList.contains('dock-hidden')) {
+    const dRect = dock.getBoundingClientRect();
+    if (dRect.height > 0 && dRect.top < effectiveBottom) effectiveBottom = dRect.top;
+  }
+  const playerBar = document.querySelector('.player-bar');
+  if (playerBar && playerBar.classList.contains('active-episode')) {
+    const pRect = playerBar.getBoundingClientRect();
+    if (pRect.height > 0 && pRect.top < effectiveBottom) effectiveBottom = pRect.top;
+  }
+  const needsFlipUp = (btnRect.bottom + menuRect.height + 12 > effectiveBottom) && (btnRect.top - menuRect.height - 12 >= 60);
+  if (needsFlipUp) {
+    dropdown.classList.add('drop-up');
+  }
+  if (btnRect.left + menuRect.width > (window.innerWidth || 1200) - 12) {
+    dropdown.classList.add('align-right');
+  }
+}
+
+function resolveCardVariant(context) {
+  const v = context && context.variant ? context.variant : (context && context.type);
+  if (v === 'favorites') return 'favorites';
+  if (v === 'downloads') return 'downloads';
+  return 'feed';
+}
+
+function buildCollectionPrimarySlotHtml(ep, variant) {
+  const isFav = isEpisodeFavorited(ep.guid);
+  const isDownloaded = !!state.downloadedEpisodes[ep.guid];
+  const removeFavLabel = typeof t === 'function' ? t('card.remove_favorites') : 'Remove from favorites';
+  const favBtn = `
+          <button type="button" class="btn-collection-action btn-collection-fav is-favorited" aria-label="${escapeHtml(removeFavLabel)}" title="${escapeHtml(removeFavLabel)}">
+            ${CARD_ICONS.HEART_FILLED}
+          </button>
+  `;
+  const dlBtn = `
+          <button type="button" class="btn-collection-action btn-collection-dl is-downloaded" aria-label="Remove download" title="Remove download">
+            <span class="icon-dl-rest">${CARD_ICONS.DOWNLOADED}</span>
+            <span class="icon-dl-hover">${CARD_ICONS.TRASH}</span>
+          </button>
+  `;
+  if (variant === 'favorites') {
+    return (isFav && isDownloaded) ? `${favBtn}${dlBtn}` : favBtn;
+  }
+  if (variant === 'downloads') {
+    return (isDownloaded && isFav) ? `${favBtn}${dlBtn}` : dlBtn;
+  }
+  return '';
+}
+
+function bindCollectionActionButtons(card) {
+  const colFavBtn = card.querySelector('.btn-collection-fav');
+  if (colFavBtn) {
+    colFavBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetEp = card._ep;
+      if (!targetEp) return;
+      const titleText = targetEp.title || 'this episode';
+      openConfirmDialog({
+        title: typeof t === 'function' ? t('confirm.remove_fav_title') : 'Remove from Favorites',
+        message: typeof t === 'function' ? t('confirm.remove_fav_msg', { title: titleText }) : `Remove "${titleText}" from your Favorites?`,
+        actionLabel: typeof t === 'function' ? t('confirm.remove') : 'Remove',
+        onConfirm: () => {
+          toggleFavoriteEpisode(targetEp);
+        }
+      });
+    });
+  }
+  const colDlBtn = card.querySelector('.btn-collection-dl');
+  if (colDlBtn) {
+    colDlBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetEp = card._ep;
+      if (!targetEp) return;
+      const titleText = targetEp.title || 'this episode';
+      openConfirmDialog({
+        title: typeof t === 'function' ? t('confirm.remove_dl_title') : 'Remove Download',
+        message: typeof t === 'function' ? t('confirm.remove_dl_msg', { title: titleText }) : `Delete the offline download for "${titleText}"?`,
+        actionLabel: typeof t === 'function' ? t('confirm.remove') : 'Remove',
+        onConfirm: () => {
+          removeDownloadedEpisode(targetEp.guid);
+        }
+      });
+    });
+  }
+}
+
+function formatCardDownloadSize(ep) {
+  const bytes = Number(ep?.sizeBytes ?? ep?.size) || 0;
+  if (bytes <= 0) return '';
+  if (window.AnypodShared && typeof window.AnypodShared.formatBytes === 'function') {
+    return window.AnypodShared.formatBytes(bytes);
+  }
+  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 if (typeof document !== 'undefined' && !window._cardMoreMenusWired) {
@@ -1691,6 +1797,8 @@ if (typeof document !== 'undefined' && !window._cardMoreMenusWired) {
 }
 
 function createEpisodeCard(ep, context = null, cardIndex = 0) {
+  const variant = resolveCardVariant(context);
+  const isCollectionVariant = variant === 'favorites' || variant === 'downloads';
   const isCurrentlyActive = state.currentEpisode && state.currentEpisode.guid === ep.guid;
   const isPlaying = isCurrentlyActive && state.playbackStatus === 'playing';
   const isLoading = isCurrentlyActive && state.playbackStatus === 'loading';
@@ -1698,6 +1806,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
 
   const savedPos = state.playbackPositions[ep.guid];
   const isCompleted = savedPos && (savedPos.completed === 1 || savedPos.completed === true);
+  const showPlayedDimming = Boolean(isCompleted && !isCollectionVariant);
   const hasProgress = (isCurrentlyActive || (savedPos && savedPos.position > 0)) && !isCompleted;
   const curPos = isCurrentlyActive ? ((state.activeEngine === 'audio' ? elements.audio.currentTime : (state.ytPlayer && state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0)) || (savedPos ? savedPos.position : 0)) : (savedPos ? savedPos.position : 0);
   const resumeTimeStr = hasProgress ? (typeof t === 'function' ? t('ui.resumes_at', { time: formatTime(curPos) }) : `resumes at ${formatTime(curPos)}`) : '';
@@ -1726,9 +1835,10 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   }
 
   const card = document.createElement('div');
-  card.className = `episode-card ${isCurrentlyActive ? 'playing' : ''} ${isCompleted ? 'is-played' : ''}`;
+  card.className = `episode-card ${isCurrentlyActive ? 'playing' : ''} ${showPlayedDimming ? 'is-played' : ''}`;
   card.dataset.guid = ep.guid;
   card.dataset.cardKey = ep.guid;
+  card.dataset.variant = variant;
   card._ep = ep;
   card._context = context;
   card._titleText = ep.title || '';
@@ -1739,6 +1849,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
   const humanDate = dateInput ? formatHumanRelativeDate(dateInput) : 'Unknown date';
   const fullDate = dateInput ? new Date(dateInput).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   const formattedDuration = ep.duration ? formatEpisodeDuration(ep.duration) : '';
+  const formattedSize = variant === 'downloads' ? formatCardDownloadSize(ep) : '';
 
   let btnHtml = CARD_ICONS.PLAY;
   let btnTitle = 'Play';
@@ -1758,7 +1869,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
     dlIcon = CARD_ICONS.DOWNLOAD_SPINNER;
     dlTitle = 'Downloading...';
   } else if (isDownloaded) {
-    dlIcon = CARD_ICONS.DOWNLOADED;
+    dlIcon = CARD_ICONS.TRASH;
     dlTitle = 'Remove download';
   }
 
@@ -1780,6 +1891,22 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
     </button>
   `;
 
+  const mobileMarkPlayedMenuHtml = isCollectionVariant ? '' : `
+              <button type="button" class="ep-more-item ep-more-item--mobile-only" data-proxy=".btn-mark-played" role="menuitem">
+                <span class="ep-more-item-icon">${isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK}</span>
+                <span class="ep-more-item-label">${isCompleted ? 'Mark as Unplayed' : 'Mark as Played'}</span>
+              </button>
+  `;
+
+  let primarySlotHtml = `
+          <button type="button" class="btn-mark-played ${isCompleted ? 'is-completed' : ''}" title="${isCompleted ? 'Mark as Unplayed' : 'Mark as Played'}">
+            ${isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK}
+          </button>
+  `;
+  if (isCollectionVariant) {
+    primarySlotHtml = buildCollectionPrimarySlotHtml(ep, variant);
+  }
+
   const artUrl = ep.artwork || FALLBACK_ARTWORK;
   const imgLoadingAttr = cardIndex < 5
     ? 'loading="eager" fetchpriority="high"'
@@ -1797,6 +1924,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
       <div class="episode-meta">
         <span title="${escapeHtml(fullDate)}" class="date-line">${escapeHtml(humanDate)}</span>
         ${formattedDuration ? `<span class="meta-sep">•</span><span class="episode-duration">${escapeHtml(formattedDuration)}</span>` : ''}
+        ${formattedSize ? `<span class="meta-sep">•</span><span class="episode-size">${escapeHtml(formattedSize)}</span>` : ''}
         ${resumeTimeStr ? `<span class="ep-resume-time" title="Click to resume playback">• ${resumeTimeStr}</span>` : ''}
       </div>
       <div class="episode-footer-row">
@@ -1814,10 +1942,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
                 <span class="ep-more-item-icon">${isQueued ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE}</span>
                 <span class="ep-more-item-label">${isQueued ? 'Remove from Up Next' : 'Add to Up Next'}</span>
               </button>
-              <button type="button" class="ep-more-item ep-more-item--mobile-only" data-proxy=".btn-mark-played" role="menuitem">
-                <span class="ep-more-item-icon">${isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK}</span>
-                <span class="ep-more-item-label">${isCompleted ? 'Mark as Unplayed' : 'Mark as Played'}</span>
-              </button>
+              ${mobileMarkPlayedMenuHtml}
               ${favBtnHtml}
               ${downloadBtnHtml}
               <button type="button" class="ep-more-item btn-transcript-ep" role="menuitem" style="${state.experimentalSettings.enableTranscript === false ? 'display:none;' : ''}">
@@ -1839,9 +1964,7 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
           <button type="button" class="btn-queue-ep ${isQueued ? 'is-queued' : ''}" title="${isQueued ? 'Remove from Up Next' : 'Add to Up Next'}">
             ${isQueued ? CARD_ICONS.QUEUE_ADDED : CARD_ICONS.QUEUE}
           </button>
-          <button type="button" class="btn-mark-played ${isCompleted ? 'is-completed' : ''}" title="${isCompleted ? 'Mark as Unplayed' : 'Mark as Played'}">
-            ${isCompleted ? CARD_ICONS.CHECK_FILLED : CARD_ICONS.CHECK}
-          </button>
+          ${primarySlotHtml}
         </div>
         <button type="button" class="btn-play-ep" title="${btnTitle}">
           ${btnHtml}
@@ -1856,10 +1979,19 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
     moreBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpening = moreDropdown.classList.contains('hidden');
-      closeAllCardMoreMenus(moreDropdown);
+      if (isOpening && window.AnypodPopovers && typeof window.AnypodPopovers.closeAll === 'function') {
+        window.AnypodPopovers.closeAll(moreDropdown);
+      } else {
+        closeAllCardMoreMenus(moreDropdown);
+      }
       moreDropdown.classList.toggle('hidden', !isOpening);
       card.classList.toggle('menu-open', isOpening);
       moreBtn.setAttribute('aria-expanded', String(isOpening));
+      if (isOpening) {
+        positionCardMoreMenu(moreBtn, moreDropdown);
+      } else {
+        moreDropdown.classList.remove('drop-up', 'align-right');
+      }
     });
   }
 
@@ -1905,6 +2037,18 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
       e.stopPropagation();
       openFeedDetail(card._ep.feedUrl);
     });
+  }
+
+  if (isCollectionVariant) {
+    const actionsEl = card.querySelector('.episode-card-actions');
+    if (actionsEl) {
+      actionsEl.querySelectorAll('.btn-collection-action').forEach(btn => btn.remove());
+      const slotHtml = buildCollectionPrimarySlotHtml(ep, variant);
+      if (slotHtml) {
+        actionsEl.insertAdjacentHTML('beforeend', slotHtml);
+        bindCollectionActionButtons(card);
+      }
+    }
   }
 
   const favBtn = card.querySelector('.btn-fav-ep');
@@ -1958,10 +2102,14 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
     });
   }
 
-  card.querySelector('.btn-mark-played').addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleMarkPlayed(card._ep);
-  });
+  const markPlayedBtn = card.querySelector('.btn-mark-played');
+  if (markPlayedBtn) {
+    markPlayedBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMarkPlayed(card._ep);
+    });
+  }
+  bindCollectionActionButtons(card);
 
   const progressTrack = card.querySelector('.ep-progress-track');
   if (progressTrack) {
@@ -1981,8 +2129,11 @@ function createEpisodeCard(ep, context = null, cardIndex = 0) {
 window.createEpisodeCard = createEpisodeCard;
 
 function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
+  const variant = resolveCardVariant(context || card._context);
+  const isCollectionVariant = variant === 'favorites' || variant === 'downloads';
   card._ep = ep;
   card._context = context;
+  card.dataset.variant = variant;
   const isCurrentlyActive = state.currentEpisode && state.currentEpisode.guid === ep.guid;
   const isPlaying = isCurrentlyActive && state.playbackStatus === 'playing';
   const isLoading = isCurrentlyActive && state.playbackStatus === 'loading';
@@ -1993,7 +2144,7 @@ function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
   const curPos = isCurrentlyActive ? ((state.activeEngine === 'audio' ? elements.audio.currentTime : (state.ytPlayer && state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0)) || (savedPos ? savedPos.position : 0)) : (savedPos ? savedPos.position : 0);
 
   card.classList.toggle('playing', Boolean(isCurrentlyActive));
-  card.classList.toggle('is-played', Boolean(isCompleted));
+  card.classList.toggle('is-played', Boolean(isCompleted && !isCollectionVariant));
 
   const nextArt = ep.artwork || FALLBACK_ARTWORK;
   const img = card.querySelector('.episode-artwork');
@@ -2126,6 +2277,18 @@ function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
     if (mmLabel) mmLabel.textContent = isCompleted ? 'Mark as Unplayed' : 'Mark as Played';
   }
 
+  if (isCollectionVariant) {
+    const actionsEl = card.querySelector('.episode-card-actions');
+    if (actionsEl) {
+      actionsEl.querySelectorAll('.btn-collection-action').forEach(btn => btn.remove());
+      const slotHtml = buildCollectionPrimarySlotHtml(ep, variant);
+      if (slotHtml) {
+        actionsEl.insertAdjacentHTML('beforeend', slotHtml);
+        bindCollectionActionButtons(card);
+      }
+    }
+  }
+
   const favBtn = card.querySelector('.btn-fav-ep');
   if (favBtn) {
     const isFav = isEpisodeFavorited(ep.guid);
@@ -2150,7 +2313,7 @@ function patchEpisodeCard(card, ep, context = null, cardIndex = 0) {
       dlIcon = CARD_ICONS.DOWNLOAD_SPINNER;
       dlTitle = 'Downloading...';
     } else if (isDownloaded) {
-      dlIcon = CARD_ICONS.DOWNLOADED;
+      dlIcon = CARD_ICONS.TRASH;
       dlTitle = 'Remove download';
     }
     dlBtn.classList.toggle('is-downloaded', isDownloaded);
@@ -2486,6 +2649,75 @@ function wireFeedRecentRows(card, url, meta, allForFeed, feedEpisodes) {
   });
 }
 
+function isPermanentFeedError(meta) {
+  if (!meta) return false;
+  if (meta.errorStatus === 404 || meta.errorStatus === 410) return true;
+  return /^HTTP\s+(404|410)\b/i.test(String(meta.error || ''));
+}
+
+function buildFeedSubtitleHtml(url, meta, allForFeed) {
+  const cachedCount = Array.isArray(allForFeed) ? allForFeed.length : 0;
+  const displayCount = Math.max(Number(meta?.episodesCount) || 0, cachedCount);
+  const mutedHtml = isFeedMuted(url) ? ' • <span style="color: var(--danger); font-weight: 500;">Muted</span>' : '';
+  if (!meta || !meta.error) {
+    return `<span class="feed-ep-count">${displayCount} episodes</span>${mutedHtml}`;
+  }
+  const reason = String(meta.error || 'Refresh failed');
+  if (cachedCount > 0 && !isPermanentFeedError(meta)) {
+    const tip = `Refresh failed (${reason}) · Showing cached episodes`;
+    return `<span class="feed-ep-count">${displayCount} episodes</span> <button type="button" class="feed-stale-warning-btn" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}" data-retry-url="${escapeHtml(url)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${escapeHtml(reason)}</span></button>${mutedHtml}`;
+  }
+  return `<span class="feed-fatal-error">${escapeHtml(reason)}</span> <button type="button" class="feed-retry-btn" title="Retry feed refresh" aria-label="Retry feed refresh" data-retry-url="${escapeHtml(url)}">Retry</button>${mutedHtml}`;
+}
+
+async function retrySingleFeedFromCard(url, card, triggerBtn = null) {
+  if (!url) return;
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.classList.add('is-retrying');
+  }
+  try {
+    const incoming = [];
+    const updatedMeta = { ...state.feedMetadata };
+    await fetchSingleFeed(url, incoming, updatedMeta, { force: true });
+    if (incoming.length > 0 && typeof mergeEpisodesNonDestructive === 'function') {
+      state.allEpisodes = mergeEpisodesNonDestructive(state.allEpisodes, incoming);
+    }
+    if (updatedMeta[url]) {
+      const mergedCount = state.allEpisodes ? state.allEpisodes.filter(e => e && e.feedUrl === url).length : 0;
+      if (mergedCount > (updatedMeta[url].episodesCount || 0)) {
+        updatedMeta[url].episodesCount = mergedCount;
+      }
+    }
+    state.feedMetadata = { ...state.feedMetadata, ...updatedMeta };
+    saveCacheToStorage();
+    processAndSortEpisodes();
+    if (card && card.isConnected) {
+      patchFeedCard(card, url);
+    } else {
+      renderFeedsGrid();
+    }
+    renderTimeline();
+  } catch (err) {
+    console.warn('[Feed Retry] Failed:', err);
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.classList.remove('is-retrying');
+    }
+  }
+}
+
+function wireFeedRetryButtons(card, url) {
+  const retryBtns = card.querySelectorAll('.feed-stale-warning-btn, .feed-retry-btn');
+  retryBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      retrySingleFeedFromCard(url, card, btn);
+    });
+  });
+}
+
 function createFeedCard(url, cardIndex = 0) {
   const { meta, allForFeed, feedEpisodes } = getFeedCardData(url);
   const card = document.createElement('div');
@@ -2494,13 +2726,14 @@ function createFeedCard(url, cardIndex = 0) {
   const artUrl = meta.artwork || FALLBACK_ARTWORK;
   const loadingAttr = cardIndex < 15 ? 'loading="eager"' : 'loading="lazy"';
   const recentWidgetHtml = buildFeedRecentWidgetHtml(feedEpisodes);
+  const subtitleHtml = buildFeedSubtitleHtml(url, meta, allForFeed);
 
   card.innerHTML = `
     <div class="feed-header">
       <img class="feed-art" ${loadingAttr} width="64" height="64" src="${escapeHtml(artUrl)}" data-src="${escapeHtml(artUrl)}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_ARTWORK}';">
       <div class="feed-info">
         <h4>${highlightText(meta.title || url, state.searchQuery)}</h4>
-        <p>${meta.error ? `<span style="color: #ef4444;">${escapeHtml(meta.error)}</span>` : `${meta.episodesCount || feedEpisodes.length} episodes`}${isFeedMuted(url) ? ' • <span style="color: var(--danger); font-weight: 500;">Muted</span>' : ''}</p>
+        <p>${subtitleHtml}</p>
       </div>
       <div class="feed-header-actions">
         <div class="ep-more-menu-wrap">
@@ -2524,7 +2757,7 @@ function createFeedCard(url, cardIndex = 0) {
   `;
 
   card.addEventListener('click', (e) => {
-    if (e.target.closest('.feed-header-actions') || e.target.closest('.recent-ep-row') || e.target.closest('.ep-more-menu-wrap')) return;
+    if (e.target.closest('.feed-header-actions') || e.target.closest('.recent-ep-row') || e.target.closest('.ep-more-menu-wrap') || e.target.closest('.feed-stale-warning-btn') || e.target.closest('.feed-retry-btn')) return;
     openFeedDetail(url);
   });
 
@@ -2560,6 +2793,7 @@ function createFeedCard(url, cardIndex = 0) {
   });
 
   wireFeedRecentRows(card, url, meta, allForFeed, feedEpisodes);
+  wireFeedRetryButtons(card, url);
   return card;
 }
 
@@ -2586,7 +2820,7 @@ function patchFeedCard(card, url, cardIndex = 0) {
   }
   const subEl = card.querySelector('.feed-info p');
   if (subEl) {
-    subEl.innerHTML = `${meta.error ? `<span style="color: #ef4444;">${escapeHtml(meta.error)}</span>` : `${meta.episodesCount || feedEpisodes.length} episodes`}${isFeedMuted(url) ? ' • <span style="color: var(--danger); font-weight: 500;">Muted</span>' : ''}`;
+    subEl.innerHTML = buildFeedSubtitleHtml(url, meta, allForFeed);
   }
   const existingWidget = card.querySelector('.feed-recent-widget');
   const nextWidgetHtml = buildFeedRecentWidgetHtml(feedEpisodes);
@@ -2596,6 +2830,7 @@ function patchFeedCard(card, url, cardIndex = 0) {
     card.insertAdjacentHTML('beforeend', nextWidgetHtml);
   }
   wireFeedRecentRows(card, url, meta, allForFeed, feedEpisodes);
+  wireFeedRetryButtons(card, url);
 }
 
 function renderFeedsGrid() {
@@ -2866,16 +3101,16 @@ function renderFeedDetail(feedUrl) {
           const updatedMeta = { ...state.feedMetadata };
           await fetchSingleFeed(feedUrl, incoming, updatedMeta, { force: true });
           if (incoming.length > 0) {
-            const epMap = new Map();
-            incoming.forEach(ep => { if (ep && ep.guid) epMap.set(ep.guid, ep); });
-            state.allEpisodes.forEach(ep => {
-              // Retain episodes from other feeds, but allow refreshed feed to purge removed/stale items
-              if (ep && ep.guid && ep.feedUrl !== feedUrl && !epMap.has(ep.guid) && state.feeds.includes(ep.feedUrl)) {
-                epMap.set(ep.guid, ep);
+            state.allEpisodes = typeof mergeEpisodesNonDestructive === 'function'
+              ? mergeEpisodesNonDestructive(state.allEpisodes, incoming)
+              : state.allEpisodes;
+            if (updatedMeta[feedUrl]) {
+              const mergedCount = state.allEpisodes.filter(ep => ep && ep.feedUrl === feedUrl).length;
+              if (mergedCount > (updatedMeta[feedUrl].episodesCount || 0)) {
+                updatedMeta[feedUrl].episodesCount = mergedCount;
               }
-            });
-            state.allEpisodes = Array.from(epMap.values());
-            state.feedMetadata = updatedMeta;
+            }
+            state.feedMetadata = { ...state.feedMetadata, ...updatedMeta };
             saveCacheToStorage();
             processAndSortEpisodes();
             header.dataset.feedUrl = '';

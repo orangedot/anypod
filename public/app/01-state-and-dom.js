@@ -1324,6 +1324,10 @@ let state = {
   playbackSpeed: 1.0,
   voiceBoost: safeStorage.getItem(STORAGE_KEYS.VOICE_BOOST) === 'true',
   sortOrder: 'newest',
+  favoritesSort: safeStorage.getItem(STORAGE_KEYS.FAVORITES_SORT) || 'favorited-desc',
+  favoritesInlineFilter: '',
+  favoritesPodcastFilter: 'all',
+  downloadsSort: safeStorage.getItem(STORAGE_KEYS.DOWNLOADS_SORT) || 'downloaded-desc',
   isShuffle: storage.getItem('anypod_shuffle') === 'true',
   searchQuery: '',
   searchSource: 'all',
@@ -1439,7 +1443,13 @@ const elements = {
   feedDetailHeader: document.getElementById('feed-detail-header'),
   feedDetailEpisodes: document.getElementById('feed-detail-episodes'),
   favoritesEpisodesList: document.getElementById('favorites-episodes-list'),
+  favoritesHeaderDesc: document.getElementById('favorites-header-desc'),
   favoritesHeaderCount: document.getElementById('favorites-header-count'),
+  favoritesSortOrderSelect: document.getElementById('favorites-sort-order'),
+  favoritesInlineFilterInput: document.getElementById('favorites-inline-filter'),
+  favoritesPodcastFilterSelect: document.getElementById('favorites-podcast-filter'),
+  btnFavoritesPlayAll: document.getElementById('btn-favorites-play-all'),
+  btnFavoritesShuffle: document.getElementById('btn-favorites-shuffle'),
   themeBtns: document.querySelectorAll('.btn-theme'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnPlayerFav: document.getElementById('btn-player-fav'),
@@ -1466,6 +1476,8 @@ const elements = {
   offlineBadge: document.getElementById('offline-badge'),
   offlineStorageCard: document.getElementById('offline-storage-card'),
   offlineStorageCount: document.getElementById('offline-storage-count'),
+  downloadsSortOrderSelect: document.getElementById('downloads-sort-order'),
+  btnDownloadsPlayAll: document.getElementById('btn-downloads-play-all'),
   btnClearDownloads: document.getElementById('btn-clear-downloads'),
   offlineEpisodesList: document.getElementById('offline-episodes-list'),
   filterChips: document.querySelectorAll('.chip-filter'),
@@ -2051,6 +2063,12 @@ function generatePlayerDiagnosticReport() {
     if (typeof state.ytPlayer.getCurrentTime === 'function') cur = state.ytPlayer.getCurrentTime() || 0;
   }
 
+  const metaDurSec = ep ? (
+    (typeof ep.durationSeconds === 'number' && isFinite(ep.durationSeconds) && ep.durationSeconds > 0)
+      ? ep.durationSeconds
+      : (ep.duration && typeof parseDurationSeconds === 'function' ? parseDurationSeconds(ep.duration) : 0)
+  ) : 0;
+
   const lines = [
     '====================================================',
     'ANYPOD LIVE PLAYER DIAGNOSTIC REPORT',
@@ -2063,6 +2081,7 @@ function generatePlayerDiagnosticReport() {
     `Episode Title: "${ep ? ep.title : 'none'}"`,
     `Episode Podcast: "${ep ? (ep.podcastTitle || '') : 'none'}"`,
     `Audio/Video URL: ${ep ? (ep.audioUrl || window.__ANYPOD_CURRENT_STREAM_URL || '') : 'none'}`,
+    `Episode Duration (RSS): ${metaDurSec > 0 ? `${metaDurSec.toFixed(2)}s (${ep?.duration || ''})` : (ep?.duration || 'unknown')}`,
     `Position: ${cur.toFixed(2)}s / ${dur.toFixed(2)}s`,
     `Buffered Ranges (${bufRanges.length}): ${bufRanges.join(', ') || 'n/a'}`,
     `MediaSession State: ${('mediaSession' in navigator) ? navigator.mediaSession.playbackState : 'unsupported'}`,
@@ -2332,6 +2351,9 @@ function _applyView({ tab, feedUrl }) {
     }
   }
   updateDockVisibility();
+  if (window.AnypodPopovers && typeof window.AnypodPopovers.closeAll === 'function') {
+    window.AnypodPopovers.closeAll();
+  }
 }
 
 function _currentView() {
@@ -2627,8 +2649,54 @@ function checkStoragePermissionAlert() {
   }
 }
 
+function decodeXmlEntities(str) {
+  if (typeof str !== 'string' || !str.includes('&')) return str || '';
+  const entityMap = {
+    '&amp;': '&',
+    '&quot;': '"',
+    '&apos;': "'",
+    '&#39;': "'",
+    '&lt;': '<',
+    '&gt;': '>',
+    '&nbsp;': ' '
+  };
+  return str.replace(/&(?:amp|quot|apos|#39|lt|gt|nbsp|#\d+|#x[0-9a-f]+);/gi, (m) => {
+    const lower = m.toLowerCase();
+    if (entityMap[lower]) return entityMap[lower];
+    if (lower.startsWith('&#x')) {
+      const code = parseInt(lower.slice(3, -1), 16);
+      return Number.isFinite(code) && code >= 0x20 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
+    }
+    if (lower.startsWith('&#')) {
+      const code = parseInt(lower.slice(2, -1), 10);
+      return Number.isFinite(code) && code >= 0x20 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
+    }
+    return m;
+  });
+}
+
+function resolvePlayableAudioUrl(episodeOrUrl) {
+  if (!episodeOrUrl) return '';
+  const isObj = typeof episodeOrUrl === 'object';
+  const raw = isObj ? (episodeOrUrl.audioUrl || episodeOrUrl.enclosureUrl || '') : String(episodeOrUrl);
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  const clean = trimmed.includes('&') ? decodeXmlEntities(trimmed) : trimmed;
+  if (isObj) {
+    if (episodeOrUrl.audioUrl && episodeOrUrl.audioUrl !== clean) {
+      episodeOrUrl.audioUrl = clean;
+    } else if (!episodeOrUrl.audioUrl && clean) {
+      episodeOrUrl.audioUrl = clean;
+    }
+    if (episodeOrUrl.enclosureUrl && episodeOrUrl.enclosureUrl !== clean) {
+      episodeOrUrl.enclosureUrl = clean;
+    }
+  }
+  return clean;
+}
+
 function sanitizeExternalUrl(url, allowRelative = false) {
-  const raw = String(url || '').trim();
+  const raw = decodeXmlEntities(String(url || '').trim());
   if (!raw) return '';
   if (allowRelative && raw.startsWith('/') && !raw.startsWith('//')) {
     return raw;

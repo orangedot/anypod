@@ -333,17 +333,13 @@ export async function readRssSliceWithOffset(message, maxBytes, offset = 0, limi
         }
       }
 
-      const closeTag = isAtom ? '</entry>' : '</item>';
-      while (true) {
-        const lower = buffer.toLowerCase();
-        const closeIdx = lower.indexOf(closeTag);
-        if (closeIdx === -1) break;
-        const endPos = closeIdx + closeTag.length;
-        const itemBlock = buffer.slice(0, endPos);
-        buffer = buffer.slice(endPos);
-
+      const closeRe = isAtom ? /<\/entry>/gi : /<\/item>/gi;
+      let scanPos = 0;
+      let match;
+      while ((match = closeRe.exec(buffer)) !== null) {
+        const endPos = match.index + match[0].length;
         if (itemIndex >= offset) {
-          collected.push(itemBlock);
+          collected.push(buffer.slice(scanPos, endPos));
           if (collected.length >= limit) {
             hasMore = true;
             try { await reader.cancel(); } catch (_) {}
@@ -351,7 +347,11 @@ export async function readRssSliceWithOffset(message, maxBytes, offset = 0, limi
             return { xml: (header || '') + collected.join('\n') + closing, hasMore };
           }
         }
+        scanPos = endPos;
         itemIndex += 1;
+      }
+      if (scanPos > 0) {
+        buffer = buffer.slice(scanPos);
       }
     }
   } finally {
@@ -394,20 +394,22 @@ export async function readRssPrefixWithItemCap(message, maxBytes, maxItems = 80)
         isAtom = true;
       }
       const closeTag = isAtom ? '</entry>' : '</item>';
-      const lower = text.toLowerCase();
-      while (true) {
-        const idx = lower.indexOf(closeTag, scanFrom);
-        if (idx === -1) {
-          scanFrom = Math.max(0, text.length - closeTag.length);
-          break;
-        }
+      const closeRe = isAtom ? /<\/entry>/gi : /<\/item>/gi;
+      closeRe.lastIndex = scanFrom;
+      let match;
+      let matched = false;
+      while ((match = closeRe.exec(text)) !== null) {
+        matched = true;
         itemCount += 1;
-        scanFrom = idx + closeTag.length;
+        scanFrom = match.index + match[0].length;
         if (itemCount >= maxItems) {
           try { await reader.cancel(); } catch (_) {}
           const closing = isAtom ? '\n</feed>' : '\n  </channel>\n</rss>';
           return text.slice(0, scanFrom) + closing;
         }
+      }
+      if (!matched) {
+        scanFrom = Math.max(0, text.length - closeTag.length);
       }
     }
   } finally {

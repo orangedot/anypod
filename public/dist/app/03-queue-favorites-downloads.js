@@ -569,6 +569,125 @@ function saveFavoritesToStorage() {
   } catch (e) {}
 }
 
+function resolveCollectionPubTimestamp(item) {
+  if (!item) return 0;
+  if (typeof item.timestamp === 'number' && isFinite(item.timestamp) && item.timestamp > 0) {
+    return item.timestamp;
+  }
+  const rawPub = item.pubDate;
+  if (typeof rawPub === 'number' && isFinite(rawPub) && rawPub > 0) {
+    return rawPub;
+  }
+  if (typeof rawPub === 'string' && rawPub.trim()) {
+    const asNum = Number(rawPub);
+    if (isFinite(asNum) && asNum > 0) return asNum;
+    const parsed = Date.parse(rawPub);
+    if (isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return 0;
+}
+
+const _collectionCollator = (typeof Intl !== 'undefined' && typeof Intl.Collator === 'function')
+  ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+  : null;
+
+function compareCollectionStrings(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  return _collectionCollator ? _collectionCollator.compare(sa, sb) : sa.localeCompare(sb);
+}
+
+function compareCollectionTieBreak(a, b) {
+  const pubDiff = resolveCollectionPubTimestamp(b) - resolveCollectionPubTimestamp(a);
+  if (pubDiff !== 0) return pubDiff;
+  const titleDiff = compareCollectionStrings(a?.title, b?.title);
+  if (titleDiff !== 0) return titleDiff;
+  return compareCollectionStrings(a?.guid, b?.guid);
+}
+
+function resolveCollectionDurationSec(item) {
+  if (!item) return 0;
+  if (typeof item.durationSeconds === 'number' && isFinite(item.durationSeconds) && item.durationSeconds > 0) {
+    return item.durationSeconds;
+  }
+  if (item.duration !== undefined && item.duration !== null && typeof parseDurationSeconds === 'function') {
+    const s = parseDurationSeconds(item.duration);
+    return isFinite(s) && s > 0 ? s : 0;
+  }
+  return 0;
+}
+
+function sortCollectionEpisodes(list, sortKey = 'newest') {
+  const items = Array.isArray(list) ? [...list] : [];
+  items.sort((a, b) => {
+    if (sortKey === 'favorited-desc') {
+      const fa = Number(a?.favoritedAt ?? a?.addedAt) || resolveCollectionPubTimestamp(a);
+      const fb = Number(b?.favoritedAt ?? b?.addedAt) || resolveCollectionPubTimestamp(b);
+      if (fb !== fa) return fb - fa;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'downloaded-desc') {
+      const da = Number(a?.downloadedAt) || resolveCollectionPubTimestamp(a);
+      const db = Number(b?.downloadedAt) || resolveCollectionPubTimestamp(b);
+      if (db !== da) return db - da;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'size-desc') {
+      const sa = Number(a?.sizeBytes ?? a?.size) || 0;
+      const sb = Number(b?.sizeBytes ?? b?.size) || 0;
+      if (sb !== sa) return sb - sa;
+      const da = Number(a?.downloadedAt) || 0;
+      const db = Number(b?.downloadedAt) || 0;
+      if (db !== da) return db - da;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'newest') {
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'oldest') {
+      const pubDiff = resolveCollectionPubTimestamp(a) - resolveCollectionPubTimestamp(b);
+      if (pubDiff !== 0) return pubDiff;
+      const titleDiff = compareCollectionStrings(a?.title, b?.title);
+      if (titleDiff !== 0) return titleDiff;
+      return compareCollectionStrings(a?.guid, b?.guid);
+    }
+    if (sortKey === 'title-asc') {
+      const titleDiff = compareCollectionStrings(a?.title, b?.title);
+      if (titleDiff !== 0) return titleDiff;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'title-desc') {
+      const titleDiff = compareCollectionStrings(b?.title, a?.title);
+      if (titleDiff !== 0) return titleDiff;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'podcast-asc') {
+      const podDiff = compareCollectionStrings(a?.podcastTitle, b?.podcastTitle);
+      if (podDiff !== 0) return podDiff;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'duration-asc') {
+      const da = resolveCollectionDurationSec(a);
+      const db = resolveCollectionDurationSec(b);
+      if (da <= 0 && db > 0) return 1;
+      if (db <= 0 && da > 0) return -1;
+      if (da !== db) return da - db;
+      return compareCollectionTieBreak(a, b);
+    }
+    if (sortKey === 'duration-desc') {
+      const da = resolveCollectionDurationSec(a);
+      const db = resolveCollectionDurationSec(b);
+      if (db !== da) return db - da;
+      return compareCollectionTieBreak(a, b);
+    }
+    return compareCollectionTieBreak(a, b);
+  });
+  return items;
+}
+if (typeof window !== 'undefined') {
+  window.sortCollectionEpisodes = sortCollectionEpisodes;
+}
+
 function updateFavoritesCountUI() {
   if (elements.favoritesHeaderCount) {
     const count = (state.favorites || []).length;
@@ -578,6 +697,16 @@ function updateFavoritesCountUI() {
         : t('fav.count_plural', { n: count });
     } else {
       elements.favoritesHeaderCount.textContent = `${count} ${count === 1 ? 'favorite' : 'favorites'}`;
+    }
+  }
+  if (elements.favoritesHeaderDesc) {
+    const isSynced = Boolean(state.sessionToken || storage.getItem('anypod_has_session') === '1');
+    if (typeof t === 'function') {
+      elements.favoritesHeaderDesc.textContent = isSynced ? t('fav.subtitle') : t('fav.subtitle_local');
+    } else {
+      elements.favoritesHeaderDesc.textContent = isSynced
+        ? 'Your saved and starred episodes across all podcasts, synced to your account.'
+        : 'Your saved and starred episodes stored locally on this device.';
     }
   }
 }
@@ -595,6 +724,7 @@ async function toggleFavoriteEpisode(ep) {
     state.favoriteGuids.delete(ep.guid);
     showStatus('Removed from Favorites');
   } else {
+    const nowTs = Date.now();
     const favObj = {
       guid: ep.guid,
       feedUrl: ep.feedUrl || '',
@@ -605,7 +735,8 @@ async function toggleFavoriteEpisode(ep) {
       duration: ep.duration || '',
       pubDate: ep.pubDate || ep.timestamp || '',
       description: ep.description || '',
-      addedAt: Date.now()
+      addedAt: nowTs,
+      favoritedAt: nowTs
     };
     state.favorites = [favObj, ...(state.favorites || []).filter(f => f.guid !== ep.guid)];
     state.favoriteGuids.add(ep.guid);
@@ -619,6 +750,8 @@ async function toggleFavoriteEpisode(ep) {
   const activeTab = document.querySelector('.nav-tab.active')?.dataset.tab;
   if (activeTab === 'favorites') {
     renderFavorites();
+  } else if (activeTab === 'downloads') {
+    renderOfflineStorageSettings();
   }
 
   syncFavoriteToD1(ep, !isFav);
@@ -841,13 +974,17 @@ async function syncFavoritesWithD1() {
       const map = new Map();
       (state.favorites || []).forEach(f => map.set(f.guid, f));
       remoteFavs.forEach(rf => {
+        const normalizedRf = {
+          ...rf,
+          favoritedAt: rf.favoritedAt || rf.addedAt || 0
+        };
         if (!map.has(rf.guid)) {
-          map.set(rf.guid, rf);
+          map.set(rf.guid, normalizedRf);
         } else {
-          map.set(rf.guid, { ...map.get(rf.guid), ...rf });
+          map.set(rf.guid, { ...map.get(rf.guid), ...normalizedRf });
         }
       });
-      state.favorites = Array.from(map.values()).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      state.favorites = Array.from(map.values()).sort((a, b) => ((b.favoritedAt || b.addedAt || 0) - (a.favoritedAt || a.addedAt || 0)));
       state.favoriteGuids = new Set(state.favorites.map(f => f.guid).filter(Boolean));
       saveFavoritesToStorage();
       updateFavoritesCountUI();
@@ -882,13 +1019,27 @@ async function syncFavoriteToD1(ep, isFavorite) {
   } catch (e) {}
 }
 
-function renderFavorites() {
-  if (!elements.favoritesEpisodesList) return;
-  if (!state.feeds || state.feeds.length === 0) {
-    navigateTo('discover');
-    return;
+function getFilteredSortedFavorites() {
+  let list = sortCollectionEpisodes(state.favorites || [], state.favoritesSort || 'favorited-desc');
+  const podFilter = state.favoritesPodcastFilter || 'all';
+  if (podFilter && podFilter !== 'all') {
+    list = list.filter(item => (item.podcastTitle || '') === podFilter);
   }
-  let list = [...(state.favorites || [])];
+  const combinedQuery = [state.searchQuery, state.favoritesInlineFilter].filter(Boolean).join(' ').trim().toLowerCase();
+  if (combinedQuery) {
+    const terms = combinedQuery.split(/\s+/).filter(Boolean);
+    list = list.filter(item => {
+      const title = (item.title || '').toLowerCase();
+      const podTitle = (item.podcastTitle || '').toLowerCase();
+      const fullDesc = (item.content || item.description || '').toLowerCase();
+      return terms.every(term => title.includes(term) || podTitle.includes(term) || fullDesc.includes(term));
+    });
+  }
+  return list;
+}
+
+function getFilteredSortedDownloads() {
+  let list = sortCollectionEpisodes(Object.values(state.downloadedEpisodes || {}), state.downloadsSort || 'downloaded-desc');
   const q = (state.searchQuery || '').trim().toLowerCase();
   if (q) {
     const terms = q.split(/\s+/).filter(Boolean);
@@ -899,12 +1050,53 @@ function renderFavorites() {
       return terms.every(term => title.includes(term) || podTitle.includes(term) || fullDesc.includes(term));
     });
   }
+  return list;
+}
+
+function syncFavoritesPodcastFilterOptions() {
+  const select = elements.favoritesPodcastFilterSelect;
+  if (!select) return;
+  const podcasts = Array.from(new Set((state.favorites || []).map(f => (f.podcastTitle || '').trim()).filter(Boolean)))
+    .sort((a, b) => compareCollectionStrings(a, b));
+  const current = state.favoritesPodcastFilter || 'all';
+  const allLabel = typeof t === 'function' ? t('fav.all_podcasts') : 'All podcasts';
+  select.innerHTML = `<option value="all">${escapeHtml(allLabel)}</option>` +
+    podcasts.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+  if (current !== 'all' && podcasts.includes(current)) {
+    select.value = current;
+  } else {
+    state.favoritesPodcastFilter = 'all';
+    select.value = 'all';
+  }
+}
+
+function renderFavorites() {
+  if (!elements.favoritesEpisodesList) return;
+  if (!state.feeds || state.feeds.length === 0) {
+    navigateTo('discover');
+    return;
+  }
+  if (elements.favoritesSortOrderSelect) {
+    const targetSort = state.favoritesSort || 'favorited-desc';
+    if (elements.favoritesSortOrderSelect.value !== targetSort) {
+      elements.favoritesSortOrderSelect.value = targetSort;
+    }
+    elements.favoritesSortOrderSelect.dispatchEvent(new Event('anypod:sync-sort-ui'));
+  }
+  syncFavoritesPodcastFilterOptions();
+
+  const list = getFilteredSortedFavorites();
+  const hasFilterQuery = Boolean((state.searchQuery || '').trim() || (state.favoritesInlineFilter || '').trim() || (state.favoritesPodcastFilter && state.favoritesPodcastFilter !== 'all'));
+
+  if (elements.btnFavoritesPlayAll) elements.btnFavoritesPlayAll.disabled = list.length === 0;
+  if (elements.btnFavoritesShuffle) elements.btnFavoritesShuffle.disabled = list.length === 0;
 
   elements.favoritesEpisodesList.innerHTML = '';
 
   if (list.length === 0) {
-    elements.favoritesEpisodesList.innerHTML = q
-      ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No favorite episodes match "${escapeHtml(state.searchQuery)}".</p></div>`
+    const displayQ = (state.favoritesInlineFilter || state.searchQuery || '').trim();
+    elements.favoritesEpisodesList.innerHTML = hasFilterQuery
+      ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">No favorite episodes match "${escapeHtml(displayQ || state.favoritesPodcastFilter)}".</p></div>`
       : `<div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center;"><p style="color: var(--text-muted); font-size: 0.9rem;">${typeof t === 'function' ? t('fav.empty') : 'No favorite episodes yet. Click the heart icon on any episode to save it here.'}</p></div>`;
     return;
   }
@@ -913,14 +1105,15 @@ function renderFavorites() {
     type: 'favorites',
     id: 'favorites',
     title: 'Favorites',
+    variant: 'favorites',
     items: list
   };
 
   const frag = document.createDocumentFragment();
-  list.forEach(item => {
+  list.forEach((item, idx) => {
     const matched = (state.allEpisodes || []).find(e => e.guid === item.guid);
     const ep = matched ? { ...matched, ...item } : { ...item };
-    const card = createEpisodeCard(ep, favContext);
+    const card = createEpisodeCard(ep, favContext, idx);
     frag.appendChild(card);
   });
   elements.favoritesEpisodesList.appendChild(frag);
@@ -977,17 +1170,16 @@ function updateDownloadedCountUI() {
 function renderOfflineStorageSettings() {
   if (!elements.offlineEpisodesList) return;
   purgeOrphanedDownloads();
-  let list = Object.values(state.downloadedEpisodes || {});
-  const q = (state.searchQuery || '').trim().toLowerCase();
-  if (q) {
-    const terms = q.split(/\s+/).filter(Boolean);
-    list = list.filter(item => {
-      const title = (item.title || '').toLowerCase();
-      const podTitle = (item.podcastTitle || '').toLowerCase();
-      const fullDesc = (item.content || item.description || '').toLowerCase();
-      return terms.every(term => title.includes(term) || podTitle.includes(term) || fullDesc.includes(term));
-    });
+  if (elements.downloadsSortOrderSelect) {
+    const targetDlSort = state.downloadsSort || 'downloaded-desc';
+    if (elements.downloadsSortOrderSelect.value !== targetDlSort) {
+      elements.downloadsSortOrderSelect.value = targetDlSort;
+    }
+    elements.downloadsSortOrderSelect.dispatchEvent(new Event('anypod:sync-sort-ui'));
   }
+  const list = getFilteredSortedDownloads();
+  const q = (state.searchQuery || '').trim();
+  if (elements.btnDownloadsPlayAll) elements.btnDownloadsPlayAll.disabled = list.length === 0;
 
   elements.offlineEpisodesList.innerHTML = '';
 
@@ -998,12 +1190,25 @@ function renderOfflineStorageSettings() {
     return;
   }
 
-  list.forEach(item => {
+  const dlContext = {
+    type: 'downloads',
+    id: 'downloads',
+    title: 'Downloads',
+    variant: 'downloads',
+    items: list
+  };
+
+  const frag = document.createDocumentFragment();
+  list.forEach((item, idx) => {
     const matched = (state.allEpisodes || []).find(e => e.guid === item.guid);
-    const ep = matched ? { ...matched, size: item.size } : { ...item };
-    const card = createEpisodeCard(ep);
-    elements.offlineEpisodesList.appendChild(card);
+    const bytes = Number(item.sizeBytes ?? item.size) || 0;
+    const ep = matched
+      ? { ...matched, size: bytes, sizeBytes: bytes, downloadedAt: item.downloadedAt }
+      : { ...item, size: bytes, sizeBytes: bytes };
+    const card = createEpisodeCard(ep, dlContext, idx);
+    frag.appendChild(card);
   });
+  elements.offlineEpisodesList.appendChild(frag);
 }
 
 function notifyServiceWorkerAudioCache() {
@@ -1013,7 +1218,8 @@ function notifyServiceWorkerAudioCache() {
 }
 
 async function downloadEpisode(ep) {
-  if (!ep || !ep.audioUrl) return;
+  const cleanAudioUrl = typeof resolvePlayableAudioUrl === 'function' ? resolvePlayableAudioUrl(ep) : (ep?.audioUrl || '');
+  if (!ep || !cleanAudioUrl) return;
   if (state.downloadingGuids.has(ep.guid)) return;
 
   state.downloadingGuids.add(ep.guid);
@@ -1022,14 +1228,14 @@ async function downloadEpisode(ep) {
   try {
     let response = null;
     try {
-      response = await fetch(ep.audioUrl, { mode: 'cors' });
+      response = await fetch(cleanAudioUrl, { mode: 'cors' });
       if (!response.ok) response = null;
     } catch (e) {
       response = null;
     }
 
     if (!response) {
-      const proxyUrl = `/api/audio-proxy?url=${encodeURIComponent(ep.audioUrl)}`;
+      const proxyUrl = `/api/audio-proxy?url=${encodeURIComponent(cleanAudioUrl)}`;
       response = await fetch(proxyUrl);
     }
 
@@ -1084,8 +1290,10 @@ async function downloadEpisode(ep) {
       podcastTitle: ep.podcastTitle,
       artwork: ep.artwork,
       duration: ep.duration,
+      pubDate: ep.pubDate || '',
       timestamp: ep.timestamp,
       size: approxSize,
+      sizeBytes: approxSize,
       downloadedAt: Date.now()
     };
 
@@ -1099,24 +1307,27 @@ async function downloadEpisode(ep) {
       processAndSortEpisodes();
       renderTimeline();
     }
+    if (document.querySelector('.nav-tab.active')?.dataset.tab === 'favorites') {
+      renderFavorites();
+    }
   }
 }
 
 async function removeDownloadedEpisode(guid) {
   const ep = state.downloadedEpisodes[guid];
-  if (ep && 'caches' in window) {
-    try {
-      const audioCache = await caches.open('anypod-audio-v1');
-      await audioCache.delete(ep.audioUrl);
-      notifyServiceWorkerAudioCache();
-    } catch (e) {}
-  }
   delete state.downloadedEpisodes[guid];
   saveDownloadsToStorage();
   updateEpisodeCardDownloadState(guid);
   if (state.filterMode === 'downloaded') {
     processAndSortEpisodes();
     renderTimeline(true);
+  }
+  if (ep && 'caches' in window) {
+    try {
+      const audioCache = await caches.open('anypod-audio-v1');
+      await audioCache.delete(ep.audioUrl);
+      notifyServiceWorkerAudioCache();
+    } catch (e) {}
   }
 }
 
@@ -1160,7 +1371,7 @@ function updateEpisodeCardDownloadState(guid) {
       iconHtml = CARD_ICONS.DOWNLOAD_SPINNER;
       labelText = 'Downloading...';
     } else if (isDownloaded) {
-      iconHtml = CARD_ICONS.DOWNLOADED;
+      iconHtml = CARD_ICONS.TRASH;
       labelText = 'Remove download';
     }
     if (btn.classList.contains('ep-more-item')) {

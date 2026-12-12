@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Автовідтворення далі",
   "queue.play_now": "Відтворити зараз",
   "queue.remove": "Видалити з черги",
-  "queue.drag_reorder": "Перетягніть для сортування"
+  "queue.drag_reorder": "Перетягніть для сортування",
+  "sort.recently_favorited": "Нещодавно в обраному",
+  "sort.recently_downloaded": "Нещодавно завантажені",
+  "sort.largest_first": "Найбільші спочатку",
+  "fav.subtitle_local": "Ваші збережені та улюблені випуски, що зберігаються локально на цьому пристрої.",
+  "dl.delete_all": "Видалити все",
+  "fav.filter_placeholder": "Фільтрувати вибране...",
+  "fav.all_podcasts": "Усі подкасти",
+  "confirm.remove_fav_title": "Видалити з вибраного",
+  "confirm.remove_fav_msg": "Видалити «{title}» із вибраного?",
+  "confirm.remove_dl_title": "Видалити завантаження",
+  "confirm.remove_dl_msg": "Видалити офлайн-завантаження «{title}»?"
 }

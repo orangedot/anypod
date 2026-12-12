@@ -1526,8 +1526,9 @@ async function probeEpisodeAudio(episode, duration) {
         updateProgressUI(pStart);
 
         let batchHandled = false;
+        const cleanProbeAudioUrl = typeof resolvePlayableAudioUrl === 'function' ? resolvePlayableAudioUrl(episode) : episode.audioUrl;
         try {
-          const batchRes = await fetch(`/api/audio-proxy?url=${encodeURIComponent(episode.audioUrl)}&ranges=${ranges.join(',')}`, { signal });
+          const batchRes = await fetch(`/api/audio-proxy?url=${encodeURIComponent(cleanProbeAudioUrl)}&ranges=${ranges.join(',')}`, { signal });
           if (state.episodeTimeline.guid !== episode.guid) return;
           if (batchRes.ok) {
             const tb = batchRes.headers.get('x-total-bytes');
@@ -1584,7 +1585,7 @@ async function probeEpisodeAudio(episode, duration) {
             updateProgressUI(p);
 
             try {
-              const chunkRes = await fetch(`/api/audio-proxy?url=${encodeURIComponent(episode.audioUrl)}`, {
+              const chunkRes = await fetch(`/api/audio-proxy?url=${encodeURIComponent(cleanProbeAudioUrl)}`, {
                 headers: { Range: `bytes=${startByte}-${endByte}` },
                 signal
               });

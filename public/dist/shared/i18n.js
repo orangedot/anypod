@@ -121,6 +121,9 @@
       'filter.all_episodes': 'All Episodes',
       'sort.newest': 'Latest to oldest',
       'sort.oldest': 'Oldest to newest',
+      'sort.recently_favorited': 'Recently favorited',
+      'sort.recently_downloaded': 'Recently downloaded',
+      'sort.largest_first': 'Largest first',
       'ui.show_all': 'Show all ({count})',
       'ui.show_less': 'Show less',
       'ui.resumes_at': 'resumes at {time}',
@@ -177,9 +180,17 @@
       // Favorites & Downloads headers
       'fav.title': 'Favorite Episodes',
       'fav.subtitle': 'Your saved and starred episodes across all podcasts, synced to your account.',
+      'fav.subtitle_local': 'Your saved and starred episodes stored locally on this device.',
+      'fav.filter_placeholder': 'Filter favorites...',
+      'fav.all_podcasts': 'All podcasts',
+      'confirm.remove_fav_title': 'Remove from Favorites',
+      'confirm.remove_fav_msg': 'Remove "{title}" from your Favorites?',
+      'confirm.remove_dl_title': 'Remove Download',
+      'confirm.remove_dl_msg': 'Delete the offline download for "{title}"?',
       'dl.title': 'Offline Downloads',
       'dl.subtitle': 'Episodes downloaded to this device for offline playback without internet.',
       'dl.clear_cache': 'Clear Audio Cache',
+      'dl.delete_all': 'Delete all',
 
       // AI Taste Profile & Discover
       'taste.title': 'AI Taste Profile',

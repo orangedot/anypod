@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Automatisch hierna",
   "queue.play_now": "Nu afspelen",
   "queue.remove": "Verwijderen uit wachtrij",
-  "queue.drag_reorder": "Sleep om te ordenen"
+  "queue.drag_reorder": "Sleep om te ordenen",
+  "sort.recently_favorited": "Recent favoriet",
+  "sort.recently_downloaded": "Recent gedownload",
+  "sort.largest_first": "Grootste eerst",
+  "fav.subtitle_local": "Je opgeslagen en favoriete afleveringen lokaal bewaard op dit apparaat.",
+  "dl.delete_all": "Alles verwijderen",
+  "fav.filter_placeholder": "Favorieten filteren...",
+  "fav.all_podcasts": "Alle podcasts",
+  "confirm.remove_fav_title": "Verwijderen uit favorieten",
+  "confirm.remove_fav_msg": "\"{title}\" verwijderen uit je favorieten?",
+  "confirm.remove_dl_title": "Download verwijderen",
+  "confirm.remove_dl_msg": "De offline download voor \"{title}\" verwijderen?"
 }

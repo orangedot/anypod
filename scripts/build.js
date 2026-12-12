@@ -68,6 +68,8 @@ const coreExportBridge = `
     parseDurationSeconds,
     formatTime,
     escapeHtml,
+    decodeXmlEntities,
+    resolvePlayableAudioUrl,
     syncShowNotesPlayButton,
     logPlayerDiagnostic,
     handleYouTubeStateChange,

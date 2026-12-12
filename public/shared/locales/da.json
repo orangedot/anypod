@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Afspil næste automatisk",
   "queue.play_now": "Afspil nu",
   "queue.remove": "Fjern fra kø",
-  "queue.drag_reorder": "Træk for at sortere"
+  "queue.drag_reorder": "Træk for at sortere",
+  "sort.recently_favorited": "Senest favorit",
+  "sort.recently_downloaded": "Senest downloadet",
+  "sort.largest_first": "Størst først",
+  "fav.subtitle_local": "Dine gemte og stjernemarkerede episoder gemt lokalt på denne enhed.",
+  "dl.delete_all": "Slet alle",
+  "fav.filter_placeholder": "Filtrer favoritter...",
+  "fav.all_podcasts": "Alle podcasts",
+  "confirm.remove_fav_title": "Fjern fra favoritter",
+  "confirm.remove_fav_msg": "Fjerne \"{title}\" fra dine favoritter?",
+  "confirm.remove_dl_title": "Fjern download",
+  "confirm.remove_dl_msg": "Slet offline-download for \"{title}\"?"
 }

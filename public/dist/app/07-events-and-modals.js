@@ -567,6 +567,7 @@ function setupEventListeners() {
         renderFeedDetail(state.activeFeedDetailUrl);
       }
       renderOfflineStorageSettings();
+      if (typeof renderFavorites === 'function') renderFavorites();
       elements.searchInput.focus();
     });
   }
@@ -586,6 +587,75 @@ function setupEventListeners() {
       renderFeedDetail(state.activeFeedDetailUrl);
     }
   });
+
+  if (elements.favoritesSortOrderSelect) {
+    elements.favoritesSortOrderSelect.value = state.favoritesSort || 'favorited-desc';
+    elements.favoritesSortOrderSelect.dispatchEvent(new Event('anypod:sync-sort-ui'));
+    elements.favoritesSortOrderSelect.addEventListener('change', (e) => {
+      state.favoritesSort = e.target.value || 'favorited-desc';
+      storage.setItem(STORAGE_KEYS.FAVORITES_SORT, state.favoritesSort);
+      renderFavorites();
+    });
+  }
+
+  if (elements.downloadsSortOrderSelect) {
+    elements.downloadsSortOrderSelect.value = state.downloadsSort || 'downloaded-desc';
+    elements.downloadsSortOrderSelect.dispatchEvent(new Event('anypod:sync-sort-ui'));
+    elements.downloadsSortOrderSelect.addEventListener('change', (e) => {
+      state.downloadsSort = e.target.value || 'downloaded-desc';
+      storage.setItem(STORAGE_KEYS.DOWNLOADS_SORT, state.downloadsSort);
+      renderOfflineStorageSettings();
+    });
+  }
+
+  let _favFilterDebounce = null;
+  if (elements.favoritesInlineFilterInput) {
+    elements.favoritesInlineFilterInput.addEventListener('input', (e) => {
+      clearTimeout(_favFilterDebounce);
+      const val = e.target.value || '';
+      _favFilterDebounce = setTimeout(() => {
+        state.favoritesInlineFilter = val;
+        renderFavorites();
+      }, 150);
+    });
+  }
+
+  if (elements.favoritesPodcastFilterSelect) {
+    elements.favoritesPodcastFilterSelect.addEventListener('change', (e) => {
+      state.favoritesPodcastFilter = e.target.value || 'all';
+      renderFavorites();
+    });
+  }
+
+  if (elements.btnFavoritesPlayAll) {
+    elements.btnFavoritesPlayAll.addEventListener('click', () => {
+      const items = typeof getFilteredSortedFavorites === 'function' ? getFilteredSortedFavorites() : [];
+      if (items.length === 0) return;
+      const favContext = { type: 'favorites', id: 'favorites', title: 'Favorites', variant: 'favorites', items };
+      if (state.isShuffle) {
+        const randIdx = Math.floor(Math.random() * items.length);
+        playEpisode(items[randIdx], null, favContext);
+      } else {
+        playEpisode(items[0], null, favContext);
+      }
+    });
+  }
+
+  if (elements.btnFavoritesShuffle) {
+    elements.btnFavoritesShuffle.addEventListener('click', () => {
+      toggleShuffle();
+    });
+    updateShuffleButtonUI();
+  }
+
+  if (elements.btnDownloadsPlayAll) {
+    elements.btnDownloadsPlayAll.addEventListener('click', () => {
+      const items = typeof getFilteredSortedDownloads === 'function' ? getFilteredSortedDownloads() : [];
+      if (items.length === 0) return;
+      const dlContext = { type: 'downloads', id: 'downloads', title: 'Downloads', variant: 'downloads', items };
+      playEpisode(items[0], null, dlContext);
+    });
+  }
 
   // elements.btnOpenAddModal.addEventListener('click', openAddModal);
   // elements.btnRefreshAll.addEventListener('click', refreshAllFeeds);
@@ -1391,10 +1461,14 @@ function setupEventListeners() {
     elements.btnClearDownloads.addEventListener('click', () => {
       const count = Object.keys(state.downloadedEpisodes || {}).length;
       if (count === 0) return;
+      if (count === 1) {
+        clearAllDownloads();
+        return;
+      }
       openConfirmDialog({
-        title: 'Remove Downloads',
-        message: `Remove all ${count} downloaded podcast episodes from this device?`,
-        actionLabel: 'Remove All',
+        title: 'Delete All Downloads',
+        message: `Delete all ${count} downloaded podcast episodes from this device?`,
+        actionLabel: 'Delete all',
         onConfirm: () => {
           clearAllDownloads();
         }

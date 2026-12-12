@@ -1,0 +1,81 @@
+name: Anypod Uptime & Auth Monitor
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check production homepage
+        run: |
+          BODY_STATUS=$(curl -sS -o /tmp/home.html -w "%{http_code}" "https://anypod.org/")
+          echo "GET / -> HTTP ${BODY_STATUS}"
+          if [ "$BODY_STATUS" != "200" ]; then
+            echo "::error::Homepage returned HTTP ${BODY_STATUS}"
+            exit 1
+          fi
+          grep -qi "<title>" /tmp/home.html
+
+      - name: Verify auth endpoints respond without 5xx
+        run: |
+          SEND_STATUS=$(curl -sS -o /tmp/send.json -w "%{http_code}" -X POST "https://anypod.org/api/auth/send-link" \
+            -H "Content-Type: application/json" \
+            -H "Origin: https://anypod.org" \
+            -d '{"email":"not-an-email"}')
+          echo "POST /api/auth/send-link validation -> HTTP ${SEND_STATUS}"
+          cat /tmp/send.json
+          if [ "$SEND_STATUS" != "400" ]; then
+            echo "::error::Expected 400 validation response from /api/auth/send-link, got ${SEND_STATUS}"
+            exit 1
+          fi
+
+          VERIFY_STATUS=$(curl -sS -o /tmp/verify.json -w "%{http_code}" -X POST "https://anypod.org/api/auth/verify" \
+            -H "Content-Type: application/json" \
+            -H "Origin: https://anypod.org" \
+            -d '{"token":"0000000000000000000000000000000000000000000000000000000000000000"}')
+          echo "POST /api/auth/verify invalid token -> HTTP ${VERIFY_STATUS}"
+          cat /tmp/verify.json
+          if [ "$VERIFY_STATUS" != "401" ]; then
+            echo "::error::Expected 401 from /api/auth/verify, got ${VERIFY_STATUS}"
+            exit 1
+          fi
+
+      - name: Verify feed and trending API availability
+        run: |
+          FEED_STATUS=$(curl -sS -o /tmp/feed.json -w "%{http_code}" "https://anypod.org/api/feed")
+          echo "GET /api/feed validation -> HTTP ${FEED_STATUS}"
+          if [ "$FEED_STATUS" != "400" ]; then
+            echo "::error::Expected 400 from /api/feed without url, got ${FEED_STATUS}"
+            exit 1
+          fi
+
+          TREND_STATUS=$(curl -sS -o /tmp/trending.json -w "%{http_code}" "https://anypod.org/api/trending")
+          echo "GET /api/trending -> HTTP ${TREND_STATUS}"
+          if [ "$TREND_STATUS" != "200" ]; then
+            echo "::error::Expected 200 from /api/trending, got ${TREND_STATUS}"
+            exit 1
+          fi
+
+      - name: Run authenticated D1 & auth canary healthcheck
+        if: ${{ secrets.CRON_SECRET != '' }}
+        run: |
+          RESP=$(curl -sS -w "\nHTTP_STATUS:%{http_code}" "https://anypod.org/api/cron/healthcheck" \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}")
+          HTTP_BODY=$(echo "$RESP" | sed '$d')
+          HTTP_STATUS=$(echo "$RESP" | tail -n1 | cut -d':' -f2)
+          echo "GET /api/cron/healthcheck -> HTTP ${HTTP_STATUS}"
+          echo "$HTTP_BODY"
+          if [ "$HTTP_STATUS" != "200" ]; then
+            echo "::error::Healthcheck failed with HTTP ${HTTP_STATUS}"
+            exit 1
+          fi
+
+      - name: Optional webhook alert on failure
+        if: failure() && secrets.ALERT_WEBHOOK_URL != ''
+        run: |
+          curl -sS -X POST "${{ secrets.ALERT_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{"text":"Anypod Uptime & Auth Monitor detected a production failure on https://anypod.org. Check GitHub Actions run logs immediately."}'

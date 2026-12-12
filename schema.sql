@@ -175,5 +175,14 @@ CREATE TABLE IF NOT EXISTS show_feed_tokens (
 
 CREATE INDEX IF NOT EXISTS idx_feed_tokens_lookup ON show_feed_tokens(show_id, token_hash);
 
+CREATE TABLE IF NOT EXISTS cron_alert_state (
+  alert_key TEXT PRIMARY KEY,
+  status TEXT NOT NULL,
+  last_error TEXT,
+  last_alert_at INTEGER DEFAULT 0,
+  updated_at INTEGER DEFAULT (unixepoch())
+);
+
+
 
 

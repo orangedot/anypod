@@ -240,6 +240,9 @@ function updateSyncStatusUI(statusText, email = '', isConnected = false, syncSta
   if (cardDelete) {
     cardDelete.style.display = isConnected ? 'block' : 'none';
   }
+  if (typeof updateFavoritesCountUI === 'function') {
+    updateFavoritesCountUI();
+  }
 }
 
 function getWebmailProvider(email) {
@@ -683,7 +686,8 @@ async function loadPlaybackPositionsFromD1(options = {}) {
             const escapedGuid = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(guid) : guid.replace(/["\\]/g, '\\$&');
             const cards = document.querySelectorAll(`.episode-card[data-guid="${escapedGuid}"]`);
             cards.forEach(card => {
-              card.classList.toggle('is-played', isCompleted);
+              const isColCard = card.dataset.variant === 'favorites' || card.dataset.variant === 'downloads';
+              card.classList.toggle('is-played', Boolean(isCompleted && !isColCard));
               const checkBtn = card.querySelector('.btn-mark-played');
               if (checkBtn) {
                 checkBtn.classList.toggle('is-completed', isCompleted);
@@ -918,13 +922,27 @@ function updateDockVisibility() {
 // IndexedDB Persistent Store for large libraries (1,000+ items without 5MB quota limits)
 const idbStore = window.AnypodShared.idbStore;
 
+function healCachedEpisodesList(episodes) {
+  if (!Array.isArray(episodes)) return episodes;
+  for (let i = 0; i < episodes.length; i++) {
+    const ep = episodes[i];
+    if (!ep || typeof ep !== 'object') continue;
+    if (typeof resolvePlayableAudioUrl === 'function') {
+      resolvePlayableAudioUrl(ep);
+    }
+    if (ep.artwork && ep.artwork.includes('&') && typeof decodeXmlEntities === 'function') {
+      ep.artwork = decodeXmlEntities(ep.artwork);
+    }
+  }
+  return episodes;
+}
+
 function loadCacheFromStorage() {
-  // 1. Fast synchronous load from localStorage for instant initial paint (0ms delay)
   try {
     const cachedEps = storage.getItem(STORAGE_KEYS.CACHED_EPISODES);
     const cachedMeta = storage.getItem(STORAGE_KEYS.CACHED_METADATA);
     if (cachedEps) {
-      state.allEpisodes = JSON.parse(cachedEps);
+      state.allEpisodes = healCachedEpisodesList(JSON.parse(cachedEps));
     }
     if (cachedMeta) {
       state.feedMetadata = JSON.parse(cachedMeta);
@@ -937,12 +955,11 @@ function loadCacheFromStorage() {
     }
   } catch (e) {}
 
-  // 2. Asynchronous deep hydration from IndexedDB (handles full 1,000+ episode libraries)
   idbStore.get(STORAGE_KEYS.CACHED_EPISODES).then(idbEps => {
     if (Array.isArray(idbEps) && idbEps.length > 0) {
       const currentCount = state.allEpisodes ? state.allEpisodes.length : 0;
       if (idbEps.length >= currentCount) {
-        state.allEpisodes = idbEps;
+        state.allEpisodes = healCachedEpisodesList(idbEps);
         processAndSortEpisodes();
         renderTimeline(true);
         renderContinueShelf();

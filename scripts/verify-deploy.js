@@ -40,6 +40,33 @@ for (const ep of requiredEndpoints) {
 }
 console.log('Functions directory and required API endpoints verified.');
 
+if (process.env.SKIP_REMOTE_D1_CHECK !== '1') {
+  console.log('Checking remote D1 migration parity for podany-db...');
+  const wranglerBin = path.join(appDir, 'node_modules', '.bin', 'wrangler');
+  const d1CheckCmd = fs.existsSync(wranglerBin)
+    ? `"${wranglerBin}" d1 migrations list podany-db --remote --config wrangler.json`
+    : 'npx wrangler d1 migrations list podany-db --remote --config wrangler.json';
+  try {
+    const migOut = execSync(d1CheckCmd, {
+      cwd: appDir,
+      stdio: 'pipe',
+      encoding: 'utf8'
+    });
+    if (/Migrations to be applied:/i.test(migOut) && /\d{4}_[^\s]+\.sql/i.test(migOut)) {
+      console.error('CRITICAL ERROR: Unapplied remote D1 migrations detected on podany-db!');
+      console.error(migOut.trim());
+      console.error('Run: ./node_modules/.bin/wrangler d1 migrations apply podany-db --remote --config wrangler.json');
+      process.exit(1);
+    }
+    console.log('Remote D1 schema parity verified: zero pending migrations on podany-db.');
+  } catch (migErr) {
+    console.error('CRITICAL ERROR: Failed to verify remote D1 migration status on podany-db!');
+    if (migErr.stdout) console.error(migErr.stdout.toString());
+    if (migErr.stderr) console.error(migErr.stderr.toString());
+    process.exit(1);
+  }
+}
+
 // 2. Check wrangler.json target project name
 const wranglerJsonPath = path.join(appDir, 'wrangler.json');
 if (!fs.existsSync(wranglerJsonPath)) {

@@ -9,10 +9,16 @@ import {
   extractYtInitialData,
   withSafeProxyHeaders
 } from './utils.js';
+import {
+  FEED_EDGE_CACHE_CONTROL,
+  normalizeFeedTargetUrl,
+  buildCanonicalFeedCacheRequest,
+  handleCachedFeedRequest
+} from './feed-cache.js';
 
 const MAX_FEED_BYTES = 4 * 1024 * 1024;
 const VALID_PLAYLIST_ID = /^[a-zA-Z0-9_-]{2,100}$/;
-const PUBLIC_FEED_CACHE_CONTROL = 'public, max-age=300, s-maxage=900, stale-while-revalidate=1800';
+const PUBLIC_FEED_CACHE_CONTROL = FEED_EDGE_CACHE_CONTROL;
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -69,11 +75,13 @@ export async function onRequest(context) {
   }
 
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
-  const cacheKeyUrl = new URL(reqUrl.toString());
-  const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
-
+  const normalizedTargetUrl = targetUrl ? normalizeFeedTargetUrl(targetUrl) : '';
   const hasConditionalHeaders = Boolean(request.headers.get('If-None-Match') || request.headers.get('If-Modified-Since'));
-  if (request.method === 'GET' && cache && !(isBatch && playlistId) && !hasConditionalHeaders) {
+  const cacheKey = normalizedTargetUrl && !(isBatch && playlistId)
+    ? buildCanonicalFeedCacheRequest(reqUrl.toString(), normalizedTargetUrl, urlParams)
+    : new Request(reqUrl.toString(), { method: 'GET' });
+
+  if (request.method === 'GET' && cache && isBatch && playlistId && !hasConditionalHeaders) {
     try {
       const cachedRes = await cache.match(cacheKey);
       if (cachedRes) {
@@ -200,7 +208,7 @@ export async function onRequest(context) {
   }
 
   if (urlParams.get('raw') === '1') {
-    try {
+    const fetchRawBuffered = async () => {
       const ifNoneMatch = request.headers.get('If-None-Match');
       const ifModifiedSince = request.headers.get('If-Modified-Since');
       const fetchHeaders = {
@@ -212,12 +220,18 @@ export async function onRequest(context) {
 
       let upstreamRes = await safeExternalFetch(targetUrl, {
         headers: fetchHeaders,
-        cf: { cacheTtl: 900, cacheEverything: true },
+        cf: { cacheTtl: 300, cacheEverything: true },
         signal: AbortSignal.timeout(15000)
       });
 
       if (upstreamRes.status === 304) {
-        return new Response(null, { status: 304, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
+        return {
+          status: 304,
+          headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+          body: null,
+          cacheable: false,
+          staleErrorEligible: false
+        };
       }
 
       if (!upstreamRes.ok && (upstreamRes.status === 403 || upstreamRes.status === 401)) {
@@ -228,7 +242,7 @@ export async function onRequest(context) {
               ...fetchHeaders,
               'User-Agent': 'AppleCoreMedia/1.0.0.21E236 (Macintosh; U; Intel Mac OS X 14_4_1; en_us) Podcast/1.0'
             },
-            cf: { cacheTtl: 900, cacheEverything: true },
+            cf: { cacheTtl: 300, cacheEverything: true },
             signal: AbortSignal.timeout(15000)
           });
           if (retryRes.ok || retryRes.status === 304) {
@@ -238,15 +252,25 @@ export async function onRequest(context) {
       }
 
       if (upstreamRes.status === 304) {
-        return new Response(null, { status: 304, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
+        return {
+          status: 304,
+          headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+          body: null,
+          cacheable: false,
+          staleErrorEligible: false
+        };
       }
 
       if (!upstreamRes.ok) {
+        const failedStatus = upstreamRes.status;
         try { await upstreamRes.body?.cancel(); } catch (_) {}
-        return new Response(`Upstream HTTP ${upstreamRes.status}`, {
-          status: upstreamRes.status,
-          headers: { ...corsHeaders, 'Cache-Control': 'no-store' }
-        });
+        return {
+          status: failedStatus,
+          headers: { ...corsHeaders, 'Cache-Control': 'no-store' },
+          body: `Upstream HTTP ${failedStatus}`,
+          cacheable: false,
+          staleErrorEligible: failedStatus === 503 || failedStatus === 429 || failedStatus >= 500
+        };
       }
 
       const xmlText = await readRssPrefixWithItemCap(upstreamRes, MAX_FEED_BYTES, 80);
@@ -262,11 +286,27 @@ export async function onRequest(context) {
       const lastMod = upstreamRes.headers.get('last-modified');
       if (lastMod) rawHeaders.set('Last-Modified', lastMod);
 
-      const streamRes = new Response(xmlText, { status: 200, headers: rawHeaders });
-      if (cache && !isBlockedOrLocked && !hasConditionalHeaders) {
-        try { context.waitUntil(cache.put(cacheKey, streamRes.clone())); } catch (_) {}
-      }
-      return streamRes;
+      return {
+        status: 200,
+        headers: Object.fromEntries(rawHeaders.entries()),
+        body: xmlText,
+        cacheable: !isBlockedOrLocked && !hasConditionalHeaders,
+        staleErrorEligible: false
+      };
+    };
+
+    try {
+      const coalesceSuffix = hasConditionalHeaders
+        ? `:cond:${request.headers.get('If-None-Match') || ''}:${request.headers.get('If-Modified-Since') || ''}`
+        : '';
+      return await handleCachedFeedRequest({
+        cache,
+        cacheKey,
+        coalesceKey: `raw:${normalizedTargetUrl}${coalesceSuffix}`,
+        hasConditionalHeaders,
+        waitUntil,
+        fetchUpstreamBuffered: fetchRawBuffered
+      });
     } catch (err) {
       return new Response(JSON.stringify({ error: err.message }), {
         status: err?.status === 413 ? 413 : 502,
@@ -300,19 +340,28 @@ export async function onRequest(context) {
   const limit = (Number.isInteger(rawLimit) && rawLimit > 0) ? Math.min(120, rawLimit) : 60;
 
   try {
-    const feedData = await fetchAndParseFeed(targetUrl, { offset, limit });
-    const resHeaders = {
-      ...corsHeaders,
-      'Cache-Control': (feedData && feedData.itunesBlock) ? 'private, no-cache, no-store' : PUBLIC_FEED_CACHE_CONTROL
-    };
-    const res = new Response(JSON.stringify(feedData), {
-      headers: resHeaders,
-      status: 200
+    return await handleCachedFeedRequest({
+      cache,
+      cacheKey,
+      coalesceKey: `json:${normalizedTargetUrl}:${offset}:${limit}`,
+      hasConditionalHeaders,
+      waitUntil,
+      fetchUpstreamBuffered: async () => {
+        const feedData = await fetchAndParseFeed(targetUrl, { offset, limit });
+        const hasError = Boolean(!feedData || feedData.error);
+        const isBlocked = Boolean(feedData && feedData.itunesBlock);
+        return {
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            'Cache-Control': isBlocked ? 'private, no-cache, no-store' : (hasError ? 'no-store' : PUBLIC_FEED_CACHE_CONTROL)
+          },
+          body: JSON.stringify(feedData),
+          cacheable: !hasError && !isBlocked,
+          staleErrorEligible: hasError
+        };
+      }
     });
-    if (cache && feedData && !feedData.error && !feedData.itunesBlock) {
-      try { context.waitUntil(cache.put(cacheKey, res.clone())); } catch (_) {}
-    }
-    return res;
   } catch (error) {
     return new Response(JSON.stringify({ 
       error: error.message || 'Failed to process feed',
@@ -893,22 +942,22 @@ const _mediaImgRegex2 = /<media:content[^>]*(medium=["']image["']|type=["']image
 const _entityMap = {
   '&ndash;': '–', '&mdash;': '—', '&hellip;': '…', '&bull;': '•',
   '&rsquo;': '’', '&lsquo;': '‘', '&rdquo;': '”', '&ldquo;': '“',
-  '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&nbsp;': ' '
+  '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&nbsp;': ' '
 };
-const _entityRegex = /&(?:ndash|mdash|hellip|bull|rsquo|lsquo|rdquo|ldquo|lt|gt|amp|quot|#39|nbsp|#\d+|#x[0-9a-f]+);/gi;
+const _entityRegex = /&(?:ndash|mdash|hellip|bull|rsquo|lsquo|rdquo|ldquo|lt|gt|amp|quot|apos|#39|nbsp|#\d+|#x[0-9a-f]+);/gi;
 
-function decodeEntitiesFast(str) {
-  if (!str || !str.includes('&')) return str;
+export function decodeEntitiesFast(str) {
+  if (!str || typeof str !== 'string' || !str.includes('&')) return str;
   return str.replace(_entityRegex, (m) => {
     const lower = m.toLowerCase();
     if (_entityMap[lower]) return _entityMap[lower];
     if (lower.startsWith('&#x')) {
       const code = parseInt(lower.slice(3, -1), 16);
-      return !isNaN(code) ? String.fromCharCode(code) : m;
+      return Number.isFinite(code) && code >= 0x20 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
     }
     if (lower.startsWith('&#')) {
       const code = parseInt(lower.slice(2, -1), 10);
-      return !isNaN(code) ? String.fromCharCode(code) : m;
+      return Number.isFinite(code) && code >= 0x20 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
     }
     return m;
   });
@@ -991,7 +1040,9 @@ function getAttributeFast(xmlSegment, tagName, attrName) {
   if (attrIdx === -1) return '';
   const valStart = attrIdx + attrName.length + 2;
   const valEnd = tagSlice.indexOf(quote, valStart);
-  return valEnd !== -1 ? tagSlice.slice(valStart, valEnd) : '';
+  if (valEnd === -1) return '';
+  const rawVal = tagSlice.slice(valStart, valEnd);
+  return rawVal.includes('&') ? decodeEntitiesFast(rawVal) : rawVal;
 }
 
 function getTagContent(xmlSegment, tagName, maxLen = 0) {
@@ -1016,7 +1067,8 @@ function getAttribute(xmlSegment, tagName, attrName) {
     _attrRegexCache.set(key, regex);
   }
   const match = xmlSegment.match(regex);
-  return match ? match[2] : '';
+  if (!match || !match[2]) return '';
+  return match[2].includes('&') ? decodeEntitiesFast(match[2]) : match[2];
 }
 
 function getRawTagContent(xmlSegment, tagName) {
@@ -1066,7 +1118,7 @@ async function fetchSingleEpisodeContent(inputUrl, targetGuid) {
   return { guid: targetGuid, content: '' };
 }
 
-function parsePodcastXml(xml, feedUrl, originalUrl, maxEpisodes = 60) {
+export function parsePodcastXml(xml, feedUrl, originalUrl, maxEpisodes = 60) {
   const isAtom = xml.includes('<feed') && xml.includes('<entry');
 
   let title = '';
@@ -1200,7 +1252,7 @@ function parsePodcastXml(xml, feedUrl, originalUrl, maxEpisodes = 60) {
                       getAttributeFast(itemXml, 'thumbnail', 'url');
       if (!epArtwork && itemXml.includes('<media:content')) {
         const mediaImgMatch = itemXml.match(_mediaImgRegex1) || itemXml.match(_mediaImgRegex2);
-        if (mediaImgMatch) epArtwork = mediaImgMatch[1] || mediaImgMatch[2] || '';
+        if (mediaImgMatch) epArtwork = decodeEntitiesFast(mediaImgMatch[1] || mediaImgMatch[2] || '');
       }
       if (!epArtwork) {
         epArtwork = artwork;

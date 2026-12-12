@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Riproduzione automatica",
   "queue.play_now": "Riproduci ora",
   "queue.remove": "Rimuovi dalla coda",
-  "queue.drag_reorder": "Trascina per riordinare"
+  "queue.drag_reorder": "Trascina per riordinare",
+  "sort.recently_favorited": "Aggiunti di recente",
+  "sort.recently_downloaded": "Scaricati di recente",
+  "sort.largest_first": "Più grandi prima",
+  "fav.subtitle_local": "I tuoi episodi salvati e preferiti archiviati localmente su questo dispositivo.",
+  "dl.delete_all": "Elimina tutto",
+  "fav.filter_placeholder": "Filtra preferiti...",
+  "fav.all_podcasts": "Tutti i podcast",
+  "confirm.remove_fav_title": "Rimuovi dai preferiti",
+  "confirm.remove_fav_msg": "Rimuovere \"{title}\" dai preferiti?",
+  "confirm.remove_dl_title": "Rimuovi download",
+  "confirm.remove_dl_msg": "Eliminare il download offline per \"{title}\"?"
 }

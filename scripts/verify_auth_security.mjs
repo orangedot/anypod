@@ -12,17 +12,24 @@ function buildTestEntry() {
     import { onRequest as verify } from './functions/api/auth/verify.js';
     import { onRequest as logout } from './functions/api/auth/logout.js';
     import { onRequest as deleteAccount } from './functions/api/auth/delete-account.js';
+    import { onRequest as healthcheck } from './functions/api/cron/healthcheck.js';
 
     export default {
       async fetch(request, env, ctx) {
         const url = new URL(request.url);
-        const testEnv = url.searchParams.get('no_db') === '1' ? { ...env, DB: undefined } : env;
+        let testEnv = env;
+        if (url.searchParams.get('no_db') === '1') {
+          testEnv = { ...env, DB: undefined };
+        } else if (url.searchParams.get('use_migrated_db') === '1') {
+          testEnv = { ...env, DB: env.MIGRATED_DB };
+        }
         const context = { request, env: testEnv, waitUntil: ctx.waitUntil.bind(ctx) };
         if (url.pathname === '/api/auth/send-link') return sendLink(context);
         if (url.pathname === '/api/auth/send-magic-link') return sendMagicLink(context);
         if (url.pathname === '/api/auth/verify') return verify(context);
         if (url.pathname === '/api/auth/logout') return logout(context);
         if (url.pathname === '/api/auth/delete-account') return deleteAccount(context);
+        if (url.pathname === '/api/cron/healthcheck') return healthcheck(context);
         return new Response('Not found', { status: 404 });
       }
     };
@@ -36,7 +43,8 @@ async function main() {
     'functions/api/auth/send-magic-link.js',
     'functions/api/auth/verify.js',
     'functions/api/auth/logout.js',
-    'functions/api/auth/delete-account.js'
+    'functions/api/auth/delete-account.js',
+    'functions/api/cron/healthcheck.js'
   ];
   const modulesMap = {
     'entry.mjs': { type: 'esm', contents: buildTestEntry() }
@@ -66,10 +74,13 @@ async function main() {
           },
           env: {
             DB: { type: 'd1', id: 'test-auth-db' },
+            MIGRATED_DB: { type: 'd1', id: 'test-migrated-db' },
             APP_URL: { type: 'text', value: 'https://anypod.org' },
             FROM_EMAIL: { type: 'text', value: 'Anypod <login@anypod.org>' },
             RESEND_API_KEY: { type: 'text', value: 're_test_secret_key' },
-            RATE_LIMIT_SALT: { type: 'text', value: 'test-salt-123' }
+            RATE_LIMIT_SALT: { type: 'text', value: 'test-salt-123' },
+            CRON_SECRET: { type: 'text', value: 'cron_test_secret_abc' },
+            ALERT_EMAIL: { type: 'text', value: 'ops@anypod.org' }
           }
         },
         dev: {
@@ -319,6 +330,180 @@ async function main() {
       assert.ok(!/\bSCAN\b/i.test(details), `Full table SCAN detected for "${sql}": ${details}`);
     }
     console.log('PASS [5]: Error hygiene & EXPLAIN QUERY PLAN (0 full-table SCANs across 10 auth queries)');
+
+    const migratedDb = await mf.getD1Database('MIGRATED_DB');
+    const baseProdPre0007 = `
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        studio_plan TEXT DEFAULT 'free',
+        studio_plan_until INTEGER,
+        listener_plan TEXT DEFAULT 'free',
+        listener_plan_until INTEGER
+      );
+      CREATE TABLE auth_tokens (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        used INTEGER DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch())
+      );
+      CREATE TABLE pending_auth_tokens (
+        token_hash TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        used INTEGER DEFAULT 0,
+        created_at INTEGER DEFAULT (unixepoch())
+      );
+      CREATE TABLE user_sessions (
+        session_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        created_at INTEGER DEFAULT (unixepoch())
+      );
+      CREATE TABLE subscriptions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        feed_url TEXT NOT NULL,
+        title TEXT,
+        artwork TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE playback_state (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        episode_guid TEXT NOT NULL,
+        position_seconds REAL DEFAULT 0,
+        completed INTEGER DEFAULT 0,
+        last_listened_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE favorites (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        episode_guid TEXT NOT NULL,
+        feed_url TEXT,
+        title TEXT,
+        podcast_title TEXT,
+        artwork TEXT,
+        audio_url TEXT,
+        duration TEXT,
+        pub_date TEXT,
+        created_at INTEGER DEFAULT (unixepoch()),
+        UNIQUE(user_id, episode_guid)
+      );
+      CREATE TABLE shows (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL,
+        slug TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL
+      );
+      CREATE TABLE api_request_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at INTEGER NOT NULL,
+        endpoint TEXT NOT NULL,
+        target_param TEXT,
+        status_code INTEGER NOT NULL,
+        duration_ms INTEGER NOT NULL,
+        cache_status TEXT
+      );
+    `;
+    for (const stmt of baseProdPre0007.split(';')) {
+      const s = stmt.trim();
+      if (s) await migratedDb.prepare(s).run();
+    }
+
+    const migrationFiles = [
+      'migrations/0007_api_request_logs.sql',
+      'migrations/0008_auth_indexes_and_rate_limits.sql',
+      'migrations/0009_sync_indexes_and_cleanup_columns.sql',
+      'migrations/0010_reconcile_schema_drift.sql'
+    ];
+    for (const relPath of migrationFiles) {
+      const sql = fs.readFileSync(path.join(WEB_APP_DIR, relPath), 'utf8');
+      for (const stmt of sql.split(';')) {
+        const s = stmt.trim();
+        if (s) await migratedDb.prepare(s).run();
+      }
+    }
+
+    capturedResendPayloads = [];
+    const migSendRes = await mf.dispatchFetch('https://anypod.org/api/auth/send-link?use_migrated_db=1', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Origin': 'https://anypod.org',
+        'CF-Connecting-IP': '198.51.100.88',
+        'CF-Ray': 'mig-1'
+      },
+      body: JSON.stringify({ email: 'migrated.user@gmail.com' })
+    });
+    assert.equal(migSendRes.status, 200, 'Migrated DB send-link must succeed with 200');
+    const migTokenMatch = capturedResendPayloads[0].text.match(/token=([a-f0-9]+)/);
+    assert.ok(migTokenMatch);
+    const migVerifyRes = await mf.dispatchFetch('https://anypod.org/api/auth/verify?use_migrated_db=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://anypod.org' },
+      body: JSON.stringify({ token: migTokenMatch[1] })
+    });
+    assert.equal(migVerifyRes.status, 200, 'Migrated DB verify must succeed with 200');
+    const migUser = await migratedDb.prepare('SELECT id, last_active_at FROM users WHERE email = ?').bind('migrateduser@gmail.com').first();
+    assert.ok(migUser && migUser.last_active_at > 0, 'Migrated DB verify must populate last_active_at');
+    console.log('PASS [6]: Sequential migrations 0007..0010 replay verified end-to-end');
+
+    const unauthHealth = await mf.dispatchFetch('https://anypod.org/api/cron/healthcheck?use_migrated_db=1', {
+      headers: { 'X-Cron-Secret': 'wrong' }
+    });
+    assert.equal(unauthHealth.status, 401);
+    assert.equal(unauthHealth.headers.get('cache-control'), 'private, no-store');
+
+    const okHealth = await mf.dispatchFetch('https://anypod.org/api/cron/healthcheck?use_migrated_db=1', {
+      headers: { 'X-Cron-Secret': 'cron_test_secret_abc' }
+    });
+    assert.equal(okHealth.status, 200);
+    const okHealthJson = await okHealth.json();
+    assert.equal(okHealthJson.status, 'ok');
+    assert.equal(okHealthJson.checks.schema.ok, true);
+    assert.equal(okHealthJson.checks.authCanary.ok, true);
+    assert.equal(okHealthJson.checks.recentErrors.ok, true);
+    const lingeringCanary = await migratedDb.prepare("SELECT COUNT(*) as c FROM pending_auth_tokens WHERE email LIKE 'healthcheck-%'").first('c');
+    assert.equal(Number(lingeringCanary), 0, 'Healthcheck canary rows must be cleaned up');
+
+    capturedResendPayloads = [];
+    const nowUnix = Math.floor(Date.now() / 1000);
+    await migratedDb.prepare(
+      'INSERT INTO api_request_logs (created_at, endpoint, target_param, status_code, duration_ms, cache_status) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(nowUnix, '/api/auth/send-link', null, 500, 12, 'NONE').run();
+
+    const failHealth1 = await mf.dispatchFetch('https://anypod.org/api/cron/healthcheck?use_migrated_db=1', {
+      headers: { 'X-Cron-Secret': 'cron_test_secret_abc' }
+    });
+    assert.equal(failHealth1.status, 503);
+    const failJson1 = await failHealth1.json();
+    assert.equal(failJson1.status, 'fail');
+    assert.equal(failJson1.alertAction, 'sent_outage');
+    assert.equal(capturedResendPayloads.length, 1);
+    assert.equal(capturedResendPayloads[0].to[0], 'ops@anypod.org');
+    assert.ok(capturedResendPayloads[0].subject.includes('Alert'));
+
+    const failHealth2 = await mf.dispatchFetch('https://anypod.org/api/cron/healthcheck?use_migrated_db=1', {
+      headers: { 'X-Cron-Secret': 'cron_test_secret_abc' }
+    });
+    assert.equal(failHealth2.status, 503);
+    const failJson2 = await failHealth2.json();
+    assert.equal(failJson2.alertAction, 'suppressed_cooldown');
+    assert.equal(capturedResendPayloads.length, 1, 'Repeated check during cooldown must suppress duplicate email');
+
+    await migratedDb.prepare('DELETE FROM api_request_logs').run();
+    const recHealth = await mf.dispatchFetch('https://anypod.org/api/cron/healthcheck?use_migrated_db=1', {
+      headers: { 'X-Cron-Secret': 'cron_test_secret_abc' }
+    });
+    assert.equal(recHealth.status, 200);
+    const recJson = await recHealth.json();
+    assert.equal(recJson.alertAction, 'sent_recovery');
+    assert.equal(capturedResendPayloads.length, 2);
+    assert.ok(capturedResendPayloads[1].subject.includes('Resolved'));
+    console.log('PASS [7]: /api/cron/healthcheck canary, outage alert, cooldown suppression & recovery notification');
   } finally {
     await mf.dispose();
   }

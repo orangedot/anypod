@@ -27,7 +27,261 @@ function renderSkeletonTimeline() {
   container.innerHTML = html;
 }
 
-const CLOUDFLARE_FEED_TTL_MS = 2 * 60 * 60 * 1000; // 2-hour default fallback TTL before re-hitting network on auto-startup
+const CLOUDFLARE_FEED_TTL_MS = 2 * 60 * 60 * 1000;
+const MIN_PER_FEED_TTL_MS = 30 * 60 * 1000;
+const FEED_FETCH_CONCURRENCY = 2;
+const FEED_FETCH_JITTER_MS = 150;
+const FEED_RETRY_DELAYS_MS = [1000, 3000];
+
+const _inFlightFeedFetchPromises = new Map();
+
+function normalizeFeedUrlForDedup(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    parsed.protocol = parsed.protocol.toLowerCase();
+    parsed.hostname = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+    if ((parsed.protocol === 'https:' && parsed.port === '443') || (parsed.protocol === 'http:' && parsed.port === '80')) {
+      parsed.port = '';
+    }
+    const stripParams = new Set([
+      '_', 'cb', 'cachebust', 'cache_bust', 'ts', 'timestamp',
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid'
+    ]);
+    const kept = [];
+    for (const [k, v] of parsed.searchParams.entries()) {
+      if (stripParams.has(k.toLowerCase())) continue;
+      kept.push([k, v]);
+    }
+    kept.sort((a, b) => (a[0] === b[0] ? (a[1] < b[1] ? -1 : (a[1] > b[1] ? 1 : 0)) : (a[0] < b[0] ? -1 : 1)));
+    parsed.search = '';
+    for (const [k, v] of kept) {
+      parsed.searchParams.append(k, v);
+    }
+    return parsed.toString();
+  } catch (_) {
+    return trimmed;
+  }
+}
+
+function getEffectiveFeedTtlMs(existingMeta) {
+  const raw = existingMeta && existingMeta.syncStats && existingMeta.syncStats.adaptiveTtlMs
+    ? Number(existingMeta.syncStats.adaptiveTtlMs)
+    : CLOUDFLARE_FEED_TTL_MS;
+  return Math.max(MIN_PER_FEED_TTL_MS, Number.isFinite(raw) ? raw : CLOUDFLARE_FEED_TTL_MS);
+}
+
+function shouldSkipFeedByTtl(existingMeta, cachedEpisodeCount, forceRefresh = false, nowMs = Date.now()) {
+  if (forceRefresh) return false;
+  const lastFetched = existingMeta && existingMeta.lastFetchedAt ? Number(existingMeta.lastFetchedAt) : 0;
+  if (!Number.isFinite(lastFetched) || lastFetched <= 0) return false;
+  const hasCached = cachedEpisodeCount > 0 || ((existingMeta && Number(existingMeta.episodesCount)) || 0) > 0;
+  if (!hasCached) return false;
+  return (nowMs - lastFetched) < getEffectiveFeedTtlMs(existingMeta);
+}
+
+function parseRetryAfterHeaderMs(retryAfterVal, nowMs = Date.now()) {
+  if (!retryAfterVal) return null;
+  const trimmed = String(retryAfterVal).trim();
+  if (!trimmed) return null;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const sec = Number(trimmed);
+    return Number.isFinite(sec) ? Math.max(0, Math.round(sec * 1000)) : null;
+  }
+  const dateMs = Date.parse(trimmed);
+  if (Number.isFinite(dateMs)) {
+    return Math.max(0, dateMs - nowMs);
+  }
+  return null;
+}
+
+function createFeedFetchScheduler(options = {}) {
+  const concurrency = Math.max(1, Number(options.concurrency) || FEED_FETCH_CONCURRENCY);
+  const jitterMs = Math.max(0, Number(options.jitterMs ?? FEED_FETCH_JITTER_MS) || 0);
+  const nowFn = typeof options.nowFn === 'function' ? options.nowFn : () => Date.now();
+  const sleepFn = typeof options.sleepFn === 'function' ? options.sleepFn : (ms) => new Promise(r => setTimeout(r, ms));
+  let active = 0;
+  const waiters = [];
+  let lastDispatchAt = -Infinity;
+
+  const schedule = async (taskFn) => {
+    if (active >= concurrency) {
+      await new Promise((resolve) => waiters.push(resolve));
+    } else {
+      active++;
+    }
+    try {
+      if (jitterMs > 0) {
+        const now = nowFn();
+        const nextAllowed = lastDispatchAt + jitterMs;
+        const waitMs = nextAllowed > now ? nextAllowed - now : 0;
+        lastDispatchAt = waitMs > 0 ? nextAllowed : now;
+        if (waitMs > 0) {
+          await sleepFn(waitMs);
+        }
+      }
+      return await taskFn();
+    } finally {
+      if (waiters.length > 0) {
+        const next = waiters.shift();
+        if (next) next();
+      } else {
+        active--;
+      }
+    }
+  };
+
+  return { schedule };
+}
+
+const _sharedFeedFetchScheduler = createFeedFetchScheduler();
+
+function isTransientFetchError(err) {
+  if (!err) return false;
+  const name = String(err.name || '');
+  const msg = String(err.message || '');
+  return name === 'AbortError' || name === 'TimeoutError' || err instanceof TypeError || /timeout|network|fetch/i.test(msg);
+}
+
+async function executeFetchWithRetry(fetchFn, options = {}) {
+  const retryDelays = Array.isArray(options.retryDelays) ? options.retryDelays : FEED_RETRY_DELAYS_MS;
+  const sleepFn = typeof options.sleepFn === 'function' ? options.sleepFn : (ms) => new Promise(r => setTimeout(r, ms));
+  const scheduleFn = typeof options.scheduleFn === 'function'
+    ? options.scheduleFn
+    : _sharedFeedFetchScheduler.schedule;
+  const nowFn = typeof options.nowFn === 'function' ? options.nowFn : () => Date.now();
+
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+    try {
+      const res = await scheduleFn(() => fetchFn(attempt));
+      if (res && (res.status === 404 || res.status === 410)) {
+        return res;
+      }
+      const isRetryableStatus = res && (
+        res.status === 503 || res.status === 429 || res.status === 502 || res.status === 504 || res.status === 524
+      );
+      if (isRetryableStatus && attempt < retryDelays.length) {
+        const hdr = res.headers && typeof res.headers.get === 'function' ? res.headers.get('Retry-After') : null;
+        const retryAfterMs = parseRetryAfterHeaderMs(hdr, nowFn());
+        const waitMs = retryAfterMs !== null ? retryAfterMs : retryDelays[attempt];
+        try { await res.body?.cancel?.(); } catch (_) {}
+        await sleepFn(waitMs);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (attempt < retryDelays.length && isTransientFetchError(err)) {
+        await sleepFn(retryDelays[attempt]);
+        continue;
+      }
+      throw err;
+    }
+  }
+  return null;
+}
+
+function deduplicateFeedFetch(normalizedUrl, workFn, inFlightMap = _inFlightFeedFetchPromises) {
+  const key = normalizeFeedUrlForDedup(normalizedUrl) || String(normalizedUrl || '');
+  if (inFlightMap.has(key)) {
+    return inFlightMap.get(key);
+  }
+  const p = Promise.resolve()
+    .then(() => workFn())
+    .finally(() => {
+      if (inFlightMap.get(key) === p) {
+        inFlightMap.delete(key);
+      }
+    });
+  inFlightMap.set(key, p);
+  return p;
+}
+
+function getEpisodeMergeKey(ep) {
+  if (!ep || typeof ep !== 'object') return '';
+  if (ep.guid && String(ep.guid).trim()) {
+    return `g:${String(ep.guid).trim()}`;
+  }
+  const rawEnc = ep.audioUrl || ep.enclosureUrl || '';
+  let normEnc = String(rawEnc).trim();
+  if (normEnc) {
+    try {
+      const parsed = new URL(normEnc);
+      normEnc = `${parsed.protocol.toLowerCase()}//${parsed.hostname.toLowerCase()}${parsed.pathname}`;
+    } catch (_) {}
+  }
+  const pubKey = String(ep.pubDate || ep.timestamp || '');
+  return `e:${normEnc}::${pubKey}`;
+}
+
+function mergeEpisodesNonDestructive(existingEpisodes, incomingEpisodes) {
+  const epMap = new Map();
+  const preservedLocalFields = [
+    'position',
+    'isPlayed',
+    'completed',
+    'isFavorite',
+    'isDownloaded',
+    'favoritedAt',
+    'downloadedAt',
+    'sizeBytes',
+    'lastListenedAt'
+  ];
+
+  const existingList = Array.isArray(existingEpisodes) ? existingEpisodes : [];
+  for (const ep of existingList) {
+    const key = getEpisodeMergeKey(ep);
+    if (!key) continue;
+    epMap.set(key, { ...ep });
+  }
+
+  const incomingList = Array.isArray(incomingEpisodes) ? incomingEpisodes : [];
+  for (const ep of incomingList) {
+    const key = getEpisodeMergeKey(ep);
+    if (!key) continue;
+    const prev = epMap.get(key);
+    if (!prev) {
+      epMap.set(key, { ...ep });
+      continue;
+    }
+    const merged = { ...prev, ...ep };
+    if (!ep.artwork && prev.artwork) merged.artwork = prev.artwork;
+    if (!ep.description && prev.description) merged.description = prev.description;
+    if (!ep.content && prev.content) merged.content = prev.content;
+    if (!ep.duration && prev.duration) merged.duration = prev.duration;
+    if (!ep.transcriptUrl && prev.transcriptUrl) merged.transcriptUrl = prev.transcriptUrl;
+    if (!ep.chaptersUrl && prev.chaptersUrl) merged.chaptersUrl = prev.chaptersUrl;
+    for (const field of preservedLocalFields) {
+      if (prev[field] !== undefined) {
+        merged[field] = prev[field];
+      }
+    }
+    epMap.set(key, merged);
+  }
+
+  const getSortTimestamp = (ep) => {
+    if (typeof ep.timestamp === 'number' && Number.isFinite(ep.timestamp) && ep.timestamp > 0) {
+      return ep.timestamp;
+    }
+    if (ep.pubDate) {
+      const parsed = Date.parse(ep.pubDate);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    return 0;
+  };
+
+  return Array.from(epMap.values()).sort((a, b) => {
+    const tsDiff = getSortTimestamp(b) - getSortTimestamp(a);
+    if (tsDiff !== 0) return tsDiff;
+    const titleA = String(a.title || '');
+    const titleB = String(b.title || '');
+    if (titleA !== titleB) return titleA < titleB ? -1 : 1;
+    const guidA = String(a.guid || '');
+    const guidB = String(b.guid || '');
+    return guidA < guidB ? -1 : (guidA > guidB ? 1 : 0);
+  });
+}
 
 /**
  * Calculates publishing cadence and dynamic adaptive TTL for a feed based on publication timestamps.
@@ -291,15 +545,17 @@ function parsePodcastXmlRegexClient(xml, originalUrl, responseHeaders = null) {
   const getAttr = (str, tag, attr) => {
     const re = new RegExp(`<${tag}[^>]*\\s+${attr}=["']([^"']+)["']`, 'i');
     const m = str.match(re);
-    return m ? m[1].trim() : '';
+    if (!m) return '';
+    const val = m[1].trim();
+    return typeof decodeXmlEntities === 'function' ? decodeXmlEntities(val) : val;
   };
 
   const getTag = (str, tag) => {
     const re = new RegExp(`<(?:[a-zA-Z0-9]+:)?${tag}[^>]*>(?:<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|([\\s\\S]*?))<\\/(?:[a-zA-Z0-9]+:)?${tag}>`, 'i');
     const m = str.match(re);
     if (!m) return '';
-    const raw = m[1] !== undefined ? m[1] : (m[2] || '');
-    return raw.trim();
+    const raw = (m[1] !== undefined ? m[1] : (m[2] || '')).trim();
+    return typeof decodeXmlEntities === 'function' ? decodeXmlEntities(raw) : raw;
   };
 
   const stripHtml = (raw, maxLen = 240) => {
@@ -479,8 +735,7 @@ async function refreshAllFeeds(options = {}) {
     }, 1200);
   };
 
-  // Process feeds in bounded concurrent chunks (max 5 in-flight)
-  const CONCURRENCY = 5;
+  const CONCURRENCY = FEED_FETCH_CONCURRENCY;
 
   const feedPriority = new Map();
   const currentFeedUrl = state.currentEpisode?.feedUrl;
@@ -568,17 +823,28 @@ async function refreshAllFeeds(options = {}) {
       continue;
     }
     const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
-    const lastFetched = existingMeta.lastFetchedAt || 0;
-    const adaptiveTtl = existingMeta.syncStats?.adaptiveTtlMs || CLOUDFLARE_FEED_TTL_MS;
+    const existingForFeedCount = state.allEpisodes
+      ? state.allEpisodes.filter(e => e && (e.feedUrl === url || e.feedUrl === rawUrl)).length
+      : 0;
 
-    // Respect adaptive TTL for BOTH direct-CORS and Cloudflare-proxied feeds on auto-startup
-    if (!forceRefresh && lastFetched > 0 && (nowMs - lastFetched < adaptiveTtl) && (cachedUrlsWithEps.has(url) || existingMeta.episodesCount > 0)) {
+    if (shouldSkipFeedByTtl(existingMeta, existingForFeedCount || (cachedUrlsWithEps.has(url) ? 1 : 0), forceRefresh, nowMs)) {
       updatedMetadata[url] = { ...existingMeta };
       completedFeeds++;
       continue;
     }
 
     const isYouTubeUrl = url.includes('youtube.com') || url.includes('youtu.be');
+    const isUserPro = Boolean((typeof isUserListenerPro === 'function' && isUserListenerPro()) || (state && state.isListenerPro));
+    if (isYouTubeUrl && !isUserPro) {
+      if (existingMeta.title) {
+        updatedMetadata[url] = { ...existingMeta };
+        if (rawUrl !== url) updatedMetadata[rawUrl] = updatedMetadata[url];
+      }
+      const existingEps = state.allEpisodes.filter(ep => ep.feedUrl === url || ep.feedUrl === rawUrl);
+      if (existingEps.length > 0) incomingEpisodes.push(...existingEps);
+      completedFeeds++;
+      continue;
+    }
     const isHttpFeedOnHttps = isHttpsPage && url.startsWith('http://');
     let feedHostname = '';
     try { feedHostname = new URL(url).hostname; } catch (_) {}
@@ -625,18 +891,21 @@ async function refreshAllFeeds(options = {}) {
             directHeaders['If-Modified-Since'] = existingMeta.syncStats.lastModified;
           }
 
-          const directRes = await fetch(url, {
+          const directRes = await _sharedFeedFetchScheduler.schedule(() => fetch(url, {
             method: 'GET',
             headers: directHeaders,
             signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(7000) : undefined
-          });
+          }));
 
           if (directRes.status === 304) {
-            // Upstream returned 304 Not Modified: 0 bytes to parse!
             directSuccess = true;
             const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e.feedUrl === url) : [];
+            const prevCount = Math.max(existingMeta.episodesCount || 0, currentFeedEps.length);
             updatedMetadata[url] = {
               ...existingMeta,
+              episodesCount: prevCount,
+              error: undefined,
+              errorStatus: undefined,
               lastFetchedAt: Date.now(),
               syncStats: {
                 ...(existingMeta.syncStats || {}),
@@ -654,10 +923,12 @@ async function refreshAllFeeds(options = {}) {
             if (parsedClient && Array.isArray(parsedClient.episodes) && parsedClient.episodes.length > 0) {
               directSuccess = true;
               const cadence = computeFeedCadenceAndTtl(parsedClient.episodes, existingMeta.syncStats);
+              const existingFeedEpsCount = state.allEpisodes ? state.allEpisodes.filter(e => e && (e.feedUrl === url || e.feedUrl === rawUrl)).length : 0;
+              const mergedCount = Math.max(parsedClient.episodesCount || 0, existingMeta.episodesCount || 0, existingFeedEpsCount);
               updatedMetadata[url] = {
                 title: parsedClient.title,
                 artwork: parsedClient.artwork,
-                episodesCount: parsedClient.episodesCount,
+                episodesCount: mergedCount,
                 description: parsedClient.description,
                 isYouTubePlaylist: false,
                 playlistId: null,
@@ -695,8 +966,6 @@ async function refreshAllFeeds(options = {}) {
     await Promise.all(directWorkers);
   }
 
-  // Phase 2: Filter proxy candidates by adaptive TTL, then fetch via 0ms-CPU raw byte pass-through (?raw=1)
-  // so 100% of RSS XML parsing happens on-device (preventing Cloudflare Worker exceededResources CPU kills!)
   const proxyQueue = [];
   for (const rawUrl of proxyCandidates) {
     const url = sanitizeFeedUrl(rawUrl);
@@ -706,10 +975,8 @@ async function refreshAllFeeds(options = {}) {
     }
     const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
     const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e.feedUrl === url) : [];
-    const lastFetched = existingMeta.lastFetchedAt || 0;
-    const adaptiveTtl = existingMeta.syncStats?.adaptiveTtlMs || CLOUDFLARE_FEED_TTL_MS;
 
-    if (!forceRefresh && currentFeedEps.length > 0 && lastFetched > 0 && (Date.now() - lastFetched < adaptiveTtl)) {
+    if (shouldSkipFeedByTtl(existingMeta, currentFeedEps.length, forceRefresh, Date.now())) {
       updatedMetadata[url] = { ...existingMeta };
       if (rawUrl !== url) updatedMetadata[rawUrl] = updatedMetadata[url];
       incomingEpisodes.push(...currentFeedEps);
@@ -721,106 +988,28 @@ async function refreshAllFeeds(options = {}) {
   }
 
   if (proxyQueue.length > 0) {
-    const rssProxyQueue = [];
     const singleProxyQueue = [];
+    const isUserPro = Boolean((typeof isUserListenerPro === 'function' && isUserListenerPro()) || (state && state.isListenerPro));
     for (const rawUrl of proxyQueue) {
       const clean = sanitizeFeedUrl(rawUrl);
       const isYt = clean.includes('youtube.com') || clean.includes('youtu.be');
       if (isYt) {
-        singleProxyQueue.push(rawUrl);
-      } else {
-        rssProxyQueue.push(rawUrl);
-      }
-    }
-
-    if (rssProxyQueue.length > 1) {
-      const BATCH_SIZE = 8;
-      for (let i = 0; i < rssProxyQueue.length; i += BATCH_SIZE) {
-        const chunkRaw = rssProxyQueue.slice(i, i + BATCH_SIZE);
-        const chunkUrls = chunkRaw.map(u => sanitizeFeedUrl(u));
-        try {
-          const batchRes = await fetch('/api/feeds-batch', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ urls: chunkUrls })
-          });
-          if (!batchRes.ok) {
-            singleProxyQueue.push(...chunkRaw);
-            continue;
+        if (isUserPro) {
+          singleProxyQueue.push(rawUrl);
+        } else {
+          const existingMeta = state.feedMetadata[clean] || state.feedMetadata[rawUrl] || {};
+          const currentFeedEps = state.allEpisodes.filter(ep => ep.feedUrl === clean || ep.feedUrl === rawUrl);
+          if (existingMeta.title) {
+            updatedMetadata[clean] = { ...existingMeta };
+            if (rawUrl !== clean) updatedMetadata[rawUrl] = updatedMetadata[clean];
           }
-          const batchData = await batchRes.json();
-          const results = Array.isArray(batchData?.results) ? batchData.results : [];
-          let feedsMigrated = false;
-          for (let j = 0; j < chunkRaw.length; j++) {
-            const rawUrl = chunkRaw[j];
-            const url = chunkUrls[j];
-            const item = results.find(r => r && r.url === url);
-            const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
-            activeFeedTitle = existingMeta.title || '';
-            updateStatusText();
-            let batchSucceeded = false;
-            if (item && item.ok && item.body) {
-              const mockHeaders = new Headers();
-              if (item.etag) mockHeaders.set('etag', item.etag);
-              if (item.lastModified) mockHeaders.set('last-modified', item.lastModified);
-              const parsedClient = parsePodcastXmlClient(item.body, url, mockHeaders);
-              if (parsedClient && Array.isArray(parsedClient.episodes) && parsedClient.episodes.length > 0) {
-                const cadence = computeFeedCadenceAndTtl(parsedClient.episodes, existingMeta.syncStats);
-                updatedMetadata[url] = {
-                  title: parsedClient.title,
-                  artwork: parsedClient.artwork,
-                  episodesCount: parsedClient.episodesCount,
-                  description: parsedClient.description,
-                  isYouTubePlaylist: false,
-                  playlistId: null,
-                  nextToken: null,
-                  corsBlocked: true,
-                  lastFetchedAt: Date.now(),
-                  syncStats: {
-                    lastCheckedAt: Date.now(),
-                    lastNewEpisodeAt: Date.now(),
-                    detectedCadenceHours: cadence.cadenceHours,
-                    adaptiveTtlMs: cadence.adaptiveTtlMs,
-                    classification: cadence.classification,
-                    etag: parsedClient.etag || existingMeta.syncStats?.etag || null,
-                    lastModified: parsedClient.lastModified || existingMeta.syncStats?.lastModified || null,
-                    unchangedCount: 0
-                  }
-                };
-                if (rawUrl !== url) {
-                  const feedIdx = state.feeds.indexOf(rawUrl);
-                  if (feedIdx !== -1) {
-                    if (state.feeds.includes(url)) {
-                      state.feeds.splice(feedIdx, 1);
-                    } else {
-                      state.feeds[feedIdx] = url;
-                    }
-                    feedsMigrated = true;
-                  }
-                  delete updatedMetadata[rawUrl];
-                }
-                incomingEpisodes.push(...parsedClient.episodes);
-                applyFetchedFeedResult(parsedClient);
-                batchSucceeded = true;
-              }
-            }
-            if (!batchSucceeded) {
-              singleProxyQueue.push(rawUrl);
-            } else {
-              completedFeeds++;
-              updateStatusText();
-            }
-          }
-          if (feedsMigrated && typeof saveFeedsToStorage === 'function') {
-            saveFeedsToStorage();
-          }
-          await new Promise(r => setTimeout(r, 0));
-        } catch (_) {
-          singleProxyQueue.push(...chunkRaw);
+          if (currentFeedEps.length > 0) incomingEpisodes.push(...currentFeedEps);
+          completedFeeds++;
+          updateStatusText();
         }
+      } else {
+        singleProxyQueue.push(rawUrl);
       }
-    } else if (rssProxyQueue.length === 1) {
-      singleProxyQueue.push(rssProxyQueue[0]);
     }
 
     if (singleProxyQueue.length > 0) {
@@ -834,7 +1023,6 @@ async function refreshAllFeeds(options = {}) {
           try {
             const res = await fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, { force: forceRefresh });
             applyFetchedFeedResult(res);
-            await new Promise(r => setTimeout(r, 0));
           } catch (fetchErr) {
             console.warn(`[Feeds] Failed to fetch feed ${url}:`, fetchErr.message);
           }
@@ -846,29 +1034,23 @@ async function refreshAllFeeds(options = {}) {
     }
   }
 
-  // Cancel any pending throttled render
   if (renderTimer) {
     clearTimeout(renderTimer);
     renderTimer = null;
   }
 
-  // Final merge and deduplication
+  const subscribedFeedSet = new Set(state.feeds || []);
+  const preservedExisting = (state.allEpisodes || []).filter(ep => ep && subscribedFeedSet.has(ep.feedUrl));
   if (incomingEpisodes.length > 0) {
-    const epMap = new Map();
-    const refreshedFeedUrls = new Set(incomingEpisodes.map(e => e.feedUrl).filter(Boolean));
-    incomingEpisodes.forEach(ep => {
-      if (ep && ep.guid) epMap.set(ep.guid, ep);
-    });
-    state.allEpisodes.forEach(ep => {
-      // Retain existing episodes for feeds that were NOT successfully refreshed in this pass
-      if (ep && ep.guid && !epMap.has(ep.guid) && state.feeds.includes(ep.feedUrl)) {
-        if (!refreshedFeedUrls.has(ep.feedUrl)) {
-          epMap.set(ep.guid, ep);
-        }
+    state.allEpisodes = mergeEpisodesNonDestructive(preservedExisting, incomingEpisodes);
+    for (const [metaUrl, metaObj] of Object.entries(updatedMetadata)) {
+      if (!metaObj || typeof metaObj !== 'object') continue;
+      const mergedFeedEpsCount = state.allEpisodes.filter(ep => ep && ep.feedUrl === metaUrl).length;
+      if (mergedFeedEpsCount > (metaObj.episodesCount || 0)) {
+        metaObj.episodesCount = mergedFeedEpsCount;
       }
-    });
-    state.allEpisodes = Array.from(epMap.values());
-    state.feedMetadata = updatedMetadata;
+    }
+    state.feedMetadata = { ...state.feedMetadata, ...updatedMetadata };
     saveCacheToStorage();
   } else {
     state.feedMetadata = { ...state.feedMetadata, ...updatedMetadata };
@@ -1011,7 +1193,31 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
   if (!url) return null;
   const forceRefresh = Boolean(options && options.force);
   const existingMeta = state.feedMetadata[url] || state.feedMetadata[rawUrl] || {};
+  const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e && (e.feedUrl === url || e.feedUrl === rawUrl)) : [];
   const isYouTubeUrl = url.includes('youtube.com') || url.includes('youtu.be');
+  const isUserPro = Boolean((typeof isUserListenerPro === 'function' && isUserListenerPro()) || (state && state.isListenerPro));
+  if (isYouTubeUrl && !isUserPro) {
+    if (existingMeta.title) {
+      updatedMetadata[url] = { ...existingMeta };
+      if (rawUrl !== url) updatedMetadata[rawUrl] = updatedMetadata[url];
+    }
+    if (currentFeedEps.length > 0) incomingEpisodes.push(...currentFeedEps);
+    return null;
+  }
+
+  if (shouldSkipFeedByTtl(existingMeta, currentFeedEps.length, forceRefresh, Date.now())) {
+    updatedMetadata[url] = { ...existingMeta };
+    if (rawUrl !== url) updatedMetadata[rawUrl] = updatedMetadata[url];
+    if (currentFeedEps.length > 0) incomingEpisodes.push(...currentFeedEps);
+    return {
+      title: existingMeta.title,
+      artwork: existingMeta.artwork,
+      episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+      description: existingMeta.description,
+      episodes: currentFeedEps
+    };
+  }
+
   const isHttpsPage = typeof window !== 'undefined' && window.location.protocol === 'https:';
   const isHttpFeedOnHttps = isHttpsPage && url.startsWith('http://');
 
@@ -1019,12 +1225,11 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
   try { feedHostname = new URL(url).hostname; } catch (_) {}
   const isKnownNoCors = KNOWN_NO_CORS_HOSTS.has(feedHostname) || getCachedNoCorsHosts().has(feedHostname);
 
-  try {
+  const outcome = await deduplicateFeedFetch(url, async () => {
     let feedData = null;
     let usedDirectCors = false;
+    let errorMeta = null;
 
-    // 1. CLIENT-FIRST HYBRID: Try direct browser RSS fetch + native DOMParser (0 Cloudflare requests!)
-    //    Runs on startup for direct-capable HTTPS feeds. Skips hosts known to lack CORS to avoid red console errors.
     if (!isYouTubeUrl && !isHttpFeedOnHttps && existingMeta.corsBlocked !== true && !isKnownNoCors) {
       try {
         const directHeaders = { 'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' };
@@ -1034,23 +1239,22 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
         if (!forceRefresh && existingMeta.syncStats?.lastModified) {
           directHeaders['If-Modified-Since'] = existingMeta.syncStats.lastModified;
         }
-        const directRes = await fetch(url, {
+        const directRes = await executeFetchWithRetry(() => fetch(url, {
           method: 'GET',
           headers: directHeaders,
           signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(7000) : undefined
-        });
-        if (directRes.status === 304) {
-          const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e.feedUrl === url) : [];
+        }));
+        if (directRes && directRes.status === 304) {
           feedData = {
             title: existingMeta.title,
             artwork: existingMeta.artwork,
-            episodesCount: existingMeta.episodesCount || currentFeedEps.length,
+            episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
             description: existingMeta.description,
             episodes: currentFeedEps,
             is304: true
           };
           usedDirectCors = true;
-        } else if (directRes.ok) {
+        } else if (directRes && directRes.ok) {
           const xmlText = await directRes.text();
           const parsedClient = parsePodcastXmlClient(xmlText, url, directRes.headers);
           if (parsedClient && Array.isArray(parsedClient.episodes) && parsedClient.episodes.length > 0) {
@@ -1059,34 +1263,15 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
           }
         }
       } catch (err) {
-        // Direct fetch failed (likely CORS header missing on upstream podcast host) — remember this!
         existingMeta.corsBlocked = true;
         if (feedHostname) rememberNoCorsHost(feedHostname, err);
       }
     }
 
-    // 2. CLOUDFLARE FALLBACK: Only for CORS-blocked RSS feeds, HTTP feeds on HTTPS, or YouTube playlists
     if (!feedData) {
-      const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e.feedUrl === url) : [];
-      const lastFetched = existingMeta.lastFetchedAt || 0;
-      const adaptiveTtl = existingMeta.syncStats?.adaptiveTtlMs || CLOUDFLARE_FEED_TTL_MS;
-
-      // Respect dynamic adaptive TTL on automatic startup for Cloudflare-proxied feeds if episodes are already cached
-      if (!forceRefresh && currentFeedEps.length > 0 && lastFetched > 0 && (Date.now() - lastFetched < adaptiveTtl)) {
-        updatedMetadata[url] = { ...existingMeta };
-        return {
-          title: existingMeta.title,
-          artwork: existingMeta.artwork,
-          episodesCount: existingMeta.episodesCount || currentFeedEps.length,
-          description: existingMeta.description,
-          episodes: currentFeedEps
-        };
-      }
-
       const headers = {};
       if (state.sessionToken) headers['X-Session-Token'] = state.sessionToken;
 
-      // 2a. For standard RSS feeds (non-YouTube), try /api/feed?raw=1 first so Cloudflare only streams bytes (0ms Worker XML CPU!)
       if (!isYouTubeUrl) {
         try {
           const rawHeaders = { ...headers };
@@ -1096,144 +1281,162 @@ async function fetchSingleFeed(rawUrl, incomingEpisodes, updatedMetadata, option
           if (!forceRefresh && existingMeta.syncStats?.lastModified) {
             rawHeaders['If-Modified-Since'] = existingMeta.syncStats.lastModified;
           }
-          const rawRes = await fetch(`/api/feed?raw=1&url=${encodeURIComponent(url)}`, { headers: rawHeaders });
-          if (rawRes.status === 304) {
+          const rawRes = await executeFetchWithRetry(() => fetch(`/api/feed?raw=1&url=${encodeURIComponent(url)}`, {
+            headers: rawHeaders,
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+          }));
+          if (rawRes && rawRes.status === 304) {
             feedData = {
               title: existingMeta.title,
               artwork: existingMeta.artwork,
-              episodesCount: existingMeta.episodesCount || currentFeedEps.length,
+              episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
               description: existingMeta.description,
               episodes: currentFeedEps,
               is304: true
             };
-          } else if (rawRes.status === 404 || rawRes.status === 410) {
-            const errStatus = `HTTP ${rawRes.status}`;
-            updatedMetadata[url] = {
+          } else if (rawRes && !rawRes.ok) {
+            const status = rawRes.status;
+            const errStatus = `HTTP ${status}`;
+            errorMeta = {
+              ...existingMeta,
               title: existingMeta.title || 'Unavailable Feed',
               artwork: existingMeta.artwork || '',
-              episodesCount: existingMeta.episodesCount || 0,
-              error: errStatus
+              episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+              error: errStatus,
+              errorStatus: status
             };
-            if (rawUrl && rawUrl !== url) {
-              updatedMetadata[rawUrl] = updatedMetadata[url];
+            if (status === 404 || status === 410) {
+              return { feedData: null, usedDirectCors, errorMeta };
             }
-            return null;
-          } else if (rawRes.ok) {
+          } else if (rawRes && rawRes.ok) {
             const xmlText = await rawRes.text();
             const parsedClient = parsePodcastXmlClient(xmlText, url, rawRes.headers);
             if (parsedClient && Array.isArray(parsedClient.episodes) && parsedClient.episodes.length > 0) {
               feedData = parsedClient;
+              errorMeta = null;
             }
           }
-        } catch (_) {}
-      }
-
-      // 2b. Fallback to server-parsed JSON (/api/feed?url=...) for YouTube playlists or if raw parse didn't match
-      if (!feedData) {
-        const apiUrl = `/api/feed?url=${encodeURIComponent(url)}`;
-        let response = await fetch(apiUrl, { headers });
-
-        // At most 1 retry (instead of 3x retry storm) on transient 503/524/429
-        if (response.status === 503 || response.status === 524 || response.status === 429) {
-          await new Promise(r => setTimeout(r, 2500));
-          response = await fetch(apiUrl, { headers });
-        }
-
-        if (response.status === 401) {
-          throw new Error('Unauthorized');
-        }
-        if (!response.ok) {
-          const errStatus = `HTTP ${response.status}`;
-          updatedMetadata[url] = {
-            title: existingMeta.title || 'Unavailable Feed',
+        } catch (rawErr) {
+          errorMeta = {
+            ...existingMeta,
+            title: existingMeta.title || 'Error Loading Feed',
             artwork: existingMeta.artwork || '',
-            episodesCount: existingMeta.episodesCount || 0,
-            error: errStatus
+            episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+            error: rawErr?.message || 'Network timeout',
+            errorStatus: 503
           };
-          if (rawUrl && rawUrl !== url) {
-            updatedMetadata[rawUrl] = updatedMetadata[url];
-          }
-          return null;
         }
-        feedData = await response.json();
       }
-    }
 
-    if (feedData.error) {
-      if (!updatedMetadata[url]) {
-        updatedMetadata[url] = {
-          title: feedData.title || 'Unavailable Feed',
-          artwork: '',
-          episodesCount: 0,
-          error: feedData.error
-        };
-      }
-      if (rawUrl && rawUrl !== url && updatedMetadata[url]) {
-      updatedMetadata[rawUrl] = updatedMetadata[url];
-    }
-    return null;
-    }
+      if (!feedData && (!errorMeta || (errorMeta.errorStatus !== 404 && errorMeta.errorStatus !== 410))) {
+        const apiUrl = `/api/feed?url=${encodeURIComponent(url)}`;
+        try {
+          const response = await executeFetchWithRetry(() => fetch(apiUrl, {
+            headers,
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined
+          }));
 
-    // Check if this playlist is already fully cached locally
-    const currentFeedEps = state.allEpisodes ? state.allEpisodes.filter(e => e.feedUrl === url) : [];
-    const expectedTotal = feedData.episodesCount || 0;
-    const isAlreadyFullySynced = expectedTotal > 0 && currentFeedEps.length >= expectedTotal;
-
-    // Trigger progressive background pagination for YouTube playlists ONLY if older episodes are actually missing
-    if (feedData.isYouTubePlaylist && feedData.playlistId && !isAlreadyFullySynced) {
-      startYouTubeBackgroundPaging(feedData.playlistId, url, feedData.nextToken || null);
-    }
-
-    const cadence = computeFeedCadenceAndTtl(feedData.episodes, existingMeta.syncStats);
-    updatedMetadata[url] = {
-      title: feedData.title,
-      artwork: feedData.artwork,
-      episodesCount: feedData.episodesCount,
-      description: feedData.description,
-      isYouTubePlaylist: feedData.isYouTubePlaylist || false,
-      playlistId: feedData.playlistId || null,
-      nextToken: feedData.nextToken || null,
-      corsBlocked: usedDirectCors ? false : Boolean(existingMeta.corsBlocked || isKnownNoCors),
-      lastFetchedAt: Date.now(),
-      syncStats: {
-        lastCheckedAt: Date.now(),
-        lastNewEpisodeAt: (feedData.is304 || existingMeta.syncStats?.lastNewEpisodeAt)
-          ? (existingMeta.syncStats?.lastNewEpisodeAt || Date.now())
-          : Date.now(),
-        detectedCadenceHours: cadence.cadenceHours,
-        adaptiveTtlMs: cadence.adaptiveTtlMs,
-        classification: cadence.classification,
-        etag: feedData.etag || existingMeta.syncStats?.etag || null,
-        lastModified: feedData.lastModified || existingMeta.syncStats?.lastModified || null,
-        unchangedCount: feedData.is304 ? ((existingMeta.syncStats?.unchangedCount || 0) + 1) : 0
-      }
-    };
-
-    if (rawUrl && rawUrl !== url) {
-      updatedMetadata[rawUrl] = updatedMetadata[url];
-    }
-
-    if (Array.isArray(feedData.episodes)) {
-      incomingEpisodes.push(...feedData.episodes);
-    }
-
-    return feedData;
-  } catch (err) {
-    if (!updatedMetadata[url]) {
-      updatedMetadata[url] = state.feedMetadata[url]
-        ? { ...state.feedMetadata[url], error: err.message }
-        : {
-            title: 'Error Loading Feed',
-            artwork: '',
-            episodesCount: 0,
-            error: err.message
+          if (response && response.status === 401) {
+            return { feedData: null, usedDirectCors, errorMeta: null, throwError: new Error('Unauthorized') };
+          }
+          if (!response || !response.ok) {
+            const status = response ? response.status : 503;
+            errorMeta = {
+              ...existingMeta,
+              title: existingMeta.title || 'Unavailable Feed',
+              artwork: existingMeta.artwork || '',
+              episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+              error: `HTTP ${status}`,
+              errorStatus: status
+            };
+          } else {
+            feedData = await response.json();
+          }
+        } catch (apiErr) {
+          errorMeta = {
+            ...existingMeta,
+            title: existingMeta.title || 'Error Loading Feed',
+            artwork: existingMeta.artwork || '',
+            episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+            error: apiErr?.message || 'Fetch failed',
+            errorStatus: errorMeta?.errorStatus || 503
           };
+        }
+      }
     }
-    if (rawUrl && rawUrl !== url && updatedMetadata[url]) {
+
+    return { feedData, usedDirectCors, errorMeta };
+  });
+
+  if (outcome && outcome.throwError) {
+    throw outcome.throwError;
+  }
+
+  const { feedData, usedDirectCors, errorMeta } = outcome || {};
+
+  if (!feedData || feedData.error) {
+    const resolvedErrMeta = errorMeta || {
+      ...existingMeta,
+      title: (feedData && feedData.title) || existingMeta.title || 'Unavailable Feed',
+      artwork: existingMeta.artwork || '',
+      episodesCount: Math.max(existingMeta.episodesCount || 0, currentFeedEps.length),
+      error: (feedData && feedData.error) || 'Failed to load feed',
+      errorStatus: (errorMeta && errorMeta.errorStatus) || 503
+    };
+    updatedMetadata[url] = resolvedErrMeta;
+    if (rawUrl && rawUrl !== url) {
       updatedMetadata[rawUrl] = updatedMetadata[url];
     }
     return null;
   }
+
+  const expectedTotal = feedData.episodesCount || 0;
+  const isAlreadyFullySynced = expectedTotal > 0 && currentFeedEps.length >= expectedTotal;
+
+  if (feedData.isYouTubePlaylist && feedData.playlistId && !isAlreadyFullySynced) {
+    startYouTubeBackgroundPaging(feedData.playlistId, url, feedData.nextToken || null);
+  }
+
+  const cadence = computeFeedCadenceAndTtl(feedData.episodes, existingMeta.syncStats);
+  const preservedCount = Math.max(
+    feedData.episodesCount || 0,
+    existingMeta.episodesCount || 0,
+    currentFeedEps.length
+  );
+
+  updatedMetadata[url] = {
+    title: feedData.title || existingMeta.title || url,
+    artwork: feedData.artwork || existingMeta.artwork || '',
+    episodesCount: preservedCount,
+    description: feedData.description || existingMeta.description || '',
+    isYouTubePlaylist: feedData.isYouTubePlaylist || false,
+    playlistId: feedData.playlistId || null,
+    nextToken: feedData.nextToken || null,
+    corsBlocked: usedDirectCors ? false : Boolean(existingMeta.corsBlocked || isKnownNoCors),
+    lastFetchedAt: Date.now(),
+    syncStats: {
+      lastCheckedAt: Date.now(),
+      lastNewEpisodeAt: (feedData.is304 || existingMeta.syncStats?.lastNewEpisodeAt)
+        ? (existingMeta.syncStats?.lastNewEpisodeAt || Date.now())
+        : Date.now(),
+      detectedCadenceHours: cadence.cadenceHours,
+      adaptiveTtlMs: cadence.adaptiveTtlMs,
+      classification: cadence.classification,
+      etag: feedData.etag || existingMeta.syncStats?.etag || null,
+      lastModified: feedData.lastModified || existingMeta.syncStats?.lastModified || null,
+      unchangedCount: feedData.is304 ? ((existingMeta.syncStats?.unchangedCount) || 0) + 1 : 0
+    }
+  };
+
+  if (rawUrl && rawUrl !== url) {
+    updatedMetadata[rawUrl] = updatedMetadata[url];
+  }
+
+  if (Array.isArray(feedData.episodes)) {
+    incomingEpisodes.push(...feedData.episodes);
+  }
+
+  return feedData;
 }
 
 // ─────────────────────────────────────────────────────────────────────────

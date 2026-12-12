@@ -61,7 +61,26 @@
     }
   }
 
-  // ── 2. Language Switcher (EN / DE) ─────────────────────────────────────
+  const _popoverClosers = new Set();
+  function registerPopoverCloser(menuEl, closeFn) {
+    if (!menuEl || typeof closeFn !== 'function') return;
+    _popoverClosers.add({ menuEl, closeFn });
+  }
+  function closeAllPopovers(exceptEl = null) {
+    for (const entry of _popoverClosers) {
+      if (entry.menuEl !== exceptEl) {
+        try { entry.closeFn(); } catch (_) {}
+      }
+    }
+    if (typeof global.closeAllCardMoreMenus === 'function') {
+      global.closeAllCardMoreMenus(exceptEl);
+    }
+  }
+  global.AnypodPopovers = {
+    register: registerPopoverCloser,
+    closeAll: closeAllPopovers
+  };
+
   function initLanguageSwitcher() {
     const doc = global.document;
     const pill = doc.getElementById('btn-lang-pill');
@@ -69,6 +88,15 @@
     const wrap = doc.getElementById('lang-picker-wrap');
     const selectEl = doc.getElementById('settings-lang-select');
     if (!pill || !global.AnypodI18n) return;
+
+    const closeMenu = () => {
+      if (!menu) return;
+      menu.classList.add('hidden');
+      pill.setAttribute('aria-expanded', 'false');
+    };
+    if (menu) {
+      registerPopoverCloser(menu, closeMenu);
+    }
 
     const langs = global.AnypodI18n.SUPPORTED_LANGS || ['en', 'de'];
     const labels = global.AnypodI18n.LANG_LABELS || { en: 'English', de: 'Deutsch' };
@@ -125,6 +153,9 @@
       e.stopPropagation();
       if (!menu) return;
       const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        closeAllPopovers(menu);
+      }
       menu.classList.toggle('hidden', !isHidden);
       pill.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     });
@@ -404,21 +435,22 @@
     }
   }
 
-  function initSortPicker() {
+  function mountSortPicker({ selectId, btnId, labelId, menuId, placement = 'above', defaultValue = 'newest' }) {
     const doc = global.document;
-    const selectEl = doc.getElementById('sort-order');
-    const btn = doc.getElementById('btn-sort-picker');
-    const labelEl = doc.getElementById('sort-picker-label');
-    const menu = doc.getElementById('sort-picker-menu');
+    const selectEl = doc.getElementById(selectId);
+    const btn = doc.getElementById(btnId);
+    const labelEl = doc.getElementById(labelId);
+    const menu = doc.getElementById(menuId);
     if (!selectEl || !btn || !labelEl || !menu) return;
 
     const closeMenu = () => {
       menu.classList.add('hidden');
       btn.setAttribute('aria-expanded', 'false');
     };
+    registerPopoverCloser(menu, closeMenu);
 
     const syncMenu = () => {
-      const currentVal = selectEl.value || 'newest';
+      const currentVal = selectEl.value || defaultValue;
       const options = Array.from(selectEl.options || []);
       const activeOpt = options.find(o => o.value === currentVal) || options[0];
       if (activeOpt) labelEl.textContent = activeOpt.textContent;
@@ -447,22 +479,35 @@
       });
     };
 
-    const positionMenuAbove = () => {
+    const positionMenu = () => {
       const rect = btn.getBoundingClientRect();
-      const bottomPx = Math.max(12, global.innerHeight - rect.top + 8);
       const rightPx = Math.max(12, global.innerWidth - rect.right);
-      menu.style.bottom = `${Math.round(bottomPx)}px`;
       menu.style.right = `${Math.round(rightPx)}px`;
-      menu.style.top = 'auto';
       menu.style.left = 'auto';
+      if (placement === 'below') {
+        const approxHeight = Math.min(320, (selectEl.options?.length || 7) * 34 + 16);
+        const spaceBelow = global.innerHeight - rect.bottom - 12;
+        if (spaceBelow < approxHeight && rect.top > approxHeight) {
+          menu.style.bottom = `${Math.max(12, Math.round(global.innerHeight - rect.top + 8))}px`;
+          menu.style.top = 'auto';
+        } else {
+          menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+          menu.style.bottom = 'auto';
+        }
+      } else {
+        const bottomPx = Math.max(12, global.innerHeight - rect.top + 8);
+        menu.style.bottom = `${Math.round(bottomPx)}px`;
+        menu.style.top = 'auto';
+      }
     };
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isHidden = menu.classList.contains('hidden');
       if (isHidden) {
+        closeAllPopovers(menu);
         syncMenu();
-        positionMenuAbove();
+        positionMenu();
         menu.classList.remove('hidden');
         btn.setAttribute('aria-expanded', 'true');
       } else {
@@ -471,6 +516,7 @@
     });
 
     selectEl.addEventListener('change', syncMenu);
+    selectEl.addEventListener('anypod:sync-sort-ui', syncMenu);
     doc.addEventListener('click', (e) => {
       if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
         closeMenu();
@@ -482,7 +528,7 @@
       }
     });
     global.addEventListener('resize', () => {
-      if (!menu.classList.contains('hidden')) positionMenuAbove();
+      if (!menu.classList.contains('hidden')) positionMenu();
     });
 
     if (global.AnypodI18n && typeof global.AnypodI18n.onLanguageChange === 'function') {
@@ -492,6 +538,33 @@
     }
 
     syncMenu();
+  }
+
+  function initSortPicker() {
+    mountSortPicker({
+      selectId: 'sort-order',
+      btnId: 'btn-sort-picker',
+      labelId: 'sort-picker-label',
+      menuId: 'sort-picker-menu',
+      placement: 'above',
+      defaultValue: 'newest'
+    });
+    mountSortPicker({
+      selectId: 'favorites-sort-order',
+      btnId: 'btn-favorites-sort-picker',
+      labelId: 'favorites-sort-picker-label',
+      menuId: 'favorites-sort-picker-menu',
+      placement: 'below',
+      defaultValue: 'favorited-desc'
+    });
+    mountSortPicker({
+      selectId: 'downloads-sort-order',
+      btnId: 'btn-downloads-sort-picker',
+      labelId: 'downloads-sort-picker-label',
+      menuId: 'downloads-sort-picker-menu',
+      placement: 'below',
+      defaultValue: 'downloaded-desc'
+    });
   }
 
   function init() {

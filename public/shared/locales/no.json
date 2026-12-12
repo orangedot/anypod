@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Spill av neste automatisk",
   "queue.play_now": "Spill nå",
   "queue.remove": "Fjern fra kø",
-  "queue.drag_reorder": "Dra for å sortere"
+  "queue.drag_reorder": "Dra for å sortere",
+  "sort.recently_favorited": "Nylig favorisert",
+  "sort.recently_downloaded": "Nylig lastet ned",
+  "sort.largest_first": "Størst først",
+  "fav.subtitle_local": "Dine lagrede og stjernemerkede episoder lagret lokalt på denne enheten.",
+  "dl.delete_all": "Slett alle",
+  "fav.filter_placeholder": "Filtrer favoritter...",
+  "fav.all_podcasts": "Alle podkaster",
+  "confirm.remove_fav_title": "Fjern fra favoritter",
+  "confirm.remove_fav_msg": "Fjerne \"{title}\" fra favorittene dine?",
+  "confirm.remove_dl_title": "Fjern nedlasting",
+  "confirm.remove_dl_msg": "Slette frakoblet nedlasting for \"{title}\"?"
 }

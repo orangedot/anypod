@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Automaattitoisto seuraavaksi",
   "queue.play_now": "Toista nyt",
   "queue.remove": "Poista jonosta",
-  "queue.drag_reorder": "Järjestä vetämällä"
+  "queue.drag_reorder": "Järjestä vetämällä",
+  "sort.recently_favorited": "Viimeksi suosikeissa",
+  "sort.recently_downloaded": "Viimeksi ladatut",
+  "sort.largest_first": "Suurin ensin",
+  "fav.subtitle_local": "Tallennetut ja suosikkijaksot tallennettuina paikallisesti tälle laitteelle.",
+  "dl.delete_all": "Poista kaikki",
+  "fav.filter_placeholder": "Suodata suosikkeja...",
+  "fav.all_podcasts": "Kaikki podcastit",
+  "confirm.remove_fav_title": "Poista suosikeista",
+  "confirm.remove_fav_msg": "Poistetaanko \"{title}\" suosikeistasi?",
+  "confirm.remove_dl_title": "Poista lataus",
+  "confirm.remove_dl_msg": "Poistetaanko jakson \"{title}\" offline-lataus?"
 }

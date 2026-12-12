@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Spela upp härnäst",
   "queue.play_now": "Spela nu",
   "queue.remove": "Ta bort från kö",
-  "queue.drag_reorder": "Dra för att sortera"
+  "queue.drag_reorder": "Dra för att sortera",
+  "sort.recently_favorited": "Nyligen gillade",
+  "sort.recently_downloaded": "Nyligen nedladdade",
+  "sort.largest_first": "Störst först",
+  "fav.subtitle_local": "Dina sparade och favoritmarkerade avsnitt lagrade lokalt på den här enheten.",
+  "dl.delete_all": "Radera alla",
+  "fav.filter_placeholder": "Filtrera favoriter...",
+  "fav.all_podcasts": "Alla poddar",
+  "confirm.remove_fav_title": "Ta bort från favoriter",
+  "confirm.remove_fav_msg": "Ta bort \"{title}\" från dina favoriter?",
+  "confirm.remove_dl_title": "Ta bort nedladdning",
+  "confirm.remove_dl_msg": "Radera offline-nedladdningen för \"{title}\"?"
 }

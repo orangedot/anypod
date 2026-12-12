@@ -5,6 +5,7 @@ const MAX_TOTAL_RANGE_BYTES = 2097152;
 const ALLOWED_MEDIA_MIME = new Set([
   'application/ogg',
   'application/octet-stream',
+  'binary/octet-stream',
   'image/jpeg',
   'image/png',
   'image/webp',
@@ -12,7 +13,22 @@ const ALLOWED_MEDIA_MIME = new Set([
   'image/avif'
 ]);
 
-function isAllowedMediaContentType(rawContentType) {
+export function decodeProxyTargetUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  let decoded = rawUrl.trim();
+  if (!decoded) return '';
+  if (decoded.includes('&')) {
+    decoded = decoded
+      .replace(/&amp;/gi, '&')
+      .replace(/&#0*38;/gi, '&')
+      .replace(/&#x0*26;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&apos;|&#0*39;|&#x0*27;/gi, "'");
+  }
+  return decoded;
+}
+
+export function isAllowedMediaContentType(rawContentType) {
   if (!rawContentType) return true;
   const mime = rawContentType.split(';')[0].trim().toLowerCase();
   if (!mime) return true;
@@ -23,7 +39,7 @@ function isAllowedMediaContentType(rawContentType) {
 export async function onRequest(context) {
   const { request } = context;
   const urlParams = new URL(request.url).searchParams;
-  const targetUrl = urlParams.get('url');
+  const targetUrl = decodeProxyTargetUrl(urlParams.get('url'));
 
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -184,12 +200,31 @@ export async function onRequest(context) {
       headers: upstreamHeaders
     });
 
+    if (!upstreamResponse.ok) {
+      const failedStatus = upstreamResponse.status;
+      try { await upstreamResponse.body?.cancel(); } catch (_) {}
+      return new Response(`Upstream HTTP ${failedStatus}`, {
+        status: failedStatus,
+        headers: {
+          ...corsHeaders,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox"
+        }
+      });
+    }
+
     const upstreamContentType = upstreamResponse.headers.get('content-type') || '';
     if (!isAllowedMediaContentType(upstreamContentType)) {
       try { await upstreamResponse.body?.cancel(); } catch (_) {}
       return new Response('Unsupported upstream media type', {
         status: 415,
-        headers: { ...corsHeaders, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+        headers: {
+          ...corsHeaders,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox"
+        }
       });
     }
 

@@ -370,5 +370,16 @@
   "queue.autoplay_next": "Lecture auto suivante",
   "queue.play_now": "Lire maintenant",
   "queue.remove": "Retirer de la file",
-  "queue.drag_reorder": "Glisser pour réorganiser"
+  "queue.drag_reorder": "Glisser pour réorganiser",
+  "sort.recently_favorited": "Favoris récents",
+  "sort.recently_downloaded": "Téléchargés récemment",
+  "sort.largest_first": "Plus volumineux d’abord",
+  "fav.subtitle_local": "Vos épisodes enregistrés et favoris stockés localement sur cet appareil.",
+  "dl.delete_all": "Tout supprimer",
+  "fav.filter_placeholder": "Filtrer les favoris...",
+  "fav.all_podcasts": "Tous les podcasts",
+  "confirm.remove_fav_title": "Retirer des favoris",
+  "confirm.remove_fav_msg": "Retirer « {title} » de vos favoris ?",
+  "confirm.remove_dl_title": "Supprimer le téléchargement",
+  "confirm.remove_dl_msg": "Supprimer le téléchargement hors ligne de « {title} » ?"
 }

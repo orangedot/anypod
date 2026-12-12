@@ -332,7 +332,6 @@
         </div>
       </section>
 
-      <!-- TAB: Favorites (synced starred episodes) -->
       <section class="tab-panel" id="panel-favorites">
         <div class="favorites-header-card" id="favorites-header-card">
           <div class="favorites-header-main">
@@ -342,13 +341,43 @@
             </div>
             <div class="favorites-header-actions">
               <span class="favorites-count" id="favorites-header-count" data-i18n="fav.count_zero">0 favorites</span>
+              <button type="button" class="feed-btn-primary btn-feed-play" id="btn-favorites-play-all" title="Play All">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span data-i18n="card.play_all">Play All</span>
+              </button>
+              <button type="button" class="feed-btn-action btn-feed-shuffle" id="btn-favorites-shuffle" title="Shuffle" aria-pressed="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                <span data-i18n="card.shuffle">Shuffle</span>
+              </button>
+              <select id="favorites-sort-order" aria-label="Sort favorite episodes" hidden>
+                <option value="favorited-desc" data-i18n="sort.recently_favorited">Recently favorited</option>
+                <option value="newest" data-i18n="sort.newest">Latest to oldest</option>
+                <option value="oldest" data-i18n="sort.oldest">Oldest to newest</option>
+                <option value="title-asc" data-i18n="sort.title_asc">Title (A to Z)</option>
+                <option value="title-desc" data-i18n="sort.title_desc">Title (Z to A)</option>
+                <option value="podcast-asc" data-i18n="sort.podcast_asc">Podcast name</option>
+                <option value="duration-asc" data-i18n="sort.duration_asc">Shortest first</option>
+                <option value="duration-desc" data-i18n="sort.duration_desc">Longest first</option>
+              </select>
+              <button type="button" class="sort-picker-btn" id="btn-favorites-sort-picker" aria-haspopup="menu" aria-expanded="false">
+                <span class="sort-picker-label" id="favorites-sort-picker-label" data-i18n="sort.recently_favorited">Recently favorited</span>
+                <svg class="sort-picker-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
             </div>
           </div>
+          <div class="favorites-toolbar-row">
+            <input type="search" id="favorites-inline-filter" class="favorites-inline-filter" placeholder="Filter favorites..." data-i18n-placeholder="fav.filter_placeholder" aria-label="Filter favorite episodes" autocomplete="off">
+            <select id="favorites-podcast-filter" class="favorites-podcast-filter" aria-label="Filter favorites by podcast">
+              <option value="all" data-i18n="fav.all_podcasts">All podcasts</option>
+            </select>
+          </div>
         </div>
+        <div class="sort-picker-menu hidden" id="favorites-sort-picker-menu" role="menu"></div>
         <div class="episode-list" id="favorites-episodes-list"></div>
       </section>
 
-      <!-- TAB: Downloads (offline episodes) -->
       <section class="tab-panel" id="panel-downloads">
         <div class="downloads-header-card" id="offline-storage-card">
           <div class="downloads-header-main">
@@ -358,10 +387,32 @@
             </div>
             <div class="offline-storage-actions">
               <span class="offline-storage-count" id="offline-storage-count" data-i18n="dl.count_zero">0 episodes (0 MB)</span>
-              <button class="btn btn-secondary btn-sm" id="btn-clear-downloads" data-i18n="dl.clear_cache">Clear Audio Cache</button>
+              <button type="button" class="feed-btn-primary btn-feed-play" id="btn-downloads-play-all" title="Play All">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span data-i18n="card.play_all">Play All</span>
+              </button>
+              <select id="downloads-sort-order" aria-label="Sort downloaded episodes" hidden>
+                <option value="downloaded-desc" data-i18n="sort.recently_downloaded">Recently downloaded</option>
+                <option value="size-desc" data-i18n="sort.largest_first">Largest first</option>
+                <option value="newest" data-i18n="sort.newest">Latest to oldest</option>
+                <option value="oldest" data-i18n="sort.oldest">Oldest to newest</option>
+                <option value="title-asc" data-i18n="sort.title_asc">Title (A to Z)</option>
+                <option value="title-desc" data-i18n="sort.title_desc">Title (Z to A)</option>
+                <option value="podcast-asc" data-i18n="sort.podcast_asc">Podcast name</option>
+                <option value="duration-asc" data-i18n="sort.duration_asc">Shortest first</option>
+                <option value="duration-desc" data-i18n="sort.duration_desc">Longest first</option>
+              </select>
+              <button type="button" class="sort-picker-btn" id="btn-downloads-sort-picker" aria-haspopup="menu" aria-expanded="false">
+                <span class="sort-picker-label" id="downloads-sort-picker-label" data-i18n="sort.recently_downloaded">Recently downloaded</span>
+                <svg class="sort-picker-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <button class="btn btn-secondary btn-sm btn-danger-ghost" id="btn-clear-downloads" data-i18n="dl.delete_all">Delete all</button>
             </div>
           </div>
         </div>
+        <div class="sort-picker-menu hidden" id="downloads-sort-picker-menu" role="menu"></div>
         <div class="episode-list" id="offline-episodes-list"></div>
       </section>
 
